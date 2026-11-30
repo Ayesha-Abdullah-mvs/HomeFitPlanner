@@ -504,10 +504,7 @@
           <span>Big-O Performance Lab</span>
         </button>
         -->
-        <button onclick="switchScreen('auth')" id="nav-auth" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-muted)] transition-all text-left cursor-pointer">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-          <span>Login & Register (DSA)</span>
-        </button>
+        <!-- Auth nav removed: login/register is a modal overlay, not a page -->
       </nav>
     </div>
 
@@ -586,154 +583,9 @@
     <div class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 relative space-y-6">
 
       <!-- ============================================================== -->
-      <!-- SCREEN 0: USER AUTHENTICATION & ACCESS PORTAL -->
+      <!-- AUTH MODAL OVERLAY — shown as popup, never as a navigable page -->
       <!-- ============================================================== -->
-      <section id="screen-auth" class="screen-view hidden space-y-6 max-w-xl mx-auto">
-        <!-- Top Auth Banner -->
-        <div class="p-6 rounded-3xl bg-[var(--surface)] border border-[var(--border)] shadow-2xl text-center space-y-2">
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-bold bg-[color-mix(in_srgb,var(--electric)_22%,transparent)] text-white border border-[color-mix(in_srgb,var(--electric)_45%,transparent)]">
-            <span class="w-2 h-2 rounded-full bg-accent animate-pulse"></span> MEMBER ACCESS PORTAL
-          </div>
-          <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
-            HomeFit Planner Sign In
-          </h2>
-          <p class="text-xs sm:text-sm text-[#d1d5db] leading-relaxed max-w-md mx-auto">
-            Sign in with a demo profile or register a new profile to access your personalized home workout plans.
-          </p>
-        </div>
-
-        <!-- Auth Form Card (Clean, Single Centered Column) -->
-        <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
-          
-          <!-- Tab Switcher (Log In vs Sign Up) -->
-          <div class="grid grid-cols-2 p-1.5 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
-            <button id="btn-auth-tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl bg-accent text-black font-black shadow-md shadow-[color-mix(in_srgb,var(--accent)_22%,transparent)] transition-all cursor-pointer">
-              Log In
-            </button>
-            <button id="btn-auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2.5 rounded-xl text-[var(--text-muted)] hover:text-white transition-all cursor-pointer">
-              Create Account
-            </button>
-          </div>
-
-          <!-- Quick Demo Accounts Selector (1-Click Fill) -->
-          <div class="p-3.5 rounded-2xl bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] border border-[color-mix(in_srgb,var(--border)_80%,transparent)] space-y-2">
-            <div class="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center justify-between">
-              <span>Quick 1-Click Demo Profiles:</span>
-              <span class="text-[var(--electric)] text-[10px]">Click to auto-fill</span>
-            </div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <button onclick="quickFillLogin('demo1@homefit.edu', 'password123')" class="p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)] text-left transition-all group cursor-pointer">
-                <div class="text-xs font-bold text-white group-hover:text-[var(--accent)]">Member 1</div>
-                <div class="text-[10px] text-[var(--text-muted)]">Beginner</div>
-              </button>
-              <button onclick="quickFillLogin('demo2@homefit.edu', 'password123')" class="p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--electric)] text-left transition-all group cursor-pointer">
-                <div class="text-xs font-bold text-white group-hover:text-[var(--accent)]">Member 2</div>
-                <div class="text-[10px] text-[var(--text-muted)]">Strength</div>
-              </button>
-              <button onclick="quickFillLogin('demo3@homefit.edu', 'password123')" class="p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--electric)] text-left transition-all group cursor-pointer">
-                <div class="text-xs font-bold text-white group-hover:text-[var(--accent)]">Member 3</div>
-                <div class="text-[10px] text-[var(--text-muted)]">Joint Safe</div>
-              </button>
-              <button onclick="quickFillLogin('demo4@homefit.edu', 'password123')" class="p-2.5 rounded-xl bg-[var(--surface)] hover:bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--electric)] text-left transition-all group cursor-pointer">
-                <div class="text-xs font-bold text-white group-hover:text-[var(--accent)]">Member 4</div>
-                <div class="text-[10px] text-[var(--text-muted)]">Cardio</div>
-              </button>
-            </div>
-          </div>
-
-          <!-- Form 1: LOG IN -->
-          <form id="form-auth-login" onsubmit="authLoginSubmit(event)" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-[#d1d5db] mb-1.5">
-                Email or Username
-              </label>
-              <div class="relative">
-                <span class="absolute left-3.5 top-3 text-slate-500"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg></span>
-                <input type="text" id="auth-login-id" value="demo1@homefit.edu" placeholder="e.g. demo1@homefit.edu" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl pl-10 pr-4 py-2.5 text-white text-sm outline-none focus:border-[var(--accent)] shadow-inner" required>
-              </div>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-[#d1d5db] mb-1.5">
-                Password
-              </label>
-              <div class="relative">
-                <span class="absolute left-3.5 top-3 text-slate-500"><svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></span>
-                <input type="password" id="auth-login-pass" value="password123" placeholder="••••••••••••" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl pl-10 pr-4 py-2.5 text-white text-sm outline-none focus:border-[var(--accent)] shadow-inner" required>
-              </div>
-            </div>
-
-            <div class="pt-2">
-              <button type="submit" class="w-full py-3 rounded-xl bg-accent hover:bg-[var(--accent-hover)] text-black font-black text-sm shadow-xl shadow-[color-mix(in_srgb,var(--accent)_28%,transparent)] flex items-center justify-center gap-2 transition-all cursor-pointer">
-                Log In to HomeFit
-              </button>
-            </div>
-          </form>
-
-          <!-- Form 2: SIGN UP -->
-          <form id="form-auth-signup" onsubmit="authSignUpSubmit(event)" class="space-y-4 hidden">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Full Name</label>
-                <input type="text" id="auth-signup-name" placeholder="e.g. Sara Ahmed" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner" required>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Email Address</label>
-                <input type="email" id="auth-signup-email" placeholder="sara@example.com" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner" required>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex items-center justify-between mb-1">
-                <label class="block text-xs font-semibold text-[#d1d5db]">Username</label>
-                <span id="auth-trie-badge"></span>
-              </div>
-              <input type="text" id="auth-signup-user" oninput="checkUsernameLive(this.value)" placeholder="e.g. sara_fit" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner" required>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Password</label>
-                <input type="password" id="auth-signup-pass" placeholder="••••••••" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner" required>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Confirm Password</label>
-                <input type="password" id="auth-signup-pass2" placeholder="••••••••" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3.5 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner" required>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Fitness Goal</label>
-                <select id="auth-signup-goal" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner">
-                  <option value="LoseWeight">Lose Weight</option>
-                  <option value="BuildMuscle">Build Muscle</option>
-                  <option value="StayFit">Stay Fit & Joint Care</option>
-                  <option value="BoostCardio">Boost Cardio</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Fitness Level</label>
-                <select id="auth-signup-level" class="w-full bg-[var(--bg)] border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-xl px-3 py-2 text-white text-xs outline-none focus:border-[var(--accent)] shadow-inner">
-                  <option value="Beginner">Beginner (Gentle Foundation)</option>
-                  <option value="Intermediate">Intermediate (Moderate)</option>
-                  <option value="Advanced">Advanced (High Capacity)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="pt-2">
-              <button type="submit" class="w-full py-3 rounded-xl bg-accent hover:bg-[var(--accent-hover)] text-black font-black text-sm shadow-xl shadow-[color-mix(in_srgb,var(--accent)_28%,transparent)] flex items-center justify-center gap-2 transition-all cursor-pointer">
-                Create Account & Get Started
-              </button>
-            </div>
-          </form>
-
-          <!-- Alert Box for Auth Messages -->
-          <div id="auth-alert-box" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
-
-        </div>
-      </section>
+      <!-- (auth is now a modal overlay — see #modal-auth-overlay below) -->
 
       <!-- ========================================== -->
       <!-- SCREEN 1: WELCOME & PROFILE SETUP WIZARD   -->
@@ -1808,12 +1660,9 @@
           Edit Profile & Setup Wizard
         </button>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 gap-2">
           <button onclick="closeModal('modal-project-details'); authLogout();" class="py-2.5 px-3 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 font-bold text-xs flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-98 cursor-pointer">
             Sign Out
-          </button>
-          <button onclick="closeModal('modal-project-details'); switchScreen('auth');" class="py-2.5 px-3 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 font-bold text-xs flex items-center justify-center gap-2 transition-all hover:scale-[1.01] active:scale-98 cursor-pointer">
-            Switch User
           </button>
         </div>
       </div>
@@ -2082,18 +1931,10 @@
 // =========================================================================
 // LOCAL DATA STORE & HELPERS
 // =========================================================================
-const DEFAULT_USERS = [
-  { id: 1, name: 'Member 1', email: 'demo1@homefit.edu', username: 'member1', password: 'password123', goal: 'LoseWeight', level: 'Beginner' },
-  { id: 2, name: 'Member 2', email: 'demo2@homefit.edu', username: 'member2', password: 'password123', goal: 'BuildMuscle', level: 'Intermediate' },
-  { id: 3, name: 'Member 3', email: 'demo3@homefit.edu', username: 'member3', password: 'password123', goal: 'StayFit', level: 'Beginner' },
-  { id: 4, name: 'Member 4', email: 'demo4@homefit.edu', username: 'member4', password: 'password123', goal: 'BoostCardio', level: 'Advanced' },
-];
-
 function getLocalUsers() {
   const stored = localStorage.getItem('hfp_users');
   if (stored) return JSON.parse(stored);
-  localStorage.setItem('hfp_users', JSON.stringify(DEFAULT_USERS));
-  return DEFAULT_USERS;
+  return [];
 }
 function saveLocalUsers(users) { localStorage.setItem('hfp_users', JSON.stringify(users)); }
 function getCurrentUser() { const s = localStorage.getItem('hfp_current_user'); return s ? JSON.parse(s) : null; }
@@ -2411,18 +2252,37 @@ function playBeep(freq = 600, duration = 0.15) {
 // DOMContentLoaded INIT
 // =========================================================================
 window.addEventListener('DOMContentLoaded', () => {
+  // One-time cleanup: remove old seeded demo accounts from localStorage
+  const stored = localStorage.getItem('hfp_users');
+  if (stored) {
+    try {
+      const users = JSON.parse(stored);
+      const cleaned = users.filter(u => u.id > 4 && !String(u.email).includes('homefit.edu'));
+      if (cleaned.length !== users.length) {
+        localStorage.setItem('hfp_users', JSON.stringify(cleaned));
+        // If the current user was a demo account, clear them out
+        const cu = getCurrentUser();
+        if (cu && (cu.id <= 4 || String(cu.email).includes('homefit.edu'))) {
+          clearCurrentUser();
+        }
+      }
+    } catch(_) {}
+  }
+
   checkCurrentAuth();
   loadProfile();
   loadPlan();
   loadExercises();
 
-  const u = state.currentUser || getCurrentUser() || (getLocalUsers() && getLocalUsers()[0]);
+  const u = getCurrentUser();
   if (u) {
-    setCurrentUser(u);
     state.currentUser = u;
     updateUserBadgeUI(u);
+    switchScreen('dashboard');
+  } else {
+    switchScreen('dashboard');
+    showAuthOverlay();
   }
-  switchScreen('dashboard');
 });
 
 // =========================================================================
@@ -2504,8 +2364,8 @@ function computeHashStats(str, users = []) {
 
 function authLoginSubmit(e) {
   if (e) e.preventDefault();
-  const identifier = document.getElementById('auth-login-id').value.trim();
-  const password = document.getElementById('auth-login-pass').value;
+  const identifier = (document.getElementById('overlay-login-id') || document.getElementById('auth-login-id'))?.value.trim();
+  const password = (document.getElementById('overlay-login-pass') || document.getElementById('auth-login-pass'))?.value;
   if (!identifier || !password) { showAuthAlert("Please enter both email/username and password.", "error"); return; }
 
   const users = getLocalUsers();
@@ -2515,175 +2375,122 @@ function authLoginSubmit(e) {
      (u.username && u.username.toLowerCase() === normId)) &&
     u.password === password
   );
-  if (!user) { showAuthAlert("Invalid credentials. Password hash verification failed.", "error"); return; }
+  if (!user) { showAuthAlert("Incorrect email/username or password.", "error"); return; }
 
   setCurrentUser(user);
   state.currentUser = user;
   updateUserBadgeUI(user);
 
-  // Restore user-specific profile if saved, else initialize from user details
+  // Restore user-specific profile
   const userProfKey = `hfp_profile_${user.id}`;
   let userProfile = localStorage.getItem(userProfKey);
-  if (userProfile) {
-    try { userProfile = JSON.parse(userProfile); } catch (_) { userProfile = null; }
-  }
+  if (userProfile) { try { userProfile = JSON.parse(userProfile); } catch (_) { userProfile = null; } }
   if (!userProfile) {
-    if (user.id <= 4) {
-      userProfile = getLocalProfile();
-      if (userProfile) userProfile.name = user.name;
-    } else {
-      userProfile = {
-        name: user.name,
-        age: 25,
-        gender: 'Female',
-        heightCm: 165,
-        weightKg: 65,
-        currentActivityDays: 3,
-        currentActivityKind: 'walking',
-        goal: user.goal || 'LoseWeight',
-        startingLevel: user.level || 'Beginner',
-        workoutDaysPerWeek: 3,
-        minutesPerSession: 30,
-        hasChairOrBench: true,
-        hasMat: false,
-        hasResistanceBands: false,
-        hasDumbbells: false,
-        hasKneeLimitation: true,
-        hasBackLimitation: false,
-        hasShoulderLimitation: false,
-        hasWristLimitation: false,
-        bmi: 23.9,
-        bmiCategory: 'Normal',
-        currentStreak: 0,
-        bestStreak: 0
-      };
-      localStorage.setItem(userProfKey, JSON.stringify(userProfile));
-    }
+    userProfile = {
+      name: user.name, age: 25, gender: 'Female', heightCm: 165, weightKg: 65,
+      currentActivityDays: 3, currentActivityKind: 'walking',
+      goal: user.goal || 'LoseWeight', startingLevel: user.level || 'Beginner',
+      workoutDaysPerWeek: 3, minutesPerSession: 30,
+      hasChairOrBench: true, hasMat: false, hasResistanceBands: false, hasDumbbells: false,
+      hasKneeLimitation: false, hasBackLimitation: false, hasShoulderLimitation: false, hasWristLimitation: false,
+      bmi: 23.9, bmiCategory: 'Normal', currentStreak: 0, bestStreak: 0
+    };
+    localStorage.setItem(userProfKey, JSON.stringify(userProfile));
   }
-
-  if (userProfile) {
-    state.profile = userProfile;
-    saveLocalProfile(userProfile);
-    renderProfileToUI();
-  }
+  state.profile = userProfile;
+  saveLocalProfile(userProfile);
+  renderProfileToUI();
 
   // Restore user-specific plan
   const userPlanKey = `hfp_plan_${user.id}`;
   let userPlan = localStorage.getItem(userPlanKey);
-  if (userPlan) {
-    try { userPlan = JSON.parse(userPlan); } catch (_) { userPlan = null; }
-  }
+  if (userPlan) { try { userPlan = JSON.parse(userPlan); } catch (_) { userPlan = null; } }
   if (!userPlan) {
-    if (user.id <= 4) {
-      userPlan = getLocalPlan();
-    } else {
-      userPlan = generateLocalPlan(state.profile);
-      localStorage.setItem(userPlanKey, JSON.stringify(userPlan));
-    }
+    userPlan = generateLocalPlan(state.profile);
+    localStorage.setItem(userPlanKey, JSON.stringify(userPlan));
   }
-
-  if (userPlan) {
-    state.plan = userPlan;
-    saveLocalPlan(userPlan);
-    renderPlanGrid();
-  }
-
+  state.plan = userPlan;
+  saveLocalPlan(userPlan);
+  renderPlanGrid();
   loadProgress();
 
-  const stats = computeHashStats(identifier, users);
-  showAuthAlert(`Welcome back, ${user.name}! Authenticated via O(1) Hash Table lookup.`, "success");
-  setTimeout(() => switchScreen("dashboard"), 800);
+  // Close the auth overlay and go to dashboard
+  closeAuthOverlay();
+  switchScreen('dashboard');
 }
 
 function authSignUpSubmit(e) {
   if (e) e.preventDefault();
-  const name = document.getElementById('auth-signup-name').value.trim();
-  const email = document.getElementById('auth-signup-email').value.trim();
-  const username = document.getElementById('auth-signup-user').value.trim();
-  const pass1 = document.getElementById('auth-signup-pass').value;
-  const pass2 = document.getElementById('auth-signup-pass2').value;
-  const goal = document.getElementById('auth-signup-goal').value;
-  const level = document.getElementById('auth-signup-level').value;
+  const name = (document.getElementById('overlay-signup-name') || document.getElementById('auth-signup-name'))?.value.trim();
+  const email = (document.getElementById('overlay-signup-email') || document.getElementById('auth-signup-email'))?.value.trim();
+  const username = (document.getElementById('overlay-signup-user') || document.getElementById('auth-signup-user'))?.value.trim();
+  const pass1 = (document.getElementById('overlay-signup-pass') || document.getElementById('auth-signup-pass'))?.value;
+  const pass2 = (document.getElementById('overlay-signup-pass2') || document.getElementById('auth-signup-pass2'))?.value;
+  const goal = (document.getElementById('overlay-signup-goal') || document.getElementById('auth-signup-goal'))?.value;
+  const level = (document.getElementById('overlay-signup-level') || document.getElementById('auth-signup-level'))?.value || 'Beginner';
 
-  if (!name || !email || !username || !pass1) { showAuthAlert("Please fill in all required registration fields.", "error"); return; }
+  if (!name || !email || !username || !pass1) { showAuthAlert("Please fill in all required fields.", "error"); return; }
   if (pass1 !== pass2) { showAuthAlert("Passwords do not match.", "error"); return; }
+  if (pass1.length < 6) { showAuthAlert("Password must be at least 6 characters.", "error"); return; }
 
   const users = getLocalUsers();
   const normEmail = email.toLowerCase();
   const normUser = username.toLowerCase();
   if (users.find(u => (u.email && u.email.toLowerCase() === normEmail) || (u.username && u.username.toLowerCase() === normUser))) {
-    showAuthAlert("Username or email already registered in the Hash Table / Trie.", "error"); return;
+    showAuthAlert("That username or email is already registered.", "error"); return;
   }
 
-  const newUser = { id: Date.now(), name, email, username, password: pass1, goal, level };
+  const newUser = { id: Date.now(), name, email, username, password: pass1, goal: goal || 'LoseWeight', level };
   users.push(newUser);
   saveLocalUsers(users);
   setCurrentUser(newUser);
   state.currentUser = newUser;
   updateUserBadgeUI(newUser);
 
-  // Initialize fresh, isolated profile for the newly registered user
+  // Fresh zero-data profile for new user
   const newProfile = {
-    name: name,
-    age: 24,
-    gender: 'Female',
-    heightCm: 165,
-    weightKg: 65,
-    currentActivityDays: 3,
-    currentActivityKind: 'walking',
-    goal: goal || 'LoseWeight',
-    startingLevel: level || 'Beginner',
-    workoutDaysPerWeek: 3,
-    minutesPerSession: 30,
-    hasChairOrBench: true,
-    hasMat: false,
-    hasResistanceBands: false,
-    hasDumbbells: false,
-    hasKneeLimitation: true,
-    hasBackLimitation: false,
-    hasShoulderLimitation: false,
-    hasWristLimitation: false,
-    bmi: 23.9,
-    bmiCategory: 'Normal',
-    currentStreak: 0,
-    bestStreak: 0
+    name, age: 24, gender: 'Female', heightCm: 165, weightKg: 65,
+    currentActivityDays: 0, currentActivityKind: 'nothing regular',
+    goal: goal || 'LoseWeight', startingLevel: level,
+    workoutDaysPerWeek: 3, minutesPerSession: 30,
+    hasChairOrBench: false, hasMat: false, hasResistanceBands: false, hasDumbbells: false,
+    hasKneeLimitation: false, hasBackLimitation: false, hasShoulderLimitation: false, hasWristLimitation: false,
+    bmi: 23.9, bmiCategory: 'Normal', currentStreak: 0, bestStreak: 0
   };
-
   localStorage.setItem(`hfp_profile_${newUser.id}`, JSON.stringify(newProfile));
   state.profile = newProfile;
   saveLocalProfile(newProfile);
   renderProfileToUI();
 
-  // Generate personalized plan for the new user
   const newPlan = generateLocalPlan(newProfile);
   localStorage.setItem(`hfp_plan_${newUser.id}`, JSON.stringify(newPlan));
   state.plan = newPlan;
   saveLocalPlan(newPlan);
   renderPlanGrid();
-
   loadProgress();
 
-  const stats = computeHashStats(username, users);
-
-  // Pre-fill login identifier
-  const loginIdInput = document.getElementById('auth-login-id');
-  if (loginIdInput) loginIdInput.value = email;
-
-  showAuthAlert(`Account created successfully! Welcome, ${name}. Directing to your profile...`, "success");
-  setTimeout(() => switchScreen("welcome-profile"), 800);
+  // Close overlay and send to profile setup
+  closeAuthOverlay();
+  switchScreen('welcome-profile');
 }
 
 function authLogout() {
   clearCurrentUser();
   state.currentUser = null;
-  switchScreen('auth');
-  showModalAlert("Signed Out", "You have signed out. Sign in or create a new profile to continue.", { icon: "✓", badgeColor: "bg-[var(--card)] text-[#d1d5db]" });
+  // Reset sidebar to logged-out state
+  const sbName = document.getElementById('sidebar-username');
+  if (sbName) sbName.innerText = 'Sign In';
+  const sbAvatar = document.getElementById('sidebar-avatar');
+  if (sbAvatar) sbAvatar.innerText = '?';
+  // Show the auth modal overlay — blocks the whole app
+  showAuthOverlay();
 }
 
 function quickFillLogin(email, pass) {
-  document.getElementById('auth-login-id').value = email;
-  document.getElementById('auth-login-pass').value = pass;
-  showAuthAlert("Demo credentials filled in. Click Log In below.", "success");
+  const idEl = document.getElementById('overlay-login-id');
+  const passEl = document.getElementById('overlay-login-pass');
+  if (idEl) idEl.value = email;
+  if (passEl) passEl.value = pass;
 }
 
 let _trieDebounce = null;
@@ -4551,5 +4358,132 @@ function deleteSelectedPlan() {
 }
 
   </script>
+
+  <!-- ================================================================= -->
+  <!-- AUTH MODAL OVERLAY — blocks the entire app until authenticated     -->
+  <!-- ================================================================= -->
+  <div id="modal-auth-overlay" class="fixed inset-0 z-[9999] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.92);backdrop-filter:blur(8px);">
+    <div class="w-full max-w-md bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-7 shadow-2xl space-y-5">
+
+      <!-- Branding -->
+      <div class="text-center space-y-1">
+        <div class="flex items-center justify-center gap-2 mb-2">
+          <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none"><rect x="4" y="15" width="6" height="10" rx="2" fill="var(--accent)"/><rect x="8" y="12" width="4" height="16" rx="1.5" fill="var(--accent)" opacity=".85"/><rect x="30" y="15" width="6" height="10" rx="2" fill="var(--accent)"/><rect x="28" y="12" width="4" height="16" rx="1.5" fill="var(--accent)" opacity=".85"/><rect x="12" y="18" width="16" height="4" rx="2" fill="var(--accent)"/></svg>
+          <h1 class="text-xl font-black text-white tracking-tight">HomeFit Planner</h1>
+        </div>
+        <p class="text-xs text-[var(--text-muted)]">Sign in to access your personalized workout plan</p>
+      </div>
+
+      <!-- Tab switcher -->
+      <div class="grid grid-cols-2 p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
+        <button id="overlay-tab-login" onclick="switchOverlayTab('login')" class="py-2.5 rounded-xl font-black transition-all cursor-pointer" style="background:var(--accent);color:var(--accent-text);">Log In</button>
+        <button id="overlay-tab-signup" onclick="switchOverlayTab('signup')" class="py-2.5 rounded-xl text-[var(--text-muted)] hover:text-white transition-all cursor-pointer">Create Account</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="overlay-form-login" onsubmit="authLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Email or Username</label>
+          <input type="text" id="overlay-login-id" placeholder="Enter your email or username" class="w-full rounded-xl px-4 py-2.5 text-white text-sm outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Password</label>
+          <input type="password" id="overlay-login-pass" placeholder="••••••••" class="w-full rounded-xl px-4 py-2.5 text-white text-sm outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+        </div>
+        <div id="overlay-auth-alert" class="hidden p-2.5 rounded-xl text-xs font-medium border"></div>
+        <button type="submit" class="w-full py-3 rounded-xl font-black text-sm transition-all cursor-pointer" style="background:var(--accent);color:var(--accent-text);">Log In</button>
+      </form>
+
+      <!-- Signup form -->
+      <form id="overlay-form-signup" onsubmit="authSignUpSubmit(event)" class="space-y-3 hidden">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Full Name</label>
+            <input type="text" id="overlay-signup-name" placeholder="Your name" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Email</label>
+            <input type="email" id="overlay-signup-email" placeholder="you@example.com" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Username  (3+ characters)</label>
+          <input type="text" id="overlay-signup-user" placeholder="Choose a username" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Password  (6+)</label>
+            <input type="password" id="overlay-signup-pass" placeholder="••••••••" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Confirm Password</label>
+            <input type="password" id="overlay-signup-pass2" placeholder="••••••••" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Fitness Goal</label>
+            <select id="overlay-signup-goal" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);">
+              <option value="LoseWeight">Lose Weight</option>
+              <option value="BuildMuscle">Build Muscle</option>
+              <option value="StayFit">Stay Fit</option>
+              <option value="BoostCardio">Boost Cardio</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Fitness Level</label>
+            <select id="overlay-signup-level" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);">
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate">Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+        </div>
+        <div id="overlay-auth-alert-signup" class="hidden p-2.5 rounded-xl text-xs font-medium border"></div>
+        <button type="submit" class="w-full py-3 rounded-xl font-black text-sm transition-all cursor-pointer" style="background:var(--accent);color:var(--accent-text);">Create Account & Get Started</button>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    function showAuthOverlay() {
+      ['overlay-login-id','overlay-login-pass','overlay-signup-name','overlay-signup-email',
+       'overlay-signup-user','overlay-signup-pass','overlay-signup-pass2'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      const al = document.getElementById('overlay-auth-alert');
+      if (al) { al.className = 'hidden p-2.5 rounded-xl text-xs font-medium border'; al.innerText = ''; }
+      const al2 = document.getElementById('overlay-auth-alert-signup');
+      if (al2) { al2.className = 'hidden p-2.5 rounded-xl text-xs font-medium border'; al2.innerText = ''; }
+      switchOverlayTab('login');
+      document.getElementById('modal-auth-overlay').classList.remove('hidden');
+    }
+
+    function closeAuthOverlay() {
+      document.getElementById('modal-auth-overlay').classList.add('hidden');
+    }
+
+    function switchOverlayTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('overlay-form-login').classList.toggle('hidden', !isLogin);
+      document.getElementById('overlay-form-signup').classList.toggle('hidden', isLogin);
+      document.getElementById('overlay-tab-login').style.cssText = isLogin ? 'background:var(--accent);color:var(--accent-text);' : '';
+      document.getElementById('overlay-tab-signup').style.cssText = !isLogin ? 'background:var(--accent);color:var(--accent-text);' : '';
+    }
+
+    function showAuthAlert(msg, type) {
+      const isSignup = !document.getElementById('overlay-form-signup')?.classList.contains('hidden');
+      const alertId = isSignup ? 'overlay-auth-alert-signup' : 'overlay-auth-alert';
+      const el = document.getElementById(alertId);
+      if (el) {
+        el.innerText = msg;
+        el.className = `p-2.5 rounded-xl text-xs font-medium border ${type === 'error'
+          ? 'bg-red-900/30 border-red-500/40 text-red-300'
+          : 'bg-emerald-900/30 border-emerald-500/40 text-emerald-300'}`;
+      }
+    }
+  </script>
+
 </body>
 </html>
