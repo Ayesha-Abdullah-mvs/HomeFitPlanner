@@ -39,7 +39,7 @@
 
     /* ── THEME 1: Neon Volt — pitch black · electric purple · neon chartreuse ── */
     :root, [data-theme="neon"] {
-      --accent:        var(--accent);
+      --accent:        #CCFF00;
       --accent-hover:  #D8FF33;
       --accent-text:   #000000;
       --electric:      #5B2EFF;
@@ -75,44 +75,7 @@
       --danger-text:   #FCA5A5;
     }
 
-    /* ── THEME 2: Burgundy Rose — deep burgundy (#8B0032 family) · blush pink · chartreuse accent ── */
-    [data-theme="burgundy"] {
-      --accent:        #C8003A;        /* Rich Burgundy-Crimson — dominant */
-      --accent-hover:  #E0004A;
-      --accent-text:   #FFFFFF;
-      --electric:      #D4688A;        /* Muted Blush Pink — secondary fills */
-      --electric-dark: #A84E6C;
-      --bg:            #0B0507;
-      --surface:       #120A0D;
-      --card:          #1C0F14;
-      --border:        #3A1820;
-      --sidebar-bg:    #0D0608;
-      --sidebar-bdr:   #28101A;
-      --text-muted:    #8C6E78;
-      --stripe-color:  #C8003A;
-      --hero-wedge:    #C8003A;
-      --sheen-a:       #221018;
-      --sheen-b:       #1C0F14;
-      --sheen-c:       #221018;
-      --metal-border:  #4A1E2C;
-      --input-bg:      #160B10;
-      --input-border:  #3A1820;
-      --input-focus:   #C8003A;
-      --tag-bg:        rgba(200,0,58,0.15);
-      --tag-border:    rgba(200,0,58,0.38);
-      --tag-text:      #F09AAE;
-      --success-bg:    rgba(16,185,129,0.1);
-      --success-border:rgba(16,185,129,0.3);
-      --success-text:  #6EE7B7;
-      --warn-bg:       rgba(212,104,138,0.12);
-      --warn-border:   rgba(212,104,138,0.35);
-      --warn-text:     #EDAAC2;
-      --danger-bg:     rgba(200,0,58,0.14);
-      --danger-border: rgba(200,0,58,0.38);
-      --danger-text:   #F09AAE;
-    }
-
-    /* ── THEME 3: Raspberry Blanc — raspberry pink dominant · near-white accents · pastel turquoise ── */
+    /* ── THEME 2: Raspberry Blanc — raspberry pink dominant · near-white accents · pastel turquoise ── */
     [data-theme="raspberry"] {
       --accent:        #E01855;        /* Raspberry Pink — dominant */
       --accent-hover:  #F52B68;
@@ -554,8 +517,7 @@
       <div class="px-1">
         <p class="text-[9px] font-black uppercase tracking-widest mb-2" style="color:var(--text-muted);">Theme</p>
         <div class="flex gap-2 items-center flex-wrap">
-          <button onclick="setTheme('neon')" id="theme-btn-neon" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,var(--accent),#5B2EFF);" title="Neon Volt (default)"></button>
-          <button onclick="setTheme('burgundy')" id="theme-btn-burgundy" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#E8003A,#E8759A);" title="Burgundy Rose"></button>
+          <button onclick="setTheme('neon')" id="theme-btn-neon" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#CCFF00,#5B2EFF);" title="Neon Volt (default)"></button>
           <button onclick="setTheme('raspberry')" id="theme-btn-raspberry" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#E8185A,#5ECFCC);" title="Raspberry Blanc"></button>
           <button onclick="setTheme('dusk')" id="theme-btn-dusk" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#D4AF37,#7B5EA7);" title="Dusk — Purple & Gold"></button>
         </div>
@@ -991,11 +953,11 @@
         <!-- HERO CARD -->
         <div class="rounded-2xl relative overflow-hidden shadow-2xl" style="background:var(--surface);border:1px solid var(--border);min-height:200px;">
           <!-- Right: Electric wedge + dumbbell photo -->
-          <div class="absolute right-0 top-0 bottom-0 w-full sm:w-1/2 lg:w-[46%] overflow-hidden pointer-events-none">
-            <div class="absolute inset-0" style="background:linear-gradient(to left,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.1) 60%,transparent 100%);clip-path:polygon(28% 0,100% 0,100% 100%,0% 100%);"></div>
+          <div class="absolute right-0 top-0 bottom-0 w-full sm:w-1/2 lg:w-[46%] overflow-hidden pointer-events-none" style="background:var(--hero-wedge);clip-path:polygon(28% 0,100% 0,100% 100%,0% 100%);">
+            <div class="absolute inset-0" style="background:linear-gradient(to left,rgba(0,0,0,0.55) 0%,rgba(0,0,0,0.1) 60%,transparent 100%);"></div>
             <img id="hero-dumbbell-img" src="img/hero-dumbbell.jpg" alt="Dumbbell"
                  class="absolute inset-0 w-full h-full object-cover object-right"
-                 style="clip-path:polygon(28% 0,100% 0,100% 100%,0% 100%);opacity:1;"
+                 style="opacity:1;"
                  onerror="this.style.display='none'"/>
             <div class="absolute right-0 top-0 bottom-0 w-3 accent-stripes-sm opacity-60"></div>
           </div>
@@ -1035,9 +997,9 @@
                 <svg class="w-6 h-6 fill-current" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.124 1.96-1.7 3.11-.64 1.28-1.28 2.66-1.73 3.82-.44 1.15-.69 2.1-.69 2.82 0 3.03 2.47 5.5 5.5 5.5s5.5-2.47 5.5-5.5c0-2.41-1.39-4.71-2.61-6.72-.6-1-1.26-1.99-1.77-2.73-.2-.29-.38-.54-.53-.73a1 1 0 00-.7-.37z" clip-rule="evenodd"></path></svg>
               </div>
               <div>
-                <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Current Streak</div>
-                <div class="text-2xl font-black text-slate-950 mt-0.5"><span id="dash-streak">3</span> Sessions</div>
-                <div class="text-xs font-semibold text-slate-600 mt-0.5">Best record: <span id="dash-best-streak">5</span></div>
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Current Streak</div>
+                <div class="text-2xl font-black text-white mt-0.5"><span id="dash-streak">3</span> Sessions</div>
+                <div class="text-xs font-semibold text-slate-400 mt-0.5">Best record: <span id="dash-best-streak">5</span></div>
               </div>
             </div>
             <div class="absolute bottom-0 right-0 w-8 h-8" style="background:var(--accent);clip-path:polygon(100% 0,0 100%,100% 100%);"></div>
@@ -3932,7 +3894,7 @@ function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('hfp_theme', theme);
   // Update theme button active states
-  ['neon','burgundy','raspberry','dusk'].forEach(t => {
+  ['neon','raspberry','dusk'].forEach(t => {
     const btn = document.getElementById('theme-btn-' + t);
     if (btn) btn.classList.toggle('active-theme', t === theme);
   });
@@ -3944,9 +3906,11 @@ function setTheme(theme) {
 // Apply saved theme on load
 (function() {
   const saved = localStorage.getItem('hfp_theme') || 'neon';
-  document.documentElement.setAttribute('data-theme', saved);
+  const validThemes = ['neon','raspberry','dusk'];
+  const theme = validThemes.includes(saved) ? saved : 'neon';
+  document.documentElement.setAttribute('data-theme', theme);
   window.addEventListener('DOMContentLoaded', () => {
-    setTheme(saved);
+    setTheme(theme);
     // Fix hero image path for GitHub Pages
     const img = document.getElementById('hero-dumbbell-img');
     if (img) img.src = _img('/img/hero-dumbbell.jpg');
