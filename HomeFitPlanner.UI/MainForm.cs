@@ -32,13 +32,16 @@ public partial class MainForm : Form
     private Screen8_SavedPlans _screen8 = null!;
     private Screen9_PerformanceLab _screen9 = null!;
 
-    public MainForm()
+    private readonly Action _onSignedOut;
+
+    public MainForm(Action onSignedOut)
     {
+        _onSignedOut = onSignedOut;
         InitializeComponent();
         InitializeScreens();
         NavigateTo("Dashboard");
 
-        // Persist user data on form close (e.g. window X button)
+        // Persist data whenever the window closes (X button or sign-out)
         FormClosing += (s, e) =>
         {
             var auth = AuthService.Instance;
@@ -417,8 +420,8 @@ public partial class MainForm : Form
 
     private void DoSignOut()
     {
-        // Persist data then clear session
-        var auth = HomeFitPlanner.Core.Services.AuthService.Instance;
+        // Persist then clear session
+        var auth = AuthService.Instance;
         if (auth.CurrentUser != null)
         {
             DataManager.Instance.PersistCurrentUserData(auth.CurrentUser);
@@ -426,9 +429,8 @@ public partial class MainForm : Form
         }
         auth.LogOut();
 
-        // Show login form and close this window
-        var loginForm = new LoginForm();
-        loginForm.Show();
+        // Close this form; AppContext.OnSignedOut will show the login form
         Close();
+        _onSignedOut();
     }
 }
