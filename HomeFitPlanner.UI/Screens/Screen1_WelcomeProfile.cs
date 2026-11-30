@@ -385,6 +385,15 @@ public class Screen1_WelcomeProfile : UserControl
         _dataManager.CurrentPlan = plan;
         _dataManager.SavePlan(plan);
 
+        // Persist changes immediately so they survive sign-out/restart
+        var auth = AuthService.Instance;
+        if (auth.CurrentUser != null)
+        {
+            auth.CurrentUser.Profile = p;
+            _dataManager.PersistCurrentUserData(auth.CurrentUser);
+            auth.PersistAccount(auth.CurrentUser);
+        }
+
         MessageBox.Show($"Profile successfully updated! Generated a 7-day personal plan for {p.Name} with {p.WorkoutDaysPerWeek} workout days.", "Plan Ready", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
         // Move to Dashboard

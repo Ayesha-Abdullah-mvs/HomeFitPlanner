@@ -8,15 +8,18 @@ namespace HomeFitPlanner.UI;
 
 public class ProjectDetailsForm : Form
 {
-    public ProjectDetailsForm()
+    private readonly Action _onSignOut;
+
+    public ProjectDetailsForm(Action onSignOut)
     {
+        _onSignOut = onSignOut;
         InitializeComponent();
     }
 
     private void InitializeComponent()
     {
         Text = "Project & Developer Details";
-        Size = new Size(460, 410);
+        Size = new Size(460, 460);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.None;
         BackColor = Color.FromArgb(11, 15, 25);
@@ -48,7 +51,7 @@ public class ProjectDetailsForm : Form
         btnClose.Click += (s, e) => Close();
         Controls.Add(btnClose);
 
-        // Department Card: Institute of Data Science, UET Lahore
+        // Department Card
         var pnlDept = new Panel
         {
             Size = new Size(ClientSize.Width - 60, 68),
@@ -72,7 +75,7 @@ public class ProjectDetailsForm : Form
         pnlDept.Controls.Add(lblDept);
         Controls.Add(pnlDept);
 
-        // Academic Project Metadata Box & Prominent Team Members Box
+        // Academic Project Metadata Box
         var pnlMeta = new Panel
         {
             Size = new Size(ClientSize.Width - 60, 185),
@@ -122,7 +125,7 @@ public class ProjectDetailsForm : Form
         pnlMeta.Controls.AddRange(new Control[] { lblCourseTitle, lblTeamHeader, lblTeamMembers });
         Controls.Add(pnlMeta);
 
-        // Single Action Button: GitHub Repository Only (as requested)
+        // GitHub Repository button (restored)
         var btnGithub = new Button
         {
             Text = "GitHub Repository",
@@ -137,6 +140,26 @@ public class ProjectDetailsForm : Form
         btnGithub.FlatAppearance.BorderColor = Color.FromArgb(51, 65, 85);
         btnGithub.Click += (s, e) => OpenUrl("https://github.com/Ayesha-Abdullah-mvs/HomeFitPlanner");
         Controls.Add(btnGithub);
+
+        // Sign Out button — below GitHub button
+        var btnSignOut = new Button
+        {
+            Text = "Sign Out",
+            Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
+            ForeColor = Color.White,
+            BackColor = Color.FromArgb(127, 29, 29),
+            FlatStyle = FlatStyle.Flat,
+            Size = new Size(ClientSize.Width - 60, 42),
+            Location = new Point(30, 387),
+            Cursor = Cursors.Hand
+        };
+        btnSignOut.FlatAppearance.BorderColor = Color.FromArgb(185, 28, 28);
+        btnSignOut.Click += (s, e) =>
+        {
+            Close();
+            _onSignOut();
+        };
+        Controls.Add(btnSignOut);
 
         // Draggable Form on mouse down
         MouseDown += (s, e) =>

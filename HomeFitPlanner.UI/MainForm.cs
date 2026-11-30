@@ -37,6 +37,17 @@ public partial class MainForm : Form
         InitializeComponent();
         InitializeScreens();
         NavigateTo("Dashboard");
+
+        // Persist user data on form close (e.g. window X button)
+        FormClosing += (s, e) =>
+        {
+            var auth = AuthService.Instance;
+            if (auth.CurrentUser != null)
+            {
+                DataManager.Instance.PersistCurrentUserData(auth.CurrentUser);
+                auth.PersistAccount(auth.CurrentUser);
+            }
+        };
     }
 
     private void InitializeComponent()
@@ -82,7 +93,7 @@ public partial class MainForm : Form
         var pnlUserAccount = new Panel
         {
             Dock = DockStyle.Bottom,
-            Height = 72,
+            Height = 100,
             BackColor = Color.FromArgb(10, 15, 30),
             Cursor = Cursors.Hand
         };
@@ -140,6 +151,22 @@ public partial class MainForm : Form
 
         pnlUserInner.Controls.AddRange(new Control[] { _lblSidebarAvatar, _lblSidebarUsername, lblSidebarLevel, lblGear });
         pnlUserAccount.Controls.Add(pnlUserInner);
+
+        // Sign Out button inside the account pill
+        var btnSidebarSignOut = new Button
+        {
+            Text = "Sign Out",
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            ForeColor = Color.FromArgb(248, 113, 113),
+            BackColor = Color.FromArgb(30, 15, 15),
+            FlatStyle = FlatStyle.Flat,
+            Size = new Size(216, 28),
+            Location = new Point(12, 68),
+            Cursor = Cursors.Hand
+        };
+        btnSidebarSignOut.FlatAppearance.BorderColor = Color.FromArgb(60, 30, 30);
+        btnSidebarSignOut.Click += (s, e) => DoSignOut();
+        pnlUserAccount.Controls.Add(btnSidebarSignOut);
 
         Action openProfile = () => NavigateTo("Welcome & Profile");
         pnlUserAccount.Click += (s, e) => openProfile();
@@ -273,7 +300,7 @@ public partial class MainForm : Form
 
         btnProjectDetails.Click += (s, e) =>
         {
-            using var detailsForm = new ProjectDetailsForm();
+            using var detailsForm = new ProjectDetailsForm(DoSignOut);
             detailsForm.ShowDialog(this);
         };
 
@@ -347,7 +374,7 @@ public partial class MainForm : Form
             if (_screenNames[i] == screenName)
             {
                 _navButtons[i].BackColor = UITheme.SidebarActive;
-                _navButtons[i].ForeColor = Color.White;
+                _navButtons[i].ForeColor = Color.Black;
             }
             else
             {
@@ -386,5 +413,22 @@ public partial class MainForm : Form
                 _screen8.RefreshData();
                 break;
         }
+    }
+
+    private void DoSignOut()
+    {
+        // Persist data then clear session
+        var auth = HomeFitPlanner.Core.Services.AuthService.Instance;
+        if (auth.CurrentUser != null)
+        {
+            DataManager.Instance.PersistCurrentUserData(auth.CurrentUser);
+            auth.PersistAccount(auth.CurrentUser);
+        }
+        auth.LogOut();
+
+        // Show login form and close this window
+        var loginForm = new LoginForm();
+        loginForm.Show();
+        Close();
     }
 }

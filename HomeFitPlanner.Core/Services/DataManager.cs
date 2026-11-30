@@ -25,8 +25,8 @@ public class DataManager
     public Graph<string> ExerciseProgressionGraph { get; private set; } = new();
 
     // Trees for saved plans (Indexed by plan duration in minutes)
-    public BinarySearchTree<int, WorkoutPlan> SavedPlansBst { get; private set; } = new();
-    public AvlTree<int, WorkoutPlan> SavedPlansAvl { get; private set; } = new();
+    public BinarySearchTree<int, WorkoutPlan> SavedPlansBst { get; set; } = new();
+    public AvlTree<int, WorkoutPlan> SavedPlansAvl { get; set; } = new();
     public CustomArray<WorkoutPlan> SavedPlansList { get; private set; } = new();
 
     // Workout session logs and body weight log entries
@@ -511,133 +511,242 @@ public class DataManager
 
     private void InitializeSampleUserData()
     {
-        // Default worked example from Section 9 of the proposal:
-        // 32-year-old woman, 160 cm, 70 kg, walks 2 days a week, goal: lose weight, 3 days/wk, 30 min, chair only, sore knees
-        CurrentProfile = new UserProfile
+        // No longer seeds sample data — each user gets a fresh start.
+        // Data is loaded per-account via LoadUserSession() after login.
+        CurrentProfile = new UserProfile();
+        CurrentPlan = null;
+    }
+
+    // ─── Per-User Session Persistence ─────────────────────────────────────────
+
+    private static JsonSerializerOptions JsonOptions() => new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true
+    };
+
+    private string UserSessionFilePath(string userId) =>
+        Path.Combine(DataDirectory, "Users", $"{userId}_session.json");
+
+    /// <summary>
+    /// Loads a user's saved session (profile, plan, logs) into DataManager after login.
+    /// If no session file exists yet (new user), starts fresh with zero data.
+    /// </summary>
+    public void LoadUserSession(UserAccount account)
+    {
+        // Always start by applying the account's profile
+        CurrentProfile = account.Profile;
+
+        // Reset runtime data collections
+        SessionLogs.Clear();
+        WeightLogs.Clear();
+        SavedPlansList.Clear();
+        SavedPlansBst = new BinarySearchTree<int, WorkoutPlan>();
+        SavedPlansAvl = new AvlTree<int, WorkoutPlan>();
+        CurrentPlan = null;
+
+        string filePath = UserSessionFilePath(account.Id);
+        if (!File.Exists(filePath))
         {
-            Name = "Athlete",
-            Age = 32,
-            Gender = GenderType.Female,
-            HeightCm = 160.0,
-            WeightKg = 70.0,
-            CurrentActivityDays = 2,
-            CurrentActivityKind = "walking",
-            StartingLevel = FitnessLevel.Beginner,
-            Goal = GoalType.LoseWeight,
-            WorkoutDaysPerWeek = 3,
-            MinutesPerSession = 30,
-            HasChairOrBench = true,
-            HasKneeLimitation = true,
-            CurrentStreak = 3,
-            BestStreak = 5,
-            TotalWorkoutsCompleted = 8,
-            TotalMinutesExercised = 240
+            // Brand-new user — generate their first workout plan
+            var generator = new PlanGeneratorService(this);
+            CurrentPlan = generator.GeneratePlan(account.Profile);
+            return;
+        }
+
+        try
+        {
+            string json = File.ReadAllText(filePath);
+            var data = JsonSerializer.Deserialize<UserSessionData>(json, JsonOptions());
+            if (data == null) return;
+
+            // Restore profile (may have been updated since last login)
+            if (data.Profile != null)
+            {
+                CurrentProfile = data.Profile;
+                account.Profile = data.Profile; // Keep account in sync
+            }
+
+            // Restore workout plan
+            if (data.CurrentPlan != null)
+            {
+                CurrentPlan = DeserializePlan(data.CurrentPlan);
+            }
+            else
+            {
+                var generator = new PlanGeneratorService(this);
+                CurrentPlan = generator.GeneratePlan(CurrentProfile);
+            }
+
+            // Restore session logs
+            if (data.SessionLogs != null)
+                foreach (var log in data.SessionLogs)
+                    SessionLogs.Add(log);
+
+            // Restore weight logs
+            if (data.WeightLogs != null)
+                foreach (var entry in data.WeightLogs)
+                    WeightLogs.Add(entry);
+
+            // Restore saved plans (lightweight entries only)
+            if (data.SavedPlans != null)
+            {
+                foreach (var entry in data.SavedPlans)
+                {
+                    var plan = new WorkoutPlan
+                    {
+                        Id = entry.Id,
+                        PlanName = entry.PlanName,
+                        Goal = entry.Goal,
+                        FitnessLevel = entry.FitnessLevel,
+                        TargetSessionMinutes = entry.TargetSessionMinutes,
+                        WorkoutDaysCount = entry.WorkoutDaysCount
+                    };
+                    SavedPlansList.Add(plan);
+                    SavedPlansBst.Insert(plan.TargetSessionMinutes, plan);
+                    SavedPlansAvl.Insert(plan.TargetSessionMinutes, plan);
+                }
+            }
+        }
+        catch
+        {
+            // On any deserialization error, start fresh
+            CurrentPlan = null;
+            var generator = new PlanGeneratorService(this);
+            CurrentPlan = generator.GeneratePlan(CurrentProfile);
+        }
+    }
+
+    /// <summary>
+    /// Saves the current user's session data to their personal JSON file.
+    /// Call this on sign-out or at any checkpoint (e.g. after finishing a workout).
+    /// </summary>
+    public void PersistCurrentUserData(UserAccount account)
+    {
+        // Keep account profile in sync with any edits made in-app
+        account.Profile = CurrentProfile;
+
+        var data = new UserSessionData
+        {
+            Profile = CurrentProfile,
+            CurrentPlan = CurrentPlan != null ? SerializePlan(CurrentPlan) : null,
+            SessionLogs = new System.Collections.Generic.List<WorkoutSessionLog>(),
+            WeightLogs = new System.Collections.Generic.List<WeightLogEntry>(),
+            SavedPlans = new System.Collections.Generic.List<SavedPlanEntry>()
         };
 
-        // Populate sample weight history for progress charts
-        var now = DateTime.Now;
-        WeightLogs.Add(new WeightLogEntry { Date = now.AddDays(-28), WeightKg = 72.0, Bmi = 28.1, Note = "Starting week 1" });
-        WeightLogs.Add(new WeightLogEntry { Date = now.AddDays(-21), WeightKg = 71.4, Bmi = 27.9, Note = "Week 2 check-in" });
-        WeightLogs.Add(new WeightLogEntry { Date = now.AddDays(-14), WeightKg = 70.8, Bmi = 27.7, Note = "Week 3 check-in" });
-        WeightLogs.Add(new WeightLogEntry { Date = now.AddDays(-7), WeightKg = 70.3, Bmi = 27.5, Note = "Week 4 check-in" });
-        WeightLogs.Add(new WeightLogEntry { Date = now, WeightKg = 70.0, Bmi = 27.3, Note = "Current week" });
+        for (int i = 0; i < SessionLogs.Count; i++)
+            data.SessionLogs.Add(SessionLogs[i]);
 
-        // Populate sample session history
-        SessionLogs.Add(new WorkoutSessionLog
+        for (int i = 0; i < WeightLogs.Count; i++)
+            data.WeightLogs.Add(WeightLogs[i]);
+
+        for (int i = 0; i < SavedPlansList.Count; i++)
         {
-            Date = now.AddDays(-5),
-            DayName = "Monday",
-            PlanName = "Weight Loss Kickstarter",
-            MinutesTrained = 30,
-            ExercisesCompleted = 5,
-            TotalExercises = 5,
-            Rating = SessionRating.JustRight,
-            WorkloadExpression = "(10 * 3) + (10 * 3) + (12 * 3) + (10 * 3)",
-            CalculatedWorkload = 96
-        });
-        SessionLogs.Add(new WorkoutSessionLog
-        {
-            Date = now.AddDays(-3),
-            DayName = "Wednesday",
-            PlanName = "Weight Loss Kickstarter",
-            MinutesTrained = 30,
-            ExercisesCompleted = 5,
-            TotalExercises = 5,
-            Rating = SessionRating.JustRight,
-            WorkloadExpression = "(10 * 3) + (10 * 3) + (12 * 3) + (25 * 3)",
-            CalculatedWorkload = 141
-        });
-        SessionLogs.Add(new WorkoutSessionLog
-        {
-            Date = now.AddDays(-1),
-            DayName = "Friday",
-            PlanName = "Weight Loss Kickstarter",
-            MinutesTrained = 30,
-            ExercisesCompleted = 5,
-            TotalExercises = 5,
-            Rating = SessionRating.JustRight,
-            WorkloadExpression = "(10 * 3) + (10 * 3) + (10 * 3) + (12 * 3)",
-            CalculatedWorkload = 96
-        });
-
-        // Seed diverse workout plans across durations for BST & AVL Tree visualization
-        if (SavedPlansList.Count == 0)
-        {
-            var p30 = new WorkoutPlan
+            var p = SavedPlansList[i];
+            data.SavedPlans.Add(new SavedPlanEntry
             {
-                Id = Guid.NewGuid().ToString("N"),
-                PlanName = "LoseWeight Foundation (30m)",
-                Goal = GoalType.LoseWeight,
-                FitnessLevel = FitnessLevel.Beginner,
-                TargetSessionMinutes = 30,
-                WorkoutDaysCount = 3
-            };
-            SavePlan(p30);
-
-            var p20 = new WorkoutPlan
-            {
-                Id = Guid.NewGuid().ToString("N"),
-                PlanName = "Quick HIIT Burner (20m)",
-                Goal = GoalType.BoostCardio,
-                FitnessLevel = FitnessLevel.Intermediate,
-                TargetSessionMinutes = 20,
-                WorkoutDaysCount = 4
-            };
-            SavePlan(p20);
-
-            var p45 = new WorkoutPlan
-            {
-                Id = Guid.NewGuid().ToString("N"),
-                PlanName = "Total Body Hypertrophy (45m)",
-                Goal = GoalType.BuildMuscle,
-                FitnessLevel = FitnessLevel.Intermediate,
-                TargetSessionMinutes = 45,
-                WorkoutDaysCount = 4
-            };
-            SavePlan(p45);
-
-            var p15 = new WorkoutPlan
-            {
-                Id = Guid.NewGuid().ToString("N"),
-                PlanName = "Express Core & Mobility (15m)",
-                Goal = GoalType.StayFit,
-                FitnessLevel = FitnessLevel.Beginner,
-                TargetSessionMinutes = 15,
-                WorkoutDaysCount = 5
-            };
-            SavePlan(p15);
-
-            var p60 = new WorkoutPlan
-            {
-                Id = Guid.NewGuid().ToString("N"),
-                PlanName = "Endurance & Conditioning (60m)",
-                Goal = GoalType.BoostCardio,
-                FitnessLevel = FitnessLevel.Advanced,
-                TargetSessionMinutes = 60,
-                WorkoutDaysCount = 3
-            };
-            SavePlan(p60);
+                Id = p.Id,
+                PlanName = p.PlanName,
+                Goal = p.Goal,
+                FitnessLevel = p.FitnessLevel,
+                TargetSessionMinutes = p.TargetSessionMinutes,
+                WorkoutDaysCount = p.WorkoutDaysCount
+            });
         }
+
+        Directory.CreateDirectory(Path.Combine(DataDirectory, "Users"));
+        string json = JsonSerializer.Serialize(data, JsonOptions());
+        File.WriteAllText(UserSessionFilePath(account.Id), json);
+    }
+
+    /// <summary>Clears all runtime user data when the user signs out.</summary>
+    public void ClearUserSession()
+    {
+        CurrentProfile = new UserProfile();
+        CurrentPlan = null;
+        SessionLogs.Clear();
+        WeightLogs.Clear();
+        SavedPlansList.Clear();
+        SavedPlansBst = new BinarySearchTree<int, WorkoutPlan>();
+        SavedPlansAvl = new AvlTree<int, WorkoutPlan>();
+    }
+
+    // ─── Serialization helpers ─────────────────────────────────────────────────
+
+    private static SerializablePlan SerializePlan(WorkoutPlan plan)
+    {
+        var sp = new SerializablePlan
+        {
+            Id = plan.Id,
+            PlanName = plan.PlanName,
+            Goal = plan.Goal,
+            FitnessLevel = plan.FitnessLevel,
+            CreatedDate = plan.CreatedDate,
+            TargetSessionMinutes = plan.TargetSessionMinutes,
+            WorkoutDaysCount = plan.WorkoutDaysCount,
+            Days = new System.Collections.Generic.List<SerializableDayPlan>()
+        };
+
+        for (int d = 0; d < plan.Days.Count; d++)
+        {
+            var day = plan.Days[d];
+            var sd = new SerializableDayPlan
+            {
+                DayIndex = day.DayIndex,
+                DayName = day.DayName,
+                FocusType = day.FocusType,
+                FocusDescription = day.FocusDescription,
+                TotalMinutes = day.TotalMinutes,
+                IsRestDay = day.IsRestDay,
+                IsCompleted = day.IsCompleted,
+                Exercises = new System.Collections.Generic.List<WorkoutExercise>()
+            };
+            for (int e = 0; e < day.Exercises.Count; e++)
+                sd.Exercises.Add(day.Exercises[e]);
+            sp.Days.Add(sd);
+        }
+
+        return sp;
+    }
+
+    private static WorkoutPlan DeserializePlan(SerializablePlan sp)
+    {
+        var plan = new WorkoutPlan
+        {
+            Id = sp.Id,
+            PlanName = sp.PlanName,
+            Goal = sp.Goal,
+            FitnessLevel = sp.FitnessLevel,
+            CreatedDate = sp.CreatedDate,
+            TargetSessionMinutes = sp.TargetSessionMinutes,
+            WorkoutDaysCount = sp.WorkoutDaysCount,
+            Days = new CustomArray<DayPlan>()
+        };
+
+        if (sp.Days != null)
+        {
+            foreach (var sd in sp.Days)
+            {
+                var day = new DayPlan
+                {
+                    DayIndex = sd.DayIndex,
+                    DayName = sd.DayName,
+                    FocusType = sd.FocusType,
+                    FocusDescription = sd.FocusDescription,
+                    TotalMinutes = sd.TotalMinutes,
+                    IsRestDay = sd.IsRestDay,
+                    IsCompleted = sd.IsCompleted,
+                    Exercises = new CustomArray<WorkoutExercise>()
+                };
+                if (sd.Exercises != null)
+                    foreach (var ex in sd.Exercises)
+                        day.Exercises.Add(ex);
+                plan.Days.Add(day);
+            }
+        }
+
+        return plan;
     }
 }
 

@@ -1,6 +1,8 @@
 using System;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 using HomeFitPlanner.Core.DataStructures.HashTables;
 using HomeFitPlanner.Core.DataStructures.Trees;
 using HomeFitPlanner.Core.Models;
@@ -13,6 +15,7 @@ namespace HomeFitPlanner.Core.Services;
 /// 1. Hand-written ChainingHashTable for O(1) user credential lookup by email/username.
 /// 2. Hand-written Prefix Tree (Trie) for O(L) real-time username collision detection.
 /// 3. Cryptographic Salted SHA-256 hashing for timing-attack-safe O(1) password verification.
+/// User accounts and profiles are persisted to disk under Data/Users/.
 /// </summary>
 public class AuthService
 {
@@ -22,118 +25,66 @@ public class AuthService
     private readonly ChainingHashTable<string, UserAccount> _userTable = new(capacity: 17);
     private readonly Trie _usernameTrie = new();
 
-    public UserAccount? CurrentUser { get; set; }
+    private readonly string _usersDirectory;
+
+    public UserAccount? CurrentUser { get; private set; }
 
     public AuthService()
     {
-        SeedDefaultAccounts();
+        string baseDir = AppDomain.CurrentDomain.BaseDirectory;
+        _usersDirectory = Path.Combine(baseDir, "Data", "Users");
+        Directory.CreateDirectory(_usersDirectory);
+
+        LoadAllAccountsFromDisk();
     }
 
-    private void SeedDefaultAccounts()
+    // ─── Disk Persistence ──────────────────────────────────────────────────────
+
+    /// <summary>Path to a user's JSON account file on disk.</summary>
+    private string AccountFilePath(string userId) =>
+        Path.Combine(_usersDirectory, $"{userId}.json");
+
+    /// <summary>Loads all existing account JSON files into the in-memory hash table and trie on startup.</summary>
+    private void LoadAllAccountsFromDisk()
     {
-        // 1. Athlete 1 Profile (Beginner / Weight Loss)
-        var athlete1 = CreateAccount(
-            name: "Athlete 1",
-            email: "demo1@homefit.edu",
-            username: "athlete1",
-            password: "password123",
-            goal: GoalType.LoseWeight,
-            level: FitnessLevel.Beginner,
-            age: 25,
-            gender: GenderType.Female,
-            weightKg: 65,
-            heightCm: 162
-        );
-        RegisterAccountInternal(athlete1);
+        if (!Directory.Exists(_usersDirectory)) return;
 
-        // 2. Athlete 2 Profile (Intermediate / Muscle Build)
-        var athlete2 = CreateAccount(
-            name: "Athlete 2",
-            email: "demo2@homefit.edu",
-            username: "athlete2",
-            password: "password123",
-            goal: GoalType.BuildMuscle,
-            level: FitnessLevel.Intermediate,
-            age: 24,
-            gender: GenderType.Male,
-            weightKg: 72,
-            heightCm: 175
-        );
-        RegisterAccountInternal(athlete2);
-
-        // 3. Athlete 3 Profile (Beginner / Stay Fit)
-        var athlete3 = CreateAccount(
-            name: "Athlete 3",
-            email: "demo3@homefit.edu",
-            username: "athlete3",
-            password: "password123",
-            goal: GoalType.StayFit,
-            level: FitnessLevel.Beginner,
-            age: 28,
-            gender: GenderType.Female,
-            weightKg: 58,
-            heightCm: 160
-        );
-        RegisterAccountInternal(athlete3);
-
-        // 4. Athlete 4 Profile (Intermediate / Cardio)
-        var athlete4 = CreateAccount(
-            name: "Athlete 4",
-            email: "demo4@homefit.edu",
-            username: "athlete4",
-            password: "password123",
-            goal: GoalType.BoostCardio,
-            level: FitnessLevel.Intermediate,
-            age: 26,
-            gender: GenderType.Male,
-            weightKg: 68,
-            heightCm: 170
-        );
-        RegisterAccountInternal(athlete4);
-
-        // Set default current user
-        CurrentUser = athlete1;
-    }
-
-    private UserAccount CreateAccount(string name, string email, string username, string password, GoalType goal, FitnessLevel level, int age, GenderType gender, double weightKg, double heightCm)
-    {
-        byte[] saltBytes = RandomNumberGenerator.GetBytes(16);
-        string salt = Convert.ToBase64String(saltBytes);
-        string hash = HashPassword(password, salt);
-
-        var profile = new UserProfile
+        foreach (var file in Directory.GetFiles(_usersDirectory, "*.json"))
         {
-            Name = name,
-            Age = age,
-            Gender = gender,
-            HeightCm = heightCm,
-            WeightKg = weightKg,
-            Goal = goal,
-            StartingLevel = level,
-            WorkoutDaysPerWeek = 3,
-            MinutesPerSession = 30,
-            HasChairOrBench = true,
-            HasKneeLimitation = true
-        };
-
-        return new UserAccount
-        {
-            Name = name,
-            Email = email.ToLowerInvariant().Trim(),
-            Username = username.ToLowerInvariant().Trim(),
-            PasswordHash = hash,
-            PasswordSalt = salt,
-            Profile = profile
-        };
+            try
+            {
+                string json = File.ReadAllText(file);
+                var account = JsonSerializer.Deserialize<UserAccount>(json, JsonOptions());
+                if (account != null)
+                {
+                    // Re-hydrate in-memory indexes
+                    _userTable.Insert(account.Email, account);
+                    _userTable.Insert(account.Username, account);
+                    _usernameTrie.Insert(account.Username);
+                    _usernameTrie.Insert(account.Email);
+                }
+            }
+            catch
+            {
+                // Skip corrupt files
+            }
+        }
     }
 
-    private void RegisterAccountInternal(UserAccount account)
+    /// <summary>Saves a single account to disk (creates or overwrites its JSON file).</summary>
+    public void PersistAccount(UserAccount account)
     {
-        _userTable.Insert(account.Email, account);
-        _userTable.Insert(account.Username, account);
-        _usernameTrie.Insert(account.Username);
-        _usernameTrie.Insert(account.Email);
+        string json = JsonSerializer.Serialize(account, JsonOptions());
+        File.WriteAllText(AccountFilePath(account.Id), json);
     }
+
+    private static JsonSerializerOptions JsonOptions() => new()
+    {
+        WriteIndented = true,
+        PropertyNameCaseInsensitive = true
+    };
+
+    // ─── Public Auth API ───────────────────────────────────────────────────────
 
     public (bool Success, string Message, UserAccount? User) SignUp(
         string name,
@@ -161,32 +112,31 @@ public class AuthService
 
         // O(L) Trie availability check
         if (_usernameTrie.Contains(normUser, out int trieDepth))
-        {
-            return (false, $"Username '{normUser}' is already registered in the Trie index (Depth: {trieDepth}).", null);
-        }
+            return (false, $"Username '{normUser}' is already taken (Trie Depth: {trieDepth}).", null);
 
         if (_userTable.ContainsKey(normEmail))
-        {
-            return (false, $"Email '{normEmail}' is already indexed in the Hash Table.", null);
-        }
+            return (false, $"Email '{normEmail}' is already registered.", null);
 
         Enum.TryParse<GoalType>(goalStr, true, out var goal);
         Enum.TryParse<FitnessLevel>(levelStr, true, out var level);
         Enum.TryParse<GenderType>(genderStr, true, out var gender);
 
         var account = CreateAccount(name.Trim(), normEmail, normUser, password, goal, level, age, gender, weightKg, heightCm);
-        RegisterAccountInternal(account);
 
+        // Register in memory
+        _userTable.Insert(account.Email, account);
+        _userTable.Insert(account.Username, account);
+        _usernameTrie.Insert(account.Username);
+        _usernameTrie.Insert(account.Email);
+
+        // Persist to disk immediately
+        PersistAccount(account);
+
+        // Set session
         CurrentUser = account;
-        DataManager.Instance.CurrentProfile = account.Profile;
+        DataManager.Instance.LoadUserSession(account);
 
-        // Auto-generate fresh plan for the newly registered user
-        var generator = new PlanGeneratorService(DataManager.Instance);
-        var plan = generator.GeneratePlan(account.Profile);
-        DataManager.Instance.CurrentPlan = plan;
-        DataManager.Instance.SavePlan(plan);
-
-        return (true, "Account registered successfully via Hash Table insertion and Trie indexing!", account);
+        return (true, "Account registered successfully!", account);
     }
 
     public (bool Success, string Message, UserAccount? User) LogIn(string identifier, string password)
@@ -198,44 +148,41 @@ public class AuthService
 
         // O(1) Average-time Hash Table retrieval
         if (!_userTable.TryGetValue(normId, out var account) || account == null)
-        {
-            return (false, $"Account '{identifier}' not found in the Hash Table index.", null);
-        }
+            return (false, $"No account found for '{identifier}'.", null);
 
         string expectedHash = HashPassword(password, account.PasswordSalt);
         if (!CryptographicOperations.FixedTimeEquals(
             Encoding.UTF8.GetBytes(account.PasswordHash),
             Encoding.UTF8.GetBytes(expectedHash)))
         {
-            return (false, "Invalid credentials. Password hash verification failed.", null);
+            return (false, "Incorrect password.", null);
         }
 
         CurrentUser = account;
-        DataManager.Instance.CurrentProfile = account.Profile;
+        DataManager.Instance.LoadUserSession(account);
 
-        // Ensure user's plan exists
-        if (DataManager.Instance.CurrentPlan == null)
-        {
-            var generator = new PlanGeneratorService(DataManager.Instance);
-            var plan = generator.GeneratePlan(account.Profile);
-            DataManager.Instance.CurrentPlan = plan;
-            DataManager.Instance.SavePlan(plan);
-        }
-
-        return (true, $"Welcome back, {account.Name}! Authenticated via O(1) Hash Table lookup.", account);
+        return (true, $"Welcome back, {account.Name}!", account);
     }
 
     public void LogOut()
     {
+        // Save current user data to disk before clearing session
+        if (CurrentUser != null)
+        {
+            DataManager.Instance.PersistCurrentUserData(CurrentUser);
+            PersistAccount(CurrentUser);
+        }
+
         CurrentUser = null;
+        DataManager.Instance.ClearUserSession();
     }
+
+    // ─── DSA Inspection APIs (kept for the Performance Lab / stats panel) ───
 
     public object CheckUsernameTrie(string username)
     {
         if (string.IsNullOrWhiteSpace(username))
-        {
             return new { available = false, depth = 0, message = "Enter username" };
-        }
 
         string norm = username.Trim().ToLowerInvariant();
         bool exists = _usernameTrie.Contains(norm, out int depth);
@@ -260,9 +207,7 @@ public class AuthService
             {
                 int hash = 5381;
                 for (int i = 0; i < s.Length; i++)
-                {
                     hash = ((hash << 5) + hash) ^ s[i];
-                }
                 computedHash = hash;
                 bucketIndex = hash % _userTable.BucketCount;
                 if (bucketIndex < 0) bucketIndex += _userTable.BucketCount;
@@ -278,8 +223,8 @@ public class AuthService
             trieIndexedWords = _usernameTrie.WordCount,
             hashAlgorithm = "DJB2 Polynomial Rolling Hash (h = ((h << 5) + h) ^ c)",
             collisionResolution = "Separate Chaining (Singly Linked List Buckets)",
-            query = query,
-            computedHash = computedHash,
+            query,
+            computedHash,
             targetBucketIndex = bucketIndex,
             complexity = new
             {
@@ -288,6 +233,45 @@ public class AuthService
                 usernameCheck = "O(L) Prefix Tree Traversal (L = character length)",
                 passwordVerify = "O(1) Constant-Time Salted SHA-256 Comparison"
             }
+        };
+    }
+
+    // ─── Internal helpers ──────────────────────────────────────────────────────
+
+    private UserAccount CreateAccount(string name, string email, string username, string password,
+        GoalType goal, FitnessLevel level, int age, GenderType gender, double weightKg, double heightCm)
+    {
+        byte[] saltBytes = RandomNumberGenerator.GetBytes(16);
+        string salt = Convert.ToBase64String(saltBytes);
+        string hash = HashPassword(password, salt);
+
+        var profile = new UserProfile
+        {
+            Name = name,
+            Age = age,
+            Gender = gender,
+            HeightCm = heightCm,
+            WeightKg = weightKg,
+            Goal = goal,
+            StartingLevel = level,
+            WorkoutDaysPerWeek = 3,
+            MinutesPerSession = 30,
+            HasChairOrBench = true,
+            // All progress starts at zero for new registrations
+            CurrentStreak = 0,
+            BestStreak = 0,
+            TotalWorkoutsCompleted = 0,
+            TotalMinutesExercised = 0
+        };
+
+        return new UserAccount
+        {
+            Name = name,
+            Email = email,
+            Username = username,
+            PasswordHash = hash,
+            PasswordSalt = salt,
+            Profile = profile
         };
     }
 
