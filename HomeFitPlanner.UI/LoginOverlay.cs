@@ -7,12 +7,12 @@ using HomeFitPlanner.Core.Services;
 namespace HomeFitPlanner.UI;
 
 /// <summary>
-/// Login / Register screen. Shown at startup and again after every sign-out.
-/// Calls onAuthenticated() when the user successfully logs in or registers.
+/// Modal login/register popup. Shown via ShowDialog() on top of MainForm.
+/// Closes itself (DialogResult.OK) when the user successfully authenticates.
+/// The user cannot interact with MainForm until they log in.
 /// </summary>
-public class LoginForm : Form
+public class LoginOverlay : Form
 {
-    private readonly Action _onAuthenticated;
     private readonly AuthService _auth = AuthService.Instance;
 
     private TextBox _txtLoginId = null!;
@@ -34,66 +34,50 @@ public class LoginForm : Form
     private Panel _pnlLoginTab = null!;
     private Panel _pnlRegisterTab = null!;
 
-    public LoginForm(Action onAuthenticated)
+    public LoginOverlay()
     {
-        _onAuthenticated = onAuthenticated;
         InitializeComponent();
-    }
-
-    /// <summary>Clears all fields and brings the form back to the front after sign-out.</summary>
-    public void ResetAndShow()
-    {
-        _txtLoginId.Text = string.Empty;
-        _txtLoginPass.Text = string.Empty;
-        _lblLoginError.Text = string.Empty;
-        _btnLogin.Enabled = true;
-        _btnLogin.Text = "Log In";
-
-        _txtRegName.Text = string.Empty;
-        _txtRegEmail.Text = string.Empty;
-        _txtRegUsername.Text = string.Empty;
-        _txtRegPass.Text = string.Empty;
-        _txtRegPassConfirm.Text = string.Empty;
-        _lblRegError.Text = string.Empty;
-        _btnRegister.Enabled = true;
-        _btnRegister.Text = "Create Account";
-        _cmbRegGoal.SelectedIndex = 0;
-
-        // Always return to the Log In tab
-        SwitchTab(login: true);
-
-        Show();
-        BringToFront();
-        Activate();
     }
 
     private void InitializeComponent()
     {
         Text = "HomeFit Planner — Welcome";
-        Size = new Size(500, 620);
-        MinimumSize = new Size(500, 620);
-        MaximumSize = new Size(500, 620);
-        StartPosition = FormStartPosition.CenterScreen;
+        Size = new Size(500, 630);
+        MinimumSize = new Size(500, 630);
+        MaximumSize = new Size(500, 630);
+        StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.None;
         BackColor = Color.FromArgb(7, 7, 11);
         DoubleBuffered = true;
 
-        // Closing the login form exits the app
-        FormClosing += (s, e) => Application.Exit();
+        // Prevent closing this dialog via Alt+F4 — user must log in or exit the app
+        FormClosing += (s, e) =>
+        {
+            if (DialogResult != DialogResult.OK)
+            {
+                // User hit Alt+F4 or system close — exit the whole app
+                Application.Exit();
+            }
+        };
 
         Paint += (s, e) =>
         {
             e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            using var pen = new Pen(Color.FromArgb(40, 55, 80), 2);
+            using var pen = new Pen(Color.FromArgb(204, 255, 0), 1.5f);
             e.Graphics.DrawRectangle(pen, 1, 1, ClientSize.Width - 2, ClientSize.Height - 2);
         };
-        MouseDown += DragForm_MouseDown;
 
-        // ✕ close button — exits the whole app
+        // Allow dragging
+        MouseDown += (s, e) =>
+        {
+            if (e.Button == MouseButtons.Left) { ReleaseCapture(); SendMessage(Handle, 0xA1, 0x2, 0); }
+        };
+
+        // ✕ exits the whole app
         var btnClose = new Button
         {
             Text = "✕",
-            Font = new Font("Segoe UI", 11, FontStyle.Regular),
+            Font = new Font("Segoe UI", 11),
             ForeColor = Color.FromArgb(148, 163, 184),
             BackColor = Color.Transparent,
             FlatStyle = FlatStyle.Flat,
@@ -102,7 +86,6 @@ public class LoginForm : Form
             Cursor = Cursors.Hand
         };
         btnClose.FlatAppearance.BorderSize = 0;
-        btnClose.FlatAppearance.MouseOverBackColor = Color.FromArgb(30, 41, 59);
         btnClose.Click += (s, e) => Application.Exit();
         Controls.Add(btnClose);
 
@@ -131,10 +114,10 @@ public class LoginForm : Form
             Size = new Size(420, 44),
             BackColor = Color.FromArgb(17, 18, 32)
         };
-        _btnTabLogin = CreateTabButton("Log In", 0, true);
-        _btnTabLogin.Click += (s, e) => SwitchTab(login: true);
-        _btnTabRegister = CreateTabButton("Create Account", 210, false);
-        _btnTabRegister.Click += (s, e) => SwitchTab(login: false);
+        _btnTabLogin = MakeTabButton("Log In", 0, true);
+        _btnTabLogin.Click += (s, e) => SwitchTab(true);
+        _btnTabRegister = MakeTabButton("Create Account", 210, false);
+        _btnTabRegister.Click += (s, e) => SwitchTab(false);
         pnlTabs.Controls.Add(_btnTabLogin);
         pnlTabs.Controls.Add(_btnTabRegister);
         Controls.Add(pnlTabs);
@@ -150,11 +133,11 @@ public class LoginForm : Form
 
         Controls.Add(new Label
         {
-            Text = "DSA Final Project — Institute of Data Science, UET Lahore",
+            Text = "DSA Final Project  —  Institute of Data Science, UET Lahore",
             Font = new Font("Segoe UI", 7.5f),
             ForeColor = Color.FromArgb(60, 70, 90),
             AutoSize = true,
-            Location = new Point(40, 578)
+            Location = new Point(40, 592)
         });
     }
 
@@ -163,15 +146,15 @@ public class LoginForm : Form
     private Panel BuildLoginPanel()
     {
         var pnl = new Panel { Size = new Size(420, 390), BackColor = Color.FromArgb(17, 18, 32) };
-        pnl.Paint += PanelBorderPaint;
+        pnl.Paint += CardBorder;
         int y = 24;
 
-        AddFormLabel(pnl, "Email or Username", ref y);
-        _txtLoginId = AddTextBox(pnl, ref y);
+        Label(pnl, "Email or Username", ref y);
+        _txtLoginId = Field(pnl, ref y);
         _txtLoginId.PlaceholderText = "Enter your email or username";
 
-        AddFormLabel(pnl, "Password", ref y);
-        _txtLoginPass = AddTextBox(pnl, ref y, isPassword: true);
+        Label(pnl, "Password", ref y);
+        _txtLoginPass = Field(pnl, ref y, pwd: true);
         _txtLoginPass.PlaceholderText = "Enter your password";
         _txtLoginPass.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) DoLogin(); };
 
@@ -187,25 +170,14 @@ public class LoginForm : Form
         pnl.Controls.Add(_lblLoginError);
         y += 26;
 
-        _btnLogin = new Button
-        {
-            Text = "Log In",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-            ForeColor = Color.Black,
-            BackColor = Color.FromArgb(204, 255, 0),
-            FlatStyle = FlatStyle.Flat,
-            Size = new Size(388, 44),
-            Location = new Point(16, y),
-            Cursor = Cursors.Hand
-        };
-        _btnLogin.FlatAppearance.BorderSize = 0;
+        _btnLogin = ActionButton("Log In", y);
         _btnLogin.Click += (s, e) => DoLogin();
         pnl.Controls.Add(_btnLogin);
         y += 54;
 
         pnl.Controls.Add(new Label
         {
-            Text = "Don't have an account? Click \"Create Account\" above.",
+            Text = "No account yet? Click \"Create Account\" above.",
             Font = new Font("Segoe UI", 8.5f),
             ForeColor = Color.FromArgb(100, 116, 139),
             Location = new Point(16, y),
@@ -217,31 +189,31 @@ public class LoginForm : Form
 
     private Panel BuildRegisterPanel()
     {
-        var pnl = new Panel { Size = new Size(420, 410), BackColor = Color.FromArgb(17, 18, 32) };
-        pnl.Paint += PanelBorderPaint;
+        var pnl = new Panel { Size = new Size(420, 420), BackColor = Color.FromArgb(17, 18, 32) };
+        pnl.Paint += CardBorder;
         int y = 20;
 
-        AddFormLabel(pnl, "Full Name", ref y);
-        _txtRegName = AddTextBox(pnl, ref y);
+        Label(pnl, "Full Name", ref y);
+        _txtRegName = Field(pnl, ref y);
         _txtRegName.PlaceholderText = "Your full name";
 
-        AddFormLabel(pnl, "Email", ref y);
-        _txtRegEmail = AddTextBox(pnl, ref y);
+        Label(pnl, "Email", ref y);
+        _txtRegEmail = Field(pnl, ref y);
         _txtRegEmail.PlaceholderText = "you@example.com";
 
-        AddFormLabel(pnl, "Username  (3+ characters)", ref y);
-        _txtRegUsername = AddTextBox(pnl, ref y);
+        Label(pnl, "Username  (3+ characters)", ref y);
+        _txtRegUsername = Field(pnl, ref y);
         _txtRegUsername.PlaceholderText = "Choose a unique username";
 
-        AddFormLabel(pnl, "Password  (6+ characters)", ref y);
-        _txtRegPass = AddTextBox(pnl, ref y, isPassword: true);
+        Label(pnl, "Password  (6+ characters)", ref y);
+        _txtRegPass = Field(pnl, ref y, pwd: true);
         _txtRegPass.PlaceholderText = "Create a password";
 
-        AddFormLabel(pnl, "Confirm Password", ref y);
-        _txtRegPassConfirm = AddTextBox(pnl, ref y, isPassword: true);
+        Label(pnl, "Confirm Password", ref y);
+        _txtRegPassConfirm = Field(pnl, ref y, pwd: true);
         _txtRegPassConfirm.PlaceholderText = "Re-enter your password";
 
-        AddFormLabel(pnl, "Fitness Goal", ref y);
+        Label(pnl, "Fitness Goal", ref y);
         _cmbRegGoal = new ComboBox
         {
             DropDownStyle = ComboBoxStyle.DropDownList,
@@ -267,25 +239,14 @@ public class LoginForm : Form
         pnl.Controls.Add(_lblRegError);
         y += 24;
 
-        _btnRegister = new Button
-        {
-            Text = "Create Account",
-            Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
-            ForeColor = Color.Black,
-            BackColor = Color.FromArgb(204, 255, 0),
-            FlatStyle = FlatStyle.Flat,
-            Size = new Size(388, 44),
-            Location = new Point(16, y),
-            Cursor = Cursors.Hand
-        };
-        _btnRegister.FlatAppearance.BorderSize = 0;
+        _btnRegister = ActionButton("Create Account", y);
         _btnRegister.Click += (s, e) => DoRegister();
         pnl.Controls.Add(_btnRegister);
 
         return pnl;
     }
 
-    // ── Auth actions ──────────────────────────────────────────────────────────
+    // ── Auth ──────────────────────────────────────────────────────────────────
 
     private void DoLogin()
     {
@@ -311,8 +272,9 @@ public class LoginForm : Form
             return;
         }
 
-        Hide();
-        _onAuthenticated();
+        // Success — close the overlay, main app becomes accessible
+        DialogResult = DialogResult.OK;
+        Close();
     }
 
     private void DoRegister()
@@ -358,26 +320,47 @@ public class LoginForm : Form
             return;
         }
 
-        Hide();
-        _onAuthenticated();
+        DialogResult = DialogResult.OK;
+        Close();
     }
 
-    // ── Tab switching ─────────────────────────────────────────────────────────
+    // ── Tab ───────────────────────────────────────────────────────────────────
 
     private void SwitchTab(bool login)
     {
         _pnlLoginTab.Visible = login;
         _pnlRegisterTab.Visible = !login;
-
         _btnTabLogin.BackColor = login ? Color.FromArgb(204, 255, 0) : Color.FromArgb(17, 18, 32);
         _btnTabLogin.ForeColor = login ? Color.Black : Color.FromArgb(123, 126, 153);
         _btnTabRegister.BackColor = login ? Color.FromArgb(17, 18, 32) : Color.FromArgb(204, 255, 0);
         _btnTabRegister.ForeColor = login ? Color.FromArgb(123, 126, 153) : Color.Black;
     }
 
+    /// <summary>Resets all fields so it's clean when shown again after sign-out.</summary>
+    public void Reset()
+    {
+        _txtLoginId.Text = string.Empty;
+        _txtLoginPass.Text = string.Empty;
+        _lblLoginError.Text = string.Empty;
+        _btnLogin.Enabled = true;
+        _btnLogin.Text = "Log In";
+
+        _txtRegName.Text = string.Empty;
+        _txtRegEmail.Text = string.Empty;
+        _txtRegUsername.Text = string.Empty;
+        _txtRegPass.Text = string.Empty;
+        _txtRegPassConfirm.Text = string.Empty;
+        _cmbRegGoal.SelectedIndex = 0;
+        _lblRegError.Text = string.Empty;
+        _btnRegister.Enabled = true;
+        _btnRegister.Text = "Create Account";
+
+        SwitchTab(true);
+    }
+
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    private static Button CreateTabButton(string text, int x, bool active) => new()
+    private static Button MakeTabButton(string text, int x, bool active) => new()
     {
         Text = text,
         Font = new Font("Segoe UI", 10f, FontStyle.Bold),
@@ -390,9 +373,9 @@ public class LoginForm : Form
         FlatAppearance = { BorderSize = 0 }
     };
 
-    private static void AddFormLabel(Panel pnl, string text, ref int y)
+    private static void Label(Panel pnl, string text, ref int y)
     {
-        pnl.Controls.Add(new Label
+        pnl.Controls.Add(new System.Windows.Forms.Label
         {
             Text = text,
             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
@@ -403,7 +386,7 @@ public class LoginForm : Form
         y += 20;
     }
 
-    private static TextBox AddTextBox(Panel pnl, ref int y, bool isPassword = false)
+    private static TextBox Field(Panel pnl, ref int y, bool pwd = false)
     {
         var txt = new TextBox
         {
@@ -414,23 +397,31 @@ public class LoginForm : Form
             Location = new Point(16, y),
             Size = new Size(388, 28)
         };
-        if (isPassword) txt.PasswordChar = '●';
+        if (pwd) txt.PasswordChar = '●';
         pnl.Controls.Add(txt);
         y += 38;
         return txt;
     }
 
-    private static void PanelBorderPaint(object? sender, PaintEventArgs e)
+    private static Button ActionButton(string text, int y) => new()
     {
-        if (sender is not Panel p) return;
+        Text = text,
+        Font = new Font("Segoe UI", 10.5f, FontStyle.Bold),
+        ForeColor = Color.Black,
+        BackColor = Color.FromArgb(204, 255, 0),
+        FlatStyle = FlatStyle.Flat,
+        Size = new Size(388, 44),
+        Location = new Point(16, y),
+        Cursor = Cursors.Hand,
+        FlatAppearance = { BorderSize = 0 }
+    };
+
+    private static void CardBorder(object? s, PaintEventArgs e)
+    {
+        if (s is not Panel p) return;
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
         using var pen = new Pen(Color.FromArgb(36, 38, 64), 1);
         e.Graphics.DrawRectangle(pen, 0, 0, p.Width - 1, p.Height - 1);
-    }
-
-    private void DragForm_MouseDown(object? sender, MouseEventArgs e)
-    {
-        if (e.Button == MouseButtons.Left) { ReleaseCapture(); SendMessage(Handle, 0xA1, 0x2, 0); }
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]

@@ -32,16 +32,15 @@ public partial class MainForm : Form
     private Screen8_SavedPlans _screen8 = null!;
     private Screen9_PerformanceLab _screen9 = null!;
 
-    private readonly Action _onSignedOut;
-
-    public MainForm(Action onSignedOut)
+    public MainForm()
     {
-        _onSignedOut = onSignedOut;
         InitializeComponent();
         InitializeScreens();
-        NavigateTo("Dashboard");
 
-        // Persist data whenever the window closes (X button or sign-out)
+        // Show login overlay immediately — blocks app until authenticated
+        Load += (s, e) => ShowLoginOverlay();
+
+        // Persist data on window close (X button)
         FormClosing += (s, e) =>
         {
             var auth = AuthService.Instance;
@@ -51,6 +50,22 @@ public partial class MainForm : Form
                 auth.PersistAccount(auth.CurrentUser);
             }
         };
+    }
+
+    private void ShowLoginOverlay()
+    {
+        using var overlay = new LoginOverlay();
+        overlay.Reset();
+        var result = overlay.ShowDialog(this);
+
+        if (result != DialogResult.OK)
+        {
+            Application.Exit();
+            return;
+        }
+
+        // Authenticated — load dashboard with the user's data
+        NavigateTo("Dashboard");
     }
 
     private void InitializeComponent()
@@ -420,7 +435,7 @@ public partial class MainForm : Form
 
     private void DoSignOut()
     {
-        // Persist then clear session
+        // Save all data
         var auth = AuthService.Instance;
         if (auth.CurrentUser != null)
         {
@@ -429,8 +444,7 @@ public partial class MainForm : Form
         }
         auth.LogOut();
 
-        // Close this form; AppContext.OnSignedOut will show the login form
-        Close();
-        _onSignedOut();
+        // Show the login overlay again — blocks the app until a new login
+        ShowLoginOverlay();
     }
 }
