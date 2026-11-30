@@ -562,7 +562,7 @@
 
         <div id="streak-badge" class="flex items-center gap-2 px-3.5 py-1.5 text-white text-xs font-bold tracking-tight corner-cut-tr" style="background:var(--card);border:1px solid var(--border);">
           <svg class="w-3.5 h-3.5 fill-current" style="color:var(--accent);" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.395 2.553a1 1 0 00-1.45-.385c-.345.23-.614.558-.822.88-.527.82-1.124 1.96-1.7 3.11-.64 1.28-1.28 2.66-1.73 3.82-.44 1.15-.69 2.1-.69 2.82 0 3.03 2.47 5.5 5.5 5.5s5.5-2.47 5.5-5.5c0-2.41-1.39-4.71-2.61-6.72-.6-1-1.26-1.99-1.77-2.73-.2-.29-.38-.54-.53-.73a1 1 0 00-.7-.37z" clip-rule="evenodd"></path></svg>
-          <span id="streak-count">3</span> Day Streak
+          <span id="streak-count">0</span> Day Streak
         </div>
 
         <span class="text-slate-700 font-light text-xl select-none">/</span>
@@ -850,8 +850,8 @@
               </div>
               <div>
                 <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Current Streak</div>
-                <div class="text-2xl font-black text-white mt-0.5"><span id="dash-streak">3</span> Sessions</div>
-                <div class="text-xs font-semibold text-slate-400 mt-0.5">Best record: <span id="dash-best-streak">5</span></div>
+                <div class="text-2xl font-black text-white mt-0.5"><span id="dash-streak">0</span> Sessions</div>
+                <div class="text-xs font-semibold text-slate-400 mt-0.5">Best record: <span id="dash-best-streak">0</span></div>
               </div>
             </div>
             <div class="absolute bottom-0 right-0 w-8 h-8" style="background:var(--accent);clip-path:polygon(100% 0,0 100%,100% 100%);"></div>
@@ -863,12 +863,12 @@
             <div class="flex-1 min-w-0">
               <div class="flex items-baseline justify-between mb-1">
                 <span class="text-xs font-bold text-white/90">Weekly Target</span>
-                <span id="dash-completion-pct" class="text-2xl font-black text-white">100%</span>
+                <span id="dash-completion-pct" class="text-2xl font-black text-white">0%</span>
               </div>
               <div class="w-full bg-black/30 rounded-full h-2.5 overflow-hidden">
-                <div id="dash-progress-bar" class="h-2.5 rounded-full transition-all duration-500" style="width:100%;background:var(--accent);"></div>
+                <div id="dash-progress-bar" class="h-2.5 rounded-full transition-all duration-500" style="width:0%;background:var(--accent);"></div>
               </div>
-              <div class="text-[11px] text-white/80 font-semibold mt-1.5"><span id="dash-sessions-done">3</span> of 3 completed</div>
+              <div class="text-[11px] text-white/80 font-semibold mt-1.5"><span id="dash-sessions-done">0</span> of <span id="dash-sessions-total">3</span> completed</div>
             </div>
           </div>
           <div class="relative rounded-xl p-5 shadow-xl flex items-center justify-between overflow-hidden" style="background:var(--card);border:1px solid var(--border);">
@@ -878,8 +878,8 @@
               </div>
               <div>
                 <div class="text-[11px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Body Mass Index</div>
-                <div class="text-2xl font-black text-white mt-0.5" id="dash-bmi">27.3</div>
-                <span id="dash-bmi-cat" class="inline-block mt-1.5 px-3 py-0.5 rounded-full font-black text-[11px] uppercase tracking-wide" style="background:var(--accent);color:var(--accent-text);">Overweight</span>
+                <div class="text-2xl font-black text-white mt-0.5" id="dash-bmi">--</div>
+                <span id="dash-bmi-cat" class="inline-block mt-1.5 px-3 py-0.5 rounded-full font-black text-[11px] uppercase tracking-wide" style="background:var(--accent);color:var(--accent-text);">--</span>
               </div>
             </div>
             <div class="absolute bottom-2.5 right-3 flex gap-1 pointer-events-none">
@@ -2126,13 +2126,13 @@ function getLocalProfile() {
   const u = getCurrentUser();
   if (u) {
     return {
-      name: u.name, age: 32, gender: 'Female', heightCm: 160, weightKg: 70,
-      currentActivityDays: 2, currentActivityKind: 'walking',
+      name: u.name, age: 25, gender: 'Female', heightCm: 160, weightKg: 65,
+      currentActivityDays: 0, currentActivityKind: 'nothing regular',
       goal: u.goal || 'LoseWeight', startingLevel: u.level || 'Beginner',
       workoutDaysPerWeek: 3, minutesPerSession: 30,
-      hasChairOrBench: true, hasMat: false, hasResistanceBands: false, hasDumbbells: false,
-      hasKneeLimitation: true, hasBackLimitation: false, hasShoulderLimitation: false, hasWristLimitation: false,
-      bmi: 27.3, bmiCategory: 'Overweight', currentStreak: 3, bestStreak: 5
+      hasChairOrBench: false, hasMat: false, hasResistanceBands: false, hasDumbbells: false,
+      hasKneeLimitation: false, hasBackLimitation: false, hasShoulderLimitation: false, hasWristLimitation: false,
+      bmi: null, bmiCategory: null, currentStreak: 0, bestStreak: 0
     };
   }
   return null;
@@ -2576,15 +2576,15 @@ function renderProfileToUI() {
   if (!p) return;
   updateUserBadgeUI(p);
   const sc = document.getElementById('streak-count');
-  if (sc) sc.innerText = p.currentStreak || 3;
+  if (sc) sc.innerText = p.currentStreak || 0;
   const ds = document.getElementById('dash-streak');
-  if (ds) ds.innerText = p.currentStreak || 3;
+  if (ds) ds.innerText = p.currentStreak || 0;
   const dbs = document.getElementById('dash-best-streak');
-  if (dbs) dbs.innerText = p.bestStreak || 5;
+  if (dbs) dbs.innerText = p.bestStreak || 0;
   const dbmi = document.getElementById('dash-bmi');
-  if (dbmi) dbmi.innerText = (p.bmi ? p.bmi.toFixed(1) : '27.3');
+  if (dbmi) dbmi.innerText = (p.bmi ? p.bmi.toFixed(1) : '--');
   const dbmik = document.getElementById('dash-bmi-cat');
-  if (dbmik) dbmik.innerText = p.bmiCategory || 'Overweight';
+  if (dbmik) dbmik.innerText = p.bmiCategory || '--';
 
   if (document.getElementById('prof-name')) {
     document.getElementById('prof-name').value = p.name || '';
@@ -2685,8 +2685,8 @@ function saveProfileAndGenerate() {
     hasWristLimitation: document.getElementById('chk-wrists')?.checked || false,
     bmi: parseFloat(bmi.toFixed(1)),
     bmiCategory,
-    currentStreak: state.profile?.currentStreak || 3,
-    bestStreak: state.profile?.bestStreak || 5
+    currentStreak: state.profile?.currentStreak || 0,
+    bestStreak: state.profile?.bestStreak || 0
   };
 
   saveLocalProfile(dto);
@@ -2810,16 +2810,26 @@ function updateDashboardWorkoutCard() {
     descEl.innerText = `${activeDay.exercises ? activeDay.exercises.length : 6} exercises scheduled • Approx. ${activeDay.totalMinutes || 30} minutes • Doubly Linked List Traversal with step-by-step form instructions.`;
   }
   
-  // Update progress bar
-  const totalWorkouts = state.plan.days.filter(d => d.exercises && d.exercises.length > 0).length;
+  // Progress bar: count sessions actually completed this week from progress logs
   const totalDays = state.profile?.workoutDaysPerWeek || 3;
-  const pct = Math.round((totalWorkouts / Math.max(totalDays, 1)) * 100);
+  const now = new Date();
+  const startOfWeek = new Date(now);
+  startOfWeek.setDate(now.getDate() - now.getDay()); // Sunday
+  startOfWeek.setHours(0, 0, 0, 0);
+  const logs = state.progressLogs || [];
+  const sessionsThisWeek = logs.filter(l => {
+    const d = new Date(l.date || l.completedAt || 0);
+    return d >= startOfWeek;
+  }).length;
+  const pct = totalDays > 0 ? Math.round((sessionsThisWeek / totalDays) * 100) : 0;
   const pBar = document.getElementById('dash-progress-bar');
   if (pBar) pBar.style.width = `${Math.min(100, pct)}%`;
   const pPct = document.getElementById('dash-completion-pct');
   if (pPct) pPct.innerText = `${Math.min(100, pct)}%`;
   const dsDone = document.getElementById('dash-sessions-done');
-  if (dsDone) dsDone.innerText = Math.min(totalWorkouts, totalDays);
+  if (dsDone) dsDone.innerText = sessionsThisWeek;
+  const dsTotalEl = document.getElementById('dash-sessions-total');
+  if (dsTotalEl) dsTotalEl.innerText = totalDays;
 }
 
 function renderSelectedDayExercises() {
@@ -4006,18 +4016,27 @@ function renderProgressPage() {
   const avg = document.getElementById('prog-avg-session');
   if (avg) avg.textContent = logs.length > 0 ? `Avg ${Math.round(logs.reduce((s, l) => s + (l.minutesTrained || 30), 0) / logs.length)}m / session` : '—';
 
-  // Bar chart (sessions per week)
+  // Bar chart — sessions per week built from actual progress logs
   const barContainer = document.getElementById('chart-sessions-bar');
   if (barContainer) {
-    const weeks = ['Wk 1','Wk 2','Wk 3','Wk 4','This Wk'];
-    const counts = [3, 3, 4, 3, Math.min(3, p.currentStreak || 0)];
-    const max = Math.max(...counts, 1);
+    // Build counts for last 4 weeks + current week from real logs
+    const now = new Date();
+    const weekCounts = [0, 0, 0, 0, 0]; // index 4 = this week, 3 = last week, etc.
+    logs.forEach(l => {
+      const d = new Date(l.date || l.completedAt || 0);
+      const msAgo = now - d;
+      const daysAgo = Math.floor(msAgo / (1000 * 60 * 60 * 24));
+      const weeksAgo = Math.floor(daysAgo / 7);
+      if (weeksAgo < 5) weekCounts[4 - weeksAgo]++;
+    });
+    const weeks = ['Wk -4','Wk -3','Wk -2','Last Wk','This Wk'];
+    const max = Math.max(...weekCounts, 1);
     barContainer.innerHTML = weeks.map((w, i) => `
       <div class="flex flex-col items-center gap-1 flex-1">
         <div class="w-full flex items-end justify-center">
-          <div class="w-full max-w-[32px] rounded-t-md bg-accent/80 hover:bg-accent transition-colors" style="height:${Math.round((counts[i] / max) * 80)}px"></div>
+          <div class="w-full max-w-[32px] rounded-t-md bg-accent/80 hover:bg-accent transition-colors" style="height:${Math.round((weekCounts[i] / max) * 80)}px"></div>
         </div>
-        <span class="text-[9px] text-slate-500">${counts[i]}</span>
+        <span class="text-[9px] text-slate-500">${weekCounts[i]}</span>
         <span class="text-[9px] text-slate-600">${w}</span>
       </div>`).join('');
   }
