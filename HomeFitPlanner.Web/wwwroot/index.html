@@ -34,57 +34,96 @@
   </script>
   <style>
     /* ============================================================
-       THEME SYSTEM — 3 themes: neon (default), steel, phantom
+       THEME SYSTEM — 4 themes: neon · burgundy · raspberry · dusk
     ============================================================ */
+
+    /* ── THEME 1: Neon Volt — pitch black · electric purple · neon chartreuse ── */
     :root, [data-theme="neon"] {
-      --accent:        #CCFF00;
+      --accent:        #CCFF00;        /* Neon Volt / Chartreuse — primary CTA */
       --accent-hover:  #D8FF33;
       --accent-text:   #000000;
-      --electric:      #502BFB;
-      --electric-dark: #3B1DBF;
-      --bg:            #08080C;
-      --surface:       #0E0F16;
-      --card:          #101118;
-      --border:        #232536;
-      --sidebar-bg:    #0A0A0E;
-      --sidebar-bdr:   #191B26;
-      --text-muted:    #7E8292;
-      --stripe-color:  #502BFB;
-      --hero-wedge:    #502BFB;
+      --electric:      #5B2EFF;        /* Electric Purple — secondary fills */
+      --electric-dark: #3D1EC9;
+      --bg:            #07070B;        /* Near-black base */
+      --surface:       #0D0E17;
+      --card:          #111220;        /* Slightly lighter card */
+      --border:        #242640;        /* Purple-tinted border */
+      --sidebar-bg:    #09090F;
+      --sidebar-bdr:   #1C1D30;
+      --text-muted:    #7B7E99;
+      --stripe-color:  #5B2EFF;
+      --hero-wedge:    #5B2EFF;
+      /* metallic sheen vars */
+      --sheen-a:       #15162A;
+      --sheen-b:       #0D0E17;
+      --sheen-c:       #15162A;
+      --metal-border:  #3A3D60;
     }
-    /* Steel / Metallic Gym theme */
-    [data-theme="steel"] {
-      --accent:        #E8C840;
-      --accent-hover:  #F5D84A;
-      --accent-text:   #000000;
-      --electric:      #2A5F8A;
-      --electric-dark: #1D4467;
-      --bg:            #0A0B0D;
-      --surface:       #111318;
-      --card:          #13161C;
-      --border:        #252A35;
-      --sidebar-bg:    #0C0D11;
-      --sidebar-bdr:   #1D2130;
-      --text-muted:    #7A8294;
-      --stripe-color:  #2A5F8A;
-      --hero-wedge:    #1E3D5C;
+
+    /* ── THEME 2: Burgundy Rose — deep burgundy · blush pink · chartreuse pop ── */
+    [data-theme="burgundy"] {
+      --accent:        #E8003A;        /* Vivid Burgundy-Crimson — most prominent */
+      --accent-hover:  #FF1A50;
+      --accent-text:   #FFFFFF;
+      --electric:      #E8759A;        /* Blush Pink — second most prominent fills */
+      --electric-dark: #C45070;
+      --bg:            #0D0608;        /* Burgundy-tinted near-black */
+      --surface:       #140A0D;
+      --card:          #1A0D11;
+      --border:        #3D1A22;        /* Warm burgundy border */
+      --sidebar-bg:    #0F0709;
+      --sidebar-bdr:   #2B1118;
+      --text-muted:    #957880;
+      --stripe-color:  #E8003A;
+      --hero-wedge:    #E8003A;
+      --sheen-a:       #200E12;
+      --sheen-b:       #1A0D11;
+      --sheen-c:       #200E12;
+      --metal-border:  #4D1F2B;
     }
-    /* Phantom / Cyber-Dark theme */
-    [data-theme="phantom"] {
-      --accent:        #00E5FF;
-      --accent-hover:  #33EAFF;
-      --accent-text:   #000000;
-      --electric:      #9B30D9;
-      --electric-dark: #7A20B8;
-      --bg:            #060608;
-      --surface:       #0D0D14;
-      --card:          #0F0F18;
-      --border:        #1E1E30;
-      --sidebar-bg:    #080810;
-      --sidebar-bdr:   #15152A;
-      --text-muted:    #7272A0;
-      --stripe-color:  #9B30D9;
-      --hero-wedge:    #9B30D9;
+
+    /* ── THEME 3: Raspberry Blanc — raspberry pink · mellow white · pastel turquoise ── */
+    [data-theme="raspberry"] {
+      --accent:        #E8185A;        /* Raspberry Pink — dominant */
+      --accent-hover:  #FF2D6E;
+      --accent-text:   #FFFFFF;
+      --electric:      #5ECFCC;        /* Pastel Turquoise — tertiary pop */
+      --electric-dark: #3DAFAC;
+      --bg:            #0C0608;        /* Deep raspberry-dark base */
+      --surface:       #130B0F;
+      --card:          #1A1016;
+      --border:        #3A1A26;
+      --sidebar-bg:    #0E0709;
+      --sidebar-bdr:   #2A121C;
+      --text-muted:    #A07888;
+      --stripe-color:  #E8185A;
+      --hero-wedge:    #E8185A;
+      --sheen-a:       #1E0E16;
+      --sheen-b:       #1A1016;
+      --sheen-c:       #1E0E16;
+      --metal-border:  #4A1E2E;
+    }
+
+    /* ── THEME 4: Dusk — dusty purple · charcoal · gold ── */
+    [data-theme="dusk"] {
+      --accent:        #D4AF37;        /* Metallic Gold — high-contrast accent */
+      --accent-hover:  #E8C84A;
+      --accent-text:   #0A0810;
+      --electric:      #7B5EA7;        /* Dusty Purple — dominant fill color */
+      --electric-dark: #5C4280;
+      --bg:            #0A090E;        /* Charcoal-purple near-black */
+      --surface:       #121018;
+      --card:          #1A1724;        /* Dusty purple card */
+      --border:        #2E2840;        /* Purple-charcoal border */
+      --sidebar-bg:    #0D0C12;
+      --sidebar-bdr:   #221E30;
+      --text-muted:    #7E788A;
+      --stripe-color:  #7B5EA7;
+      --hero-wedge:    #7B5EA7;
+      --sheen-a:       #201C2E;
+      --sheen-b:       #1A1724;
+      --sheen-c:       #201C2E;
+      --metal-border:  #3D3558;
     }
 
     /* ============================================================
@@ -184,11 +223,26 @@
     }
 
     /* ============================================================
-       METALLIC CARD BORDER SHEEN (steel theme feature)
+       METALLIC CARD BORDER SHEEN — all themes
     ============================================================ */
-    [data-theme="steel"] .sheen-card {
-      background: linear-gradient(135deg, #1a1e28 0%, #13161c 50%, #1a1e28 100%);
-      border-color: #3a4255;
+    .sheen-card {
+      background: linear-gradient(135deg,
+        var(--sheen-a, #15162A) 0%,
+        var(--sheen-b, #0D0E17) 50%,
+        var(--sheen-c, #15162A) 100%);
+      border-color: var(--metal-border, #3A3D60);
+    }
+    /* inner edge highlight for metallic feel */
+    .sheen-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      border-radius: inherit;
+      background: linear-gradient(135deg,
+        rgba(255,255,255,0.045) 0%,
+        transparent 55%,
+        rgba(255,255,255,0.015) 100%);
     }
 
     /* ============================================================
@@ -291,10 +345,11 @@
       <!-- Theme switcher -->
       <div class="px-1">
         <p class="text-[9px] font-black uppercase tracking-widest mb-2" style="color:var(--text-muted);">Theme</p>
-        <div class="flex gap-2 items-center">
-          <button onclick="setTheme('neon')" id="theme-btn-neon" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:#CCFF00;" title="Neon (default)"></button>
-          <button onclick="setTheme('steel')" id="theme-btn-steel" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#c8a830,#8a9bb5);" title="Steel / Metallic"></button>
-          <button onclick="setTheme('phantom')" id="theme-btn-phantom" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#00e5ff,#9B30D9);" title="Phantom / Cyber"></button>
+        <div class="flex gap-2 items-center flex-wrap">
+          <button onclick="setTheme('neon')" id="theme-btn-neon" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#CCFF00,#5B2EFF);" title="Neon Volt (default)"></button>
+          <button onclick="setTheme('burgundy')" id="theme-btn-burgundy" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#E8003A,#E8759A);" title="Burgundy Rose"></button>
+          <button onclick="setTheme('raspberry')" id="theme-btn-raspberry" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#E8185A,#5ECFCC);" title="Raspberry Blanc"></button>
+          <button onclick="setTheme('dusk')" id="theme-btn-dusk" class="theme-btn w-6 h-6 rounded-full border-2 border-transparent" style="background:linear-gradient(135deg,#D4AF37,#7B5EA7);" title="Dusk — Purple & Gold"></button>
         </div>
       </div>
 
@@ -3690,7 +3745,7 @@ function setTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme);
   localStorage.setItem('hfp_theme', theme);
   // Update theme button active states
-  ['neon','steel','phantom'].forEach(t => {
+  ['neon','burgundy','raspberry','dusk'].forEach(t => {
     const btn = document.getElementById('theme-btn-' + t);
     if (btn) btn.classList.toggle('active-theme', t === theme);
   });
