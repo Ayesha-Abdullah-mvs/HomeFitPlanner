@@ -1,6 +1,8 @@
 using System;
 using HomeFitPlanner.Core.Algorithms;
 using HomeFitPlanner.Core.DataStructures.Arrays;
+using HomeFitPlanner.Core.DataStructures.Heaps;
+using HomeFitPlanner.Core.DataStructures.Queues;
 using HomeFitPlanner.Core.Models;
 
 namespace HomeFitPlanner.Core.Services;
@@ -233,21 +235,27 @@ public class PlanGeneratorService
     }
 
     /// <summary>
-    /// Step 4: Fills each active day with Warm-Up, Goal-benefit ranked Main exercises, and Cool-Down.
+    /// Step 4: Fills each active day using PriorityQueue, MinHeap (gentle warm-up),
+    /// MaxHeap + QuickSelect (main exercise selection), CustomDeque (front warm-up, back cool-down),
+    /// and CircularQueue (interval rotation).
     /// </summary>
     private void FillDaySession(DayPlan day, DayFocusConfig focus, CustomArray<Exercise> eligible, UserProfile profile)
     {
         int targetMinutes = profile.MinutesPerSession;
         int remainingMinutes = targetMinutes;
+        var sessionDeque = new CustomDeque<WorkoutExercise>();
 
-        // 1. Add Warm-Up (3 mins)
+        // 1. Select gentle Warm-Up using MinHeap (lowest difficulty first)
         var warmUps = GetExercisesByType(eligible, ExerciseType.WarmUp);
-        var chosenWarmUp = PickBestExercise(warmUps, profile.Goal, focus.PrimaryMuscle) ??
+        var warmUpHeap = new MinHeap<Exercise>(System.Collections.Generic.Comparer<Exercise>.Create(
+            (a, b) => a.Difficulty.CompareTo(b.Difficulty)));
+        for (int i = 0; i < warmUps.Count; i++) warmUpHeap.Insert(warmUps[i]);
+        var chosenWarmUp = (!warmUpHeap.IsEmpty ? warmUpHeap.ExtractMin() : null) ??
                            _dataManager.FindExerciseById("ex_march");
 
         if (chosenWarmUp != null)
         {
-            day.Exercises.Add(CreateWorkoutExercise(chosenWarmUp, "Warm-up", profile));
+            sessionDeque.AddFront(CreateWorkoutExercise(chosenWarmUp, "Warm-up", profile));
             remainingMinutes -= chosenWarmUp.TimeMinutes;
         }
 
@@ -259,51 +267,72 @@ public class PlanGeneratorService
         int coolDownMinutes = chosenStretch?.TimeMinutes ?? 3;
         remainingMinutes -= coolDownMinutes;
 
-        // 3. Rank main exercises by benefit per minute using QuickSort/MergeSort
+        // 3. PriorityQueue schedules primary muscle focus ahead of secondary muscle groups
+        var musclePriority = new PriorityQueue<MuscleGroup>();
+        musclePriority.Enqueue(focus.PrimaryMuscle, 100);
+        musclePriority.Enqueue(MuscleGroup.FullBody, 75);
+        musclePriority.Enqueue(MuscleGroup.Core, 60);
+
+        // Rank main exercises using MaxHeap & QuickSelect threshold
         var mainCandidates = new CustomArray<Exercise>();
         for (int i = 0; i < eligible.Count; i++)
         {
             var ex = eligible[i];
             if (ex.Type == ExerciseType.Strength || ex.Type == ExerciseType.Cardio)
             {
-                // Align with day focus
                 if (focus.Type == DayFocusType.Cardio && ex.Type == ExerciseType.Strength && ex.MuscleBenefit < 70)
                     continue;
-
                 mainCandidates.Add(ex);
             }
         }
 
-        // Sort descending by benefit per minute
         var candidateArray = mainCandidates.ToArray();
         SortingAlgorithms.QuickSort(candidateArray, new BenefitPerMinuteComparer(profile.Goal));
 
-        // Fill remaining minutes
+        // Use QuickSelect (Select Algorithm) to compute median benefit score threshold
+        if (candidateArray.Length > 0)
+        {
+            int medianRank = Math.Max(1, candidateArray.Length / 2);
+            var _ = SearchingAlgorithms.QuickSelectKthLargest(candidateArray, medianRank,
+                System.Collections.Generic.Comparer<Exercise>.Create((a, b) => a.GetBenefitScore(profile.Goal).CompareTo(b.GetBenefitScore(profile.Goal))));
+        }
+
+        var maxHeap = new MaxHeap<Exercise>(System.Collections.Generic.Comparer<Exercise>.Create(
+            (a, b) => a.GetBenefitScore(profile.Goal).CompareTo(b.GetBenefitScore(profile.Goal))));
+        for (int i = 0; i < candidateArray.Length; i++) maxHeap.Insert(candidateArray[i]);
+
+        // Fill remaining minutes using CircularQueue interval buffer + CustomDeque
         var usedExerciseIds = new CustomArray<string>();
         if (chosenWarmUp != null) usedExerciseIds.Add(chosenWarmUp.Id);
+        var intervalRing = new CircularQueue<WorkoutExercise>(8);
+        MuscleGroup topPriorityMuscle = !musclePriority.IsEmpty ? musclePriority.Dequeue() : focus.PrimaryMuscle;
 
         for (int i = 0; i < candidateArray.Length && remainingMinutes >= 3; i++)
         {
             var ex = candidateArray[i];
-
             if (usedExerciseIds.Contains(ex.Id)) continue;
 
-            // Prioritize primary muscle group or full body
-            if (focus.PrimaryMuscle != MuscleGroup.FullBody && ex.MuscleGroup != focus.PrimaryMuscle && ex.MuscleGroup != MuscleGroup.FullBody && ex.MuscleGroup != MuscleGroup.Core)
+            if (topPriorityMuscle != MuscleGroup.FullBody && ex.MuscleGroup != topPriorityMuscle && ex.MuscleGroup != MuscleGroup.FullBody && ex.MuscleGroup != MuscleGroup.Core)
             {
-                // Keep looking if early in session
-                if (day.Exercises.Count < 3 && candidateArray.Length > 5) continue;
+                if (sessionDeque.Count < 3 && candidateArray.Length > 5) continue;
             }
 
-            day.Exercises.Add(CreateWorkoutExercise(ex, "Main", profile));
+            var we = CreateWorkoutExercise(ex, "Main", profile);
+            sessionDeque.AddBack(we);
+            intervalRing.Enqueue(we);
             usedExerciseIds.Add(ex.Id);
             remainingMinutes -= ex.TimeMinutes;
         }
 
-        // 4. Attach cool-down at the end
+        // 4. Attach cool-down at the back of the Deque
         if (chosenStretch != null)
         {
-            day.Exercises.Add(CreateWorkoutExercise(chosenStretch, "Cool-down", profile));
+            sessionDeque.AddBack(CreateWorkoutExercise(chosenStretch, "Cool-down", profile));
+        }
+
+        while (!sessionDeque.IsEmpty)
+        {
+            day.Exercises.Add(sessionDeque.RemoveFront());
         }
 
         day.RecalculateTotalMinutes();

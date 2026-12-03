@@ -24,6 +24,38 @@ public static class MathAlgorithms
     }
 
     /// <summary>
+    /// Iterative multiplication of two non-negative integers via Russian Peasant / shift-add method.
+    /// </summary>
+    public static long MultiplyIterative(long a, long b)
+    {
+        if (a == 0 || b == 0) return 0;
+        long sign = ((a < 0) ^ (b < 0)) ? -1 : 1;
+        long x = Math.Abs(a);
+        long y = Math.Abs(b);
+        long result = 0;
+
+        while (y > 0)
+        {
+            if ((y & 1) == 1) result += x;
+            x <<= 1;
+            y >>= 1;
+        }
+        return sign * result;
+    }
+
+    /// <summary>
+    /// Recursive multiplication of two integers using divide-and-halve recurrence.
+    /// </summary>
+    public static long MultiplyRecursive(long a, long b)
+    {
+        if (a == 0 || b == 0) return 0;
+        if (b < 0) return -MultiplyRecursive(a, -b);
+        if (b == 1) return a;
+        long half = MultiplyRecursive(a, b >> 1);
+        return (b & 1) == 0 ? half + half : half + half + a;
+    }
+
+    /// <summary>
     /// Grade-school classic digit-by-digit multiplication in O(N*M) ~ O(N^2).
     /// </summary>
     public static string MultiplyGradeSchool(string num1, string num2)

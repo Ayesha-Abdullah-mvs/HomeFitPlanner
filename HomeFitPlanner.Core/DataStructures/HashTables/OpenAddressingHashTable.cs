@@ -27,6 +27,7 @@ public class OpenAddressingHashTable<TKey, TValue> where TKey : notnull
     private Entry[] _table;
     private int _count;
     private readonly ProbingStrategy _strategy;
+    private readonly HashFunctionType _hashMethod;
     private const double MaxLoadFactor = 0.65;
     private const int DefaultCapacity = 17;
 
@@ -34,31 +35,21 @@ public class OpenAddressingHashTable<TKey, TValue> where TKey : notnull
     public int TableSize => _table.Length;
     public long TotalCollisions { get; private set; }
     public double LoadFactor => (double)_count / _table.Length;
+    public HashFunctionType HashMethod => _hashMethod;
 
-    public OpenAddressingHashTable(int capacity = DefaultCapacity, ProbingStrategy strategy = ProbingStrategy.Linear)
+    public OpenAddressingHashTable(int capacity = DefaultCapacity, ProbingStrategy strategy = ProbingStrategy.Linear, HashFunctionType hashMethod = HashFunctionType.Djb2)
     {
         int cap = capacity <= 0 ? DefaultCapacity : capacity;
         _table = new Entry[cap];
         _strategy = strategy;
+        _hashMethod = hashMethod;
         _count = 0;
         TotalCollisions = 0;
     }
 
     private int ComputeHash(TKey key)
     {
-        if (key is string s)
-        {
-            unchecked
-            {
-                int hash = 5381;
-                for (int i = 0; i < s.Length; i++)
-                {
-                    hash = ((hash << 5) + hash) ^ s[i];
-                }
-                return hash;
-            }
-        }
-        return key.GetHashCode();
+        return HashFunctions.ComputeIndex(key, _table.Length, _hashMethod);
     }
 
     public void Insert(TKey key, TValue value)

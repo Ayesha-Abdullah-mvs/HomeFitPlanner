@@ -4,6 +4,9 @@ using System.Text.Json;
 using HomeFitPlanner.Core.DataStructures.Arrays;
 using HomeFitPlanner.Core.DataStructures.Graphs;
 using HomeFitPlanner.Core.DataStructures.HashTables;
+using HomeFitPlanner.Core.DataStructures.LinkedLists;
+using HomeFitPlanner.Core.DataStructures.Matrices;
+using HomeFitPlanner.Core.DataStructures.Pointers;
 using HomeFitPlanner.Core.DataStructures.Trees;
 using HomeFitPlanner.Core.Models;
 
@@ -12,7 +15,9 @@ namespace HomeFitPlanner.Core.Services;
 /// <summary>
 /// Central repository and data management service.
 /// Stores and retrieves exercises, user profiles, saved workout plans, and workout logs.
-/// Maintains the BST and AVL tree of saved plans and the exercise progression graph.
+/// Maintains Linked BST, Array BST, AVL Tree, Red-Black Tree, Skip List, Hash Tables,
+/// Adjacency List & Directed Prerequisite Graph, Singly/Circular Linked Lists,
+/// Unmanaged PointerLinkedList, and Weekly Muscle-Load Matrix.
 /// </summary>
 public class DataManager
 {
@@ -22,19 +27,38 @@ public class DataManager
     public CustomArray<Exercise> Exercises { get; private set; } = new();
     public ChainingHashTable<string, Exercise> ExerciseNameTableChaining { get; private set; } = new();
     public OpenAddressingHashTable<string, Exercise> ExerciseNameTableOpenAddressing { get; private set; } = new();
+    public SkipList<int, Exercise> ExerciseDifficultySkipList { get; private set; } = new();
     public Graph<string> ExerciseProgressionGraph { get; private set; } = new();
+    public Graph<string> ExercisePrerequisiteDag { get; private set; } = new(type: GraphType.DirectedWeighted);
 
-    // Trees for saved plans (Indexed by plan duration in minutes)
+    // Trees & Skip List for saved plans (Indexed by plan duration in minutes)
     public BinarySearchTree<int, WorkoutPlan> SavedPlansBst { get; set; } = new();
+    public ArrayBinarySearchTree<int, WorkoutPlan> SavedPlansArrayBst { get; set; } = new();
     public AvlTree<int, WorkoutPlan> SavedPlansAvl { get; set; } = new();
+    public RedBlackTree<int, WorkoutPlan> SavedPlansRbTree { get; set; } = new();
+    public SkipList<int, WorkoutPlan> SavedPlansSkipList { get; set; } = new();
     public CustomArray<WorkoutPlan> SavedPlansList { get; private set; } = new();
+
+    // Linked-list structures & unmanaged pointer heap tracking
+    public SinglyLinkedList<WorkoutSessionLog> SessionLogHistoryList { get; private set; } = new();
+    public CircularLinkedList<DayPlan> WeeklyDayCycle { get; private set; } = new();
+    public PointerLinkedList ExerciseTelemetryPointerList { get; private set; } = new();
 
     // Workout session logs and body weight log entries
     public CustomArray<WorkoutSessionLog> SessionLogs { get; private set; } = new();
     public CustomArray<WeightLogEntry> WeightLogs { get; private set; } = new();
 
     public UserProfile CurrentProfile { get; set; } = new();
-    public WorkoutPlan? CurrentPlan { get; set; }
+    private WorkoutPlan? _currentPlan;
+    public WorkoutPlan? CurrentPlan
+    {
+        get => _currentPlan;
+        set
+        {
+            _currentPlan = value;
+            RebuildWeeklyDayCycle();
+        }
+    }
 
     public string DataDirectory { get; }
 
@@ -363,23 +387,29 @@ public class DataManager
     {
         ExerciseNameTableChaining.Clear();
         ExerciseNameTableOpenAddressing.Clear();
+        ExerciseDifficultySkipList.Clear();
+        ExerciseTelemetryPointerList.Clear();
 
         for (int i = 0; i < Exercises.Count; i++)
         {
             var ex = Exercises[i];
             ExerciseNameTableChaining.Insert(ex.Name, ex);
             ExerciseNameTableOpenAddressing.Insert(ex.Name, ex);
+            ExerciseDifficultySkipList.Insert(ex.Difficulty, ex);
+            ExerciseTelemetryPointerList.AddLast(i + 1, ex.TimeMinutes * ex.DefaultSets);
         }
     }
 
     private void BuildExerciseGraph()
     {
         ExerciseProgressionGraph.Clear();
+        ExercisePrerequisiteDag.Clear();
 
         // Add all exercise names as vertices
         for (int i = 0; i < Exercises.Count; i++)
         {
             ExerciseProgressionGraph.AddVertex(Exercises[i].Name);
+            ExercisePrerequisiteDag.AddVertex(Exercises[i].Name);
         }
 
         // Add edges based on progression hierarchy
@@ -394,6 +424,7 @@ public class DataManager
                 {
                     double weight = Math.Max(1.0, harder.Difficulty - ex.Difficulty);
                     ExerciseProgressionGraph.AddEdge(ex.Name, harder.Name, weight, bidirectional: true, label: "Harder Variation");
+                    ExercisePrerequisiteDag.AddEdge(ex.Name, harder.Name, weight, bidirectional: false, label: "Prerequisite -> Harder");
                 }
             }
 
@@ -456,7 +487,10 @@ public class DataManager
         Exercises.Add(exercise);
         ExerciseNameTableChaining.Insert(exercise.Name, exercise);
         ExerciseNameTableOpenAddressing.Insert(exercise.Name, exercise);
+        ExerciseDifficultySkipList.Insert(exercise.Difficulty, exercise);
+        ExerciseTelemetryPointerList.AddLast(Exercises.Count, exercise.TimeMinutes * exercise.DefaultSets);
         ExerciseProgressionGraph.AddVertex(exercise.Name);
+        ExercisePrerequisiteDag.AddVertex(exercise.Name);
     }
 
     public bool DeleteExercise(string id)
@@ -466,9 +500,12 @@ public class DataManager
             if (Exercises[i].Id == id)
             {
                 string name = Exercises[i].Name;
+                int diff = Exercises[i].Difficulty;
                 Exercises.RemoveAt(i);
                 ExerciseNameTableChaining.Remove(name);
                 ExerciseNameTableOpenAddressing.Remove(name);
+                ExerciseDifficultySkipList.Delete(diff, e => e.Id == id);
+                ExerciseTelemetryPointerList.Remove(i + 1);
                 return true;
             }
         }
@@ -478,9 +515,12 @@ public class DataManager
     public void SavePlan(WorkoutPlan plan)
     {
         SavedPlansList.Add(plan);
-        // Duration is key for BST and AVL tree storage
+        // Duration is key for BST, ArrayBST, AVL, Red-Black Tree, and Skip List storage
         SavedPlansBst.Insert(plan.TargetSessionMinutes, plan);
+        SavedPlansArrayBst.Insert(plan.TargetSessionMinutes, plan);
         SavedPlansAvl.Insert(plan.TargetSessionMinutes, plan);
+        SavedPlansRbTree.Insert(plan.TargetSessionMinutes, plan);
+        SavedPlansSkipList.Insert(plan.TargetSessionMinutes, plan);
     }
 
     public bool DeleteSavedPlan(string planId)
@@ -493,6 +533,15 @@ public class DataManager
                 SavedPlansList.RemoveAt(i);
                 SavedPlansBst.Delete(plan.TargetSessionMinutes, p => p.Id == planId);
                 SavedPlansAvl.Delete(plan.TargetSessionMinutes, p => p.Id == planId);
+                SavedPlansSkipList.Delete(plan.TargetSessionMinutes, p => p.Id == planId);
+                // Rebuild ArrayBST and RB-Tree cleanly to stay in sync
+                SavedPlansArrayBst.Clear();
+                SavedPlansRbTree.Clear();
+                for (int k = 0; k < SavedPlansList.Count; k++)
+                {
+                    SavedPlansArrayBst.Insert(SavedPlansList[k].TargetSessionMinutes, SavedPlansList[k]);
+                    SavedPlansRbTree.Insert(SavedPlansList[k].TargetSessionMinutes, SavedPlansList[k]);
+                }
                 return true;
             }
         }
@@ -507,6 +556,53 @@ public class DataManager
     public CustomArray<WorkoutPlan> SearchPlansByDurationRange(int minMinutes, int maxMinutes)
     {
         return SavedPlansBst.GetRange(minMinutes, maxMinutes);
+    }
+
+    public void RecordSessionLog(WorkoutSessionLog log)
+    {
+        SessionLogs.Add(log);
+        SessionLogHistoryList.AddLast(log);
+    }
+
+    private void RebuildWeeklyDayCycle()
+    {
+        WeeklyDayCycle = new CircularLinkedList<DayPlan>();
+        if (_currentPlan == null) return;
+        for (int i = 0; i < _currentPlan.Days.Count; i++)
+        {
+            WeeklyDayCycle.AddLast(_currentPlan.Days[i]);
+        }
+    }
+
+    /// <summary>
+    /// Builds a 7x8 CustomMatrix representing sets performed per Day (rows 0..6)
+    /// across MuscleGroups (cols 0..7).
+    /// </summary>
+    public CustomMatrix BuildWeeklyMuscleLoadMatrix()
+    {
+        var matrix = new CustomMatrix(7, 8);
+        if (CurrentPlan == null) return matrix;
+
+        for (int d = 0; d < Math.Min(7, CurrentPlan.Days.Count); d++)
+        {
+            var day = CurrentPlan.Days[d];
+            if (day.IsRestDay) continue;
+            for (int e = 0; e < day.Exercises.Count; e++)
+            {
+                var ex = day.Exercises[e];
+                int col = Math.Clamp((int)ex.MuscleGroup, 0, 7);
+                matrix[d, col] += ex.Sets;
+            }
+        }
+        return matrix;
+    }
+
+    public double ComputeTotalMatrixVolume(CustomMatrix matrix)
+    {
+        double total = 0;
+        for (int r = 0; r < matrix.Rows; r++)
+            total += matrix.RowSum(r);
+        return total;
     }
 
     private void InitializeSampleUserData()
@@ -539,10 +635,14 @@ public class DataManager
 
         // Reset runtime data collections
         SessionLogs.Clear();
+        SessionLogHistoryList.Clear();
         WeightLogs.Clear();
         SavedPlansList.Clear();
         SavedPlansBst = new BinarySearchTree<int, WorkoutPlan>();
+        SavedPlansArrayBst = new ArrayBinarySearchTree<int, WorkoutPlan>();
         SavedPlansAvl = new AvlTree<int, WorkoutPlan>();
+        SavedPlansRbTree = new RedBlackTree<int, WorkoutPlan>();
+        SavedPlansSkipList = new SkipList<int, WorkoutPlan>();
         CurrentPlan = null;
 
         string filePath = UserSessionFilePath(account.Id);
@@ -581,7 +681,10 @@ public class DataManager
             // Restore session logs
             if (data.SessionLogs != null)
                 foreach (var log in data.SessionLogs)
+                {
                     SessionLogs.Add(log);
+                    SessionLogHistoryList.AddLast(log);
+                }
 
             // Restore weight logs
             if (data.WeightLogs != null)
@@ -604,7 +707,10 @@ public class DataManager
                     };
                     SavedPlansList.Add(plan);
                     SavedPlansBst.Insert(plan.TargetSessionMinutes, plan);
+                    SavedPlansArrayBst.Insert(plan.TargetSessionMinutes, plan);
                     SavedPlansAvl.Insert(plan.TargetSessionMinutes, plan);
+                    SavedPlansRbTree.Insert(plan.TargetSessionMinutes, plan);
+                    SavedPlansSkipList.Insert(plan.TargetSessionMinutes, plan);
                 }
             }
         }
@@ -666,10 +772,14 @@ public class DataManager
         CurrentProfile = new UserProfile();
         CurrentPlan = null;
         SessionLogs.Clear();
+        SessionLogHistoryList.Clear();
         WeightLogs.Clear();
         SavedPlansList.Clear();
         SavedPlansBst = new BinarySearchTree<int, WorkoutPlan>();
+        SavedPlansArrayBst = new ArrayBinarySearchTree<int, WorkoutPlan>();
         SavedPlansAvl = new AvlTree<int, WorkoutPlan>();
+        SavedPlansRbTree = new RedBlackTree<int, WorkoutPlan>();
+        SavedPlansSkipList = new SkipList<int, WorkoutPlan>();
     }
 
     // ─── Serialization helpers ─────────────────────────────────────────────────

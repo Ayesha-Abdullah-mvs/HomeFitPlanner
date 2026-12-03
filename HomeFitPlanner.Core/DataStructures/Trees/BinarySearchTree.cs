@@ -64,6 +64,24 @@ public class BinarySearchTree<TKey, TValue> where TKey : IComparable<TKey>
         return FindNode(Root, key) != null;
     }
 
+    /// <summary>Iterative binary search on the linked BST.</summary>
+    public bool SearchIterative(TKey key, out TValue value)
+    {
+        var current = Root;
+        while (current != null)
+        {
+            int cmp = key.CompareTo(current.Key);
+            if (cmp == 0)
+            {
+                value = current.Value;
+                return true;
+            }
+            current = cmp < 0 ? current.Left : current.Right;
+        }
+        value = default!;
+        return false;
+    }
+
     public CustomArray<TValue> Search(TKey key)
     {
         var result = new CustomArray<TValue>();

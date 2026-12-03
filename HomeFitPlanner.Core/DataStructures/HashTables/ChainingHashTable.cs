@@ -26,6 +26,7 @@ public class ChainingHashTable<TKey, TValue> where TKey : notnull
 
     private HashNode?[] _buckets;
     private int _count;
+    private readonly HashFunctionType _hashMethod;
     private const double MaxLoadFactor = 0.75;
     private const int DefaultCapacity = 17; // prime number
 
@@ -33,38 +34,20 @@ public class ChainingHashTable<TKey, TValue> where TKey : notnull
     public int BucketCount => _buckets.Length;
     public long TotalCollisions { get; private set; }
     public double LoadFactor => (double)_count / _buckets.Length;
+    public HashFunctionType HashMethod => _hashMethod;
 
-    public ChainingHashTable(int capacity = DefaultCapacity)
+    public ChainingHashTable(int capacity = DefaultCapacity, HashFunctionType hashMethod = HashFunctionType.Djb2)
     {
         int cap = capacity <= 0 ? DefaultCapacity : capacity;
         _buckets = new HashNode?[cap];
         _count = 0;
+        _hashMethod = hashMethod;
         TotalCollisions = 0;
     }
 
     private int GetBucketIndex(TKey key, int capacity)
     {
-        int hash = ComputeHash(key);
-        int index = hash % capacity;
-        if (index < 0) index += capacity;
-        return index;
-    }
-
-    private int ComputeHash(TKey key)
-    {
-        if (key is string s)
-        {
-            unchecked
-            {
-                int hash = 5381; // djb2 hash
-                for (int i = 0; i < s.Length; i++)
-                {
-                    hash = ((hash << 5) + hash) ^ s[i];
-                }
-                return hash;
-            }
-        }
-        return key.GetHashCode();
+        return HashFunctions.ComputeIndex(key, capacity, _hashMethod);
     }
 
     public void Insert(TKey key, TValue value)

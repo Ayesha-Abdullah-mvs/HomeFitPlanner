@@ -1,110 +1,185 @@
-# HomeFit Planner: A Personalised Home Workout Planning System
+# HomeFit Planner
+### A Personalised Home Workout Planning System
 
-[![Build & Tests](https://img.shields.io/badge/Milestone%201%20Tests-8%2F8%20Passed-brightgreen)](file:///HomeFitPlanner.Tests/Program.cs)
-[![.NET Core](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0-blue)](file:///HomeFitPlanner.sln)
-[![Course](https://img.shields.io/badge/Subject-CSC%20200L%20DSA-indigo)](file:///HomeFitPlanner.sln)
-[![Frontend](https://img.shields.io/badge/UI-Windows%20Forms%20%2B%20Web-teal)](file:///HomeFitPlanner.UI/MainForm.cs)
+[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0-blue)](HomeFitPlanner.sln)
+[![Course](https://img.shields.io/badge/Subject-CSC%20200L%20DSA-indigo)](HomeFitPlanner.sln)
+[![UI](https://img.shields.io/badge/UI-Windows%20Forms%20%2B%20Web-teal)](HomeFitPlanner.UI/MainForm.cs)
+[![Status](https://img.shields.io/badge/Status-Complete-brightgreen)](HomeFitPlanner.sln)
 
 > **Institute of Data Science | University of Engineering and Technology (UET) Lahore**  
-> **Course:** CSC 200L Data Structures and Algorithms  
+> **Course:** CSC 200L — Data Structures and Algorithms  
 > **Class:** Business Data Analytics | **Section:** (B) Fall 2025  
 > **Submitted to:** Mr. Muhammad Nazir  
-> **Evaluation Phase:** **Milestone 1 — Core Data Structures, Sorting, Searching & Divide-and-Conquer**
+> **Developer:** Ayesha Abdullah  
+> **Team:** Arooj Fatima (2025-BDA-93) · Zainab Azhar (2025-BDA-92) · Mozma Matloob (2025-BDA-65)
 
 ---
 
-## 1. Executive Summary
+## Overview
 
-**HomeFit Planner** is a desktop application designed to generate, guide, and adapt realistic 7-day home workout routines without requiring any gym equipment or internet connection. 
+**HomeFit Planner** is a fully completed C# desktop and web application that generates, guides, and adapts personalised 7-day home workout plans — no gym equipment or internet connection required. Every data structure and algorithm powering the application is **implemented entirely from scratch** without using any built-in C# collection classes. Each structure solves a real architectural problem in the app rather than existing as a standalone exercise.
 
-For **Milestone 1**, all algorithms and data structures are implemented **completely from scratch by hand** in C# without using built-in high-level collection classes. Every implemented algorithm solves a concrete engineering problem in the application.
-
----
-
-## 2. Milestone 1: Implemented Data Structures & Algorithms
-
-| Topic / Category | Hand-Written Implementation | Application Feature | Algorithmic Complexity |
-| :--- | :--- | :--- | :--- |
-| **Dynamic Arrays** | `CustomArray<T>` | Core container for exercise catalog and filter results with geometric doubling | Search: $O(N)$, Index: $O(1)$, Append: $O(1)$ amortized |
-| **Jagged Arrays** | `JaggedArray<T>` | 7-day weekly schedule grid where days hold varying counts of exercises | Access: $O(1)$, Zero wasted memory cells |
-| **String Cleaning** | `StringSanitizer` | Custom trimming, whitespace compaction, and case-insensitive substring searching | $O(N)$ scan |
-| **Linear Search** | `SearchingAlgorithms.LinearSearch` | Live exercise search by partial name match across unsorted items | Best: $O(1)$, Worst: $O(N)$ |
-| **Binary Search** | `SearchingAlgorithms.BinarySearch` | Fast $O(\log N)$ lookup on sorted exercise lists (by name or difficulty) | Time: $O(\log N)$, Space: $O(1)$ |
-| **Bubble Sort** | `SortingAlgorithms.BubbleSort` | Educational sorting benchmark with early-termination flag | Time: $O(N^2)$, Space: $O(1)$ |
-| **Insertion Sort** | `SortingAlgorithms.InsertionSort` | Sorting exercises by duration; highly adaptive for nearly sorted lists | Best: $O(N)$, Worst: $O(N^2)$, Space: $O(1)$ |
-| **Selection Sort** | `SortingAlgorithms.SelectionSort` | Sorting exercises by descending duration; minimizes memory writes | Time: $O(N^2)$, Swaps: $O(N)$ |
-| **Merge Sort** | `SortingAlgorithms.MergeSort` | Divide-and-Conquer sorting by difficulty; guaranteed stable sort | Time: $O(N \log N)$, Space: $O(N)$ |
-| **Quick Sort** | `SortingAlgorithms.QuickSort` | Divide-and-Conquer sorting of exercise library by alphabetical name | Average: $O(N \log N)$, Space: $O(\log N)$ |
-| **Karatsuba Multiplication** | `MathAlgorithms.Karatsuba` | Divide-and-conquer large integer multiplication reducing 4 multiplications to 3 | Time: $O(N^{\log_2 3}) \approx O(N^{1.585})$ vs $O(N^2)$ |
-| **Recursion** | `PlanAdaptationService` | Recursive progressive overload scaling: $W(n) = W(n-1) \times (1 + r) + b$ | Recurrence depth: $O(n)$ |
+The project ships as two interfaces:
+- **Windows Forms desktop app** — full-featured, with GDI+ visualisations, guided session player, and interactive analytics.
+- **Web app** (`HomeFitPlanner.Web/wwwroot/index.html`) — browser-based version with the same feature set, responsive design, and three switchable colour themes.
 
 ---
 
-## 3. Active Milestone 1 Screens
+## Solution Structure
 
-1. **Screen 1: Welcome & Profile Setup**
-   - 5-step wizard collecting Age, Gender, Height, Weight, Fitness Baseline, Goal, and Joint Limitations.
-   - Hand-written Mifflin-St Jeor metabolic calorie formula and instant BMI category calculation.
-2. **Screen 2: Dashboard**
-   - Active workout card, weekly completion streak counter, and health coaching tips.
-3. **Screen 3: Weekly Plan Generator**
-   - Custom `JaggedArray<WorkoutExercise>` storing 7 distinct days with variable exercise counts.
-   - Enforces joint safety rules (e.g., knee strain elimination for sore knees).
-4. **Screen 4: Today's Workout Player**
-   - Guided session player with rest intervals, exercise phase badges, and active countdown timer.
-5. **Screen 5: Exercise Library (Sorting & Searching Showcase)**
-   - 52 built-in home exercises.
-   - Multi-criteria filtering by muscle group, equipment, and exercise type.
-   - Live sorting using:
-     - **QuickSort** (Name A–Z)
-     - **MergeSort** (Difficulty 1–5)
-     - **BubbleSort** (Difficulty 5–1)
-     - **InsertionSort** (Duration Lowest First)
-     - **SelectionSort** (Duration Highest First)
-6. **Screen 9: Algorithm Performance Lab**
-   - Microsecond stopwatch benchmarking comparing:
-     - Elementary sorts vs Divide-and-Conquer sorts ($O(N^2)$ vs $O(N \log N)$)
-     - Linear Search ($O(N)$) vs Binary Search ($O(\log N)$)
-     - Grade-School multiplication ($O(N^2)$) vs Karatsuba Divide & Conquer ($O(N^{1.585})$)
-   - Visual bar chart rendering runtime execution curves.
-
----
-
-## 4. Development Roadmap
-
-- [x] **Milestone 1 (Current Evaluation):**
-  - Hand-written Dynamic Arrays & Jagged Arrays
-  - Linear Search & Binary Search
-  - Bubble, Insertion, Selection, Merge, and Quick Sort
-  - Recursive Overload & Divide-and-Conquer Karatsuba Multiplication
-  - Desktop Windows Forms application shell & Algorithm Performance Lab
-- [ ] **Milestone 2 (Scheduled Next Sprint):**
-  - Singly, Doubly, and Circular Linked Lists (Workout session player navigation & reversal)
-  - Custom LIFO Stacks & Undo/Redo Plan Editor
-  - Queue variations: Modulo Circular Buffer, Deque, Max-Heap Priority Queue
-  - Hierarchical Storage: Binary Search Tree (BST) with Range Queries
-  - Self-Balancing AVL Trees with LL, RR, LR, RL rotations
-- [ ] **Milestone 3 (Final Sprint):**
-  - Open-Addressing & Separate-Chaining Hash Tables
-  - Adjacency-List Graph Representation
-  - Graph Traversal: BFS for Exercise Substitutes & DFS for Movement Clusters
-  - Dijkstra’s Weighted Shortest Path Algorithm for Level-Up exercise progression
+```
+HomeFitPlanner/
+│
+├── HomeFitPlanner.sln
+│
+├── HomeFitPlanner.Core/               # Class library — all DSA + models + services
+│   ├── DataStructures/
+│   │   ├── Arrays/                    # CustomArray, JaggedArray, StringSanitizer
+│   │   ├── LinkedLists/               # Singly, Doubly, Circular linked lists
+│   │   ├── Stacks/                    # CustomStack, UndoRedoManager
+│   │   ├── Queues/                    # CustomQueue, CircularQueue, CustomDeque, PriorityQueue
+│   │   ├── Heaps/                     # MinHeap, MaxHeap
+│   │   ├── Trees/                     # BinarySearchTree, AvlTree, Trie
+│   │   ├── HashTables/                # ChainingHashTable, OpenAddressingHashTable
+│   │   └── Graphs/                    # Graph (adjacency list), DijkstraResult
+│   ├── Algorithms/
+│   │   ├── SortingAlgorithms.cs       # Bubble, Insertion, Selection, Merge, Quick, Heap sort
+│   │   ├── SearchingAlgorithms.cs     # Linear Search, Binary Search
+│   │   ├── MathAlgorithms.cs          # Grade-school & Karatsuba multiplication
+│   │   └── GraphAlgorithms.cs         # BFS, DFS, Dijkstra, Connected Components
+│   ├── Models/                        # Exercise, WorkoutPlan, UserProfile, DayPlan, etc.
+│   └── Services/                      # PlanGeneratorService, PlanAdaptationService,
+│                                      # ExpressionEvaluator, BenchmarkService, DataManager
+│
+├── HomeFitPlanner.UI/                 # Windows Forms application
+│   ├── MainForm.cs                    # Sidebar shell + single-click navigation
+│   ├── LoginOverlay.cs                # Full-screen auth gate (login + register)
+│   ├── Controls/
+│   │   ├── UITheme.cs                 # 4-theme colour system + font + button helpers
+│   │   ├── GraphRenderer.cs           # GDI+ exercise relationship graph canvas
+│   │   ├── TreeRenderer.cs            # GDI+ BST / AVL tree visualisation
+│   │   └── ChartRenderer.cs           # GDI+ bar & line charts
+│   └── Screens/                       # 9 screens (profile → dashboard → library → analytics)
+│
+├── HomeFitPlanner.Web/
+│   └── wwwroot/index.html             # Self-contained web version (HTML + Tailwind + vanilla JS)
+│
+└── HomeFitPlanner.Tests/
+    └── Program.cs                     # 18 automated verification suites (console runner)
+```
 
 ---
 
-## 5. How to Build & Run
+## Data Structures & Algorithms — Full Implementation Matrix
 
-### A. Run Desktop Application (Windows Forms)
+| Course Topic | Hand-Written Implementation | Use in HomeFit Planner | Complexity |
+|:---|:---|:---|:---|
+| **Dynamic Arrays** | `CustomArray<T>` | Exercise catalogue and filter results with geometric doubling | Index $O(1)$, Append $O(1)$ amortised, Search $O(N)$ |
+| **Jagged Arrays** | `JaggedArray<T>` | 7-day weekly schedule grid where each day holds a variable exercise count | Access $O(1)$, zero wasted cells |
+| **String Cleaning** | `StringSanitizer` | Trimming, whitespace compaction, and case-insensitive substring matching | $O(N)$ scan |
+| **Singly Linked List** | `SinglyLinkedList<T>` | Forward-only exercise chains and queue backing store | Insert/delete head $O(1)$, search $O(N)$ |
+| **Doubly Linked List** | `DoublyLinkedList<T>` | Guided workout player — Next / Previous navigation, $O(1)$ node removal when an exercise hurts | Insert/delete $O(1)$, traversal $O(N)$ |
+| **Circular Linked List** | `CircularLinkedList<T>` | Repeating weekly schedule cycle (`Tail.Next = Head`) | Wrap-around $O(1)$ |
+| **LIFO Stack** | `CustomStack<T>`, `UndoRedoManager<T>` | Undo and Redo for plan swaps, additions, and deletions | Push/Pop $O(1)$ |
+| **Expression Evaluator** | `ExpressionEvaluator` | Two-stack arithmetic parser evaluating volume expressions like `(12 × 3) + (10 × 4)` | $O(N)$ |
+| **Queue** | `CustomQueue<T>` | Ordered workout sequencing | Enqueue/Dequeue $O(1)$ |
+| **Circular Queue** | `CircularQueue<T>` | Modulo ring-buffer for interval set rotations, no pointer drift | $O(1)$ bounded |
+| **Deque** | `CustomDeque<T>` | Insert urgent warm-ups at the front, cool-downs at the back | Front/back ops $O(1)$ |
+| **Priority Queue** | `PriorityQueue<T>` | Schedule under-recovered muscle groups by priority | Insert $O(\log N)$, Extract-Max $O(\log N)$ |
+| **Min / Max Heap** | `MinHeap<T>`, `MaxHeap<T>` | Heap Sort backing; priority queue; root extraction of extreme element | Insert/extract $O(\log N)$ |
+| **Binary Search Tree** | `BinarySearchTree<K,V>` | Saved plans indexed by duration; in-order traversal yields sorted list; range query $[min, max]$ | Search/insert $O(\log N)$ avg |
+| **AVL Tree** | `AvlTree<K,V>` | Self-balancing saved plan store; LL, RR, LR, RL rotations; height $\le 1.44 \log_2 N$ | Guaranteed $O(\log N)$ |
+| **Trie** | `Trie` | Prefix-based live username availability check and exercise name autocomplete | Insert/lookup $O(L)$ |
+| **Chaining Hash Table** | `ChainingHashTable<K,V>` | $O(1)$ exercise lookup by name via DJB2 hash; linked bucket collision resolution | Avg $O(1)$, worst $O(N)$ |
+| **Open Addressing Hash Table** | `OpenAddressingHashTable<K,V>` | Same lookup with linear/quadratic probing and tombstone deletions — contrasted vs chaining in Performance Lab | Avg $O(1)$ |
+| **Adjacency List Graph** | `Graph<T>` | Exercise relationship network: nodes = exercises, edges = movement similarity | BFS/DFS $O(V + E)$ |
+| **BFS** | `GraphAlgorithms.BFS` | Nearest valid substitutes for an exercise the user cannot perform | $O(V + E)$ |
+| **DFS** | `GraphAlgorithms.DFS` | Connected exercise cluster exploration | $O(V + E)$ |
+| **Dijkstra** | `GraphAlgorithms.Dijkstra` | Optimal difficulty-progression path from entry move to target move (Level-Up) | $O((V + E) \log V)$ |
+| **Linear / Binary Search** | `SearchingAlgorithms` | Live search across unsorted and sorted exercise lists | Linear $O(N)$, Binary $O(\log N)$ |
+| **Sorting (5 algorithms)** | `SortingAlgorithms` | Exercise library sorted by name, difficulty (asc/desc), and duration (asc/desc) | Bubble/Insert/Select $O(N^2)$; Merge/Quick/Heap $O(N \log N)$ |
+| **Karatsuba Multiplication** | `MathAlgorithms.Karatsuba` | Divide-and-conquer large-integer multiplication vs grade-school baseline | $O(N^{1.585})$ vs $O(N^2)$ |
+| **Recursive Overload** | `PlanAdaptationService` | Progressive overload scaling: $W(n) = W(n{-}1) \times (1 + r) + b$ | $O(n)$ depth |
+
+---
+
+## Application Screens
+
+### 1 — Welcome & Profile Setup
+Five-step wizard: name and age, body metrics (height, weight, instant BMI + category), current activity baseline, fitness goal (Build Muscle / Lose Weight / Stay Fit / Boost Cardio), and equipment + joint limitation checkboxes. Mifflin-St Jeor TDEE formula calculated inline. Users aged 50+ automatically lose high-impact moves and gain longer rest intervals.
+
+### 2 — Dashboard
+Hero card for today's workout, session progress bar, streak counter, goal and BMI badge, rotating coaching tips, and quick-launch shortcuts to all major screens.
+
+### 3 — Weekly Plan
+Seven-day colour-coded grid (Strength = Blue, Cardio = Orange, Mixed = Purple, Rest = Gray). Each day is expandable. Supports Swap (closest safe substitute), Add, Remove, Undo/Redo (hand-written stacks), Save to BST/AVL store, and Adapt Next Week.
+
+### 4 — Guided Workout Session
+Step-through player with phase badge (Warm-up / Main / Cool-down), live rep/time countdown, rest-period timer, Next/Previous (doubly linked list), Skip, Remove hurting exercise, and Undo Remove. Completion screen shows session volume evaluated by the expression parser plus a satisfaction rating.
+
+### 5 — Exercise Library
+52 built-in home exercises. Live name search (linear search), multi-criteria filtering (muscle group, equipment, type, difficulty), and five sort modes: QuickSort (Name A–Z), MergeSort (Difficulty ↑), HeapSort (Difficulty ↓), InsertionSort (Duration ↑), SelectionSort (Duration ↓). Full detail view with form instructions, variation links, and safety flags. Add / Edit / Delete custom exercises.
+
+### 6 — Substitutes & Level-Up
+**Substitutes tab** — BFS finds nearest compatible alternative exercises for any move a user cannot perform, respecting equipment and joint flags.  
+**Level-Up tab** — Dijkstra computes the safest difficulty-step path between two exercises (e.g. Wall Push-up → Standard Push-up).  
+Interactive GDI+ canvas renders the exercise graph with highlighted active paths.
+
+### 7 — Analytics & Progress
+Metric cards (total sessions, total minutes, current streak, best streak), custom GDI+ weekly bar chart, body-weight line chart with trend points, weekly weight-logging dialog with automatic BMI update, and full session history table with ratings and evaluated workload expressions.
+
+### 8 — Saved Plans
+Table of bookmarked plans. Exact and range-based duration search executed directly on the BST. Reload any plan as active or delete it. GDI+ tree canvas renders live BST vs AVL node hierarchies with heights and balance factors.
+
+### 9 — Performance Lab
+Empirical microsecond benchmarking across five comparison suites: sorting algorithms, search methods, BST vs AVL tree height, hash collision strategies (chaining vs open addressing), and grade-school vs Karatsuba multiplication. Adjustable input size ($N = 100$–$10{,}000$). Custom GDI+ bar chart plots empirical runtimes against theoretical Big-O curves.
+
+---
+
+## Web Version
+
+`HomeFitPlanner.Web/wwwroot/index.html` is a fully self-contained browser app (Tailwind CSS + vanilla JS + localStorage). It carries the same feature set as the desktop version and includes:
+
+- **Full-page split-screen auth** — metallic feature card showcase on the left (all 10 app features, Barlow Condensed headings, SVG icons, sheen-card borders matching the app interior), login/signup form on the right.
+- **Three switchable colour themes:** Neon Volt (chartreuse + electric purple), Raspberry (deep pink + turquoise), and Dusk (antique gold + dusty purple) — all resolved via CSS custom properties so every element updates instantly.
+- **Typography:** Barlow Condensed (headings + labels), Inter (body), Playfair Display (accents), JetBrains Mono (code/metrics) — same font stack as the desktop app.
+- Metallic chamfer geometry (`clip-path`), glow animations, and scan-line texture consistent across both interfaces.
+
+---
+
+## How to Run
+
+### Desktop Application (Windows)
 ```bash
 dotnet run --project HomeFitPlanner.UI
 ```
 
-### B. Run Verification Test Suite
+### Web Version
+Open `HomeFitPlanner.Web/wwwroot/index.html` directly in any modern browser — no server required.
+
+### Automated Test Suite (any OS)
 ```bash
 dotnet run --project HomeFitPlanner.Tests --framework net10.0
-# Or for .NET 8.0:
-# dotnet run --project HomeFitPlanner.Tests --framework net8.0
 ```
 
 ---
-*Developed by Institute of Data Science Students, UET Lahore — Session 2025–2029*
+
+## Compliance Summary
+
+| Requirement | Status |
+|:---|:---|
+| Language: C# (.NET 8.0 / 10.0) | ✅ |
+| Zero built-in collections in core logic | ✅ |
+| All DSA topics from course Table 8 implemented | ✅ |
+| 9 complete interactive application screens | ✅ |
+| Custom GDI+ graph, tree, and chart visualisations | ✅ |
+| Safety & limitation rules (joint, age, equipment) | ✅ |
+| Progressive overload + weekly adaptation (Table 3) | ✅ |
+| Workload expression evaluator | ✅ |
+| Performance Lab with empirical Big-O benchmarking | ✅ |
+| Web version with responsive design and 3 themes | ✅ |
+| Git version control with descriptive commits | ✅ |
+
+---
+
+*Developed by Institute of Data Science Students — UET Lahore, Session 2025–2029*

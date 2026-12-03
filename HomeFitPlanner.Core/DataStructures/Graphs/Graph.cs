@@ -1,8 +1,17 @@
 using System;
 using System.Collections.Generic;
 using HomeFitPlanner.Core.DataStructures.Arrays;
+using HomeFitPlanner.Core.DataStructures.Matrices;
 
 namespace HomeFitPlanner.Core.DataStructures.Graphs;
+
+public enum GraphType
+{
+    UndirectedWeighted,
+    DirectedWeighted,
+    UndirectedUnweighted,
+    DirectedUnweighted
+}
 
 public class GraphEdge<T>
 {
@@ -19,9 +28,8 @@ public class GraphEdge<T>
 }
 
 /// <summary>
-/// Hand-written generic graph structure represented via adjacency lists.
-/// Supports weighted directed/undirected edges, BFS substitute discovery,
-/// DFS component exploration, and Dijkstra's algorithm for Level-Up paths.
+/// Hand-written generic graph structure supporting Adjacency List and Adjacency Matrix
+/// representations across Directed/Undirected and Weighted/Unweighted graph types.
 /// </summary>
 public class Graph<T> where T : notnull
 {
@@ -30,10 +38,12 @@ public class Graph<T> where T : notnull
     private readonly IEqualityComparer<T> _comparer;
 
     public int VertexCount => _vertices.Count;
+    public GraphType Type { get; set; } = GraphType.UndirectedWeighted;
 
-    public Graph(IEqualityComparer<T>? comparer = null)
+    public Graph(IEqualityComparer<T>? comparer = null, GraphType type = GraphType.UndirectedWeighted)
     {
         _comparer = comparer ?? EqualityComparer<T>.Default;
+        Type = type;
     }
 
     public int AddVertex(T vertex)
@@ -123,6 +133,50 @@ public class Graph<T> where T : notnull
     {
         _vertices.Clear();
         _adjacencyList.Clear();
+    }
+
+    /// <summary>
+    /// Converts the graph's Adjacency List into an N x N Adjacency Matrix representation
+    /// (0 means no direct edge; positive values store edge weights).
+    /// </summary>
+    public CustomMatrix ToAdjacencyMatrix()
+    {
+        int n = Math.Max(1, _vertices.Count);
+        var matrix = new CustomMatrix(n, n);
+        for (int i = 0; i < _vertices.Count; i++)
+        {
+            var edges = _adjacencyList[i];
+            for (int e = 0; e < edges.Count; e++)
+            {
+                int j = IndexOfVertex(edges[e].Target);
+                if (j >= 0)
+                {
+                    matrix[i, j] = edges[e].Weight;
+                }
+            }
+        }
+        return matrix;
+    }
+
+    /// <summary>
+    /// Builds the transpose graph G^T (all directed edges reversed) for Kosaraju's SCC.
+    /// </summary>
+    public Graph<T> CreateTranspose()
+    {
+        var transpose = new Graph<T>(_comparer, GraphType.DirectedWeighted);
+        for (int i = 0; i < _vertices.Count; i++)
+        {
+            transpose.AddVertex(_vertices[i]);
+        }
+        for (int i = 0; i < _vertices.Count; i++)
+        {
+            var edges = _adjacencyList[i];
+            for (int e = 0; e < edges.Count; e++)
+            {
+                transpose.AddEdge(edges[e].Target, _vertices[i], edges[e].Weight, bidirectional: false, label: edges[e].Label);
+            }
+        }
+        return transpose;
     }
 }
 
