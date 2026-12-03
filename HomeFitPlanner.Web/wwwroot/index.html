@@ -4379,70 +4379,271 @@ function deleteSelectedPlan() {
   </script>
 
   <!-- ================================================================= -->
-  <!-- AUTH MODAL OVERLAY — blocks the entire app until authenticated     -->
+  <!-- AUTH FULL-PAGE SCREEN — blocks the entire app until authenticated  -->
   <!-- ================================================================= -->
-  <div id="modal-auth-overlay" class="fixed inset-0 z-[9999] flex items-center justify-center p-4" style="background:rgba(0,0,0,0.92);backdrop-filter:blur(8px);">
-    <div class="w-full max-w-md bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-7 shadow-2xl space-y-5">
+  <style>
+    #modal-auth-overlay {
+      background: var(--bg);
+    }
+    /* Animated gradient orbs for the left panel */
+    .auth-orb-1 {
+      position: absolute;
+      width: 420px; height: 420px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--electric) 28%, transparent) 0%, transparent 70%);
+      top: -80px; left: -80px;
+      animation: authOrbFloat 8s ease-in-out infinite;
+      pointer-events: none;
+    }
+    .auth-orb-2 {
+      position: absolute;
+      width: 320px; height: 320px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 70%);
+      bottom: 40px; right: -60px;
+      animation: authOrbFloat 11s ease-in-out infinite reverse;
+      pointer-events: none;
+    }
+    .auth-orb-3 {
+      position: absolute;
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--electric) 20%, transparent) 0%, transparent 70%);
+      bottom: 180px; left: 60px;
+      animation: authOrbFloat 14s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes authOrbFloat {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50%       { transform: translateY(28px) scale(1.06); }
+    }
+    /* Feature cards on left panel */
+    .auth-feature-card {
+      background: color-mix(in srgb, var(--card) 80%, transparent);
+      border: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+      backdrop-filter: blur(8px);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color .2s, background .2s;
+    }
+    .auth-feature-card:hover {
+      border-color: color-mix(in srgb, var(--accent) 40%, transparent);
+      background: color-mix(in srgb, var(--card) 95%, transparent);
+    }
+    .auth-feature-icon {
+      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      background: color-mix(in srgb, var(--electric) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--electric) 35%, transparent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px;
+    }
+    /* Right panel scroll */
+    #auth-right-panel {
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    /* Divider line */
+    .auth-divider {
+      display: flex; align-items: center; gap: 10px;
+      color: var(--text-muted); font-size: 11px;
+    }
+    .auth-divider::before, .auth-divider::after {
+      content: ''; flex: 1;
+      height: 1px; background: var(--border);
+    }
+    /* Input focus glow */
+    .auth-input {
+      width: 100%; border-radius: 12px; padding: 10px 14px;
+      color: #e2e8f0; font-size: 13px; outline: none;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .auth-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 18%, transparent);
+    }
+    .auth-label {
+      display: block; font-size: 11px; font-weight: 600;
+      color: #94a3b8; margin-bottom: 5px; letter-spacing: .02em;
+    }
+  </style>
 
-      <!-- Branding -->
-      <div class="text-center space-y-1">
-        <div class="flex items-center justify-center gap-2 mb-2">
-          <svg class="w-8 h-8" viewBox="0 0 40 40" fill="none"><rect x="4" y="15" width="6" height="10" rx="2" fill="var(--accent)"/><rect x="8" y="12" width="4" height="16" rx="1.5" fill="var(--accent)" opacity=".85"/><rect x="30" y="15" width="6" height="10" rx="2" fill="var(--accent)"/><rect x="28" y="12" width="4" height="16" rx="1.5" fill="var(--accent)" opacity=".85"/><rect x="12" y="18" width="16" height="4" rx="2" fill="var(--accent)"/></svg>
-          <h1 class="text-xl font-black text-white tracking-tight">HomeFit Planner</h1>
+  <div id="modal-auth-overlay" class="fixed inset-0 z-[9999] flex" style="background:var(--bg);">
+
+    <!-- ═══════════════════════════════════════════════════════
+         LEFT PANEL — Features showcase
+    ═══════════════════════════════════════════════════════ -->
+    <div class="hidden lg:flex flex-col flex-1 relative overflow-hidden p-10 xl:p-14" style="background: linear-gradient(145deg, var(--surface) 0%, var(--bg) 100%); border-right: 1px solid var(--border);">
+      <!-- Decorative orbs -->
+      <div class="auth-orb-1"></div>
+      <div class="auth-orb-2"></div>
+      <div class="auth-orb-3"></div>
+
+      <!-- Logo + headline -->
+      <div class="relative z-10 mb-10">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background:var(--accent);">
+            <svg class="w-6 h-6" viewBox="0 0 40 40" fill="none">
+              <rect x="4" y="15" width="6" height="10" rx="2" fill="var(--accent-text)"/>
+              <rect x="8" y="12" width="4" height="16" rx="1.5" fill="var(--accent-text)" opacity=".75"/>
+              <rect x="30" y="15" width="6" height="10" rx="2" fill="var(--accent-text)"/>
+              <rect x="28" y="12" width="4" height="16" rx="1.5" fill="var(--accent-text)" opacity=".75"/>
+              <rect x="12" y="18" width="16" height="4" rx="2" fill="var(--accent-text)"/>
+            </svg>
+          </div>
+          <span class="text-white font-black text-xl tracking-tight">HomeFit Planner</span>
         </div>
-        <p class="text-xs text-[var(--text-muted)]">Sign in to access your personalized workout plan</p>
+        <h2 class="text-3xl xl:text-4xl font-black text-white leading-tight mb-3">
+          Everything you need<br>
+          to <span style="color:var(--accent);">train &amp; transform.</span>
+        </h2>
+        <p class="text-sm" style="color:var(--text-muted); max-width:380px;">
+          Smart workout plans, progress tracking, exercise library, and advanced analytics — all in one place, built for home fitness.
+        </p>
+      </div>
+
+      <!-- Feature grid -->
+      <div class="relative z-10 grid grid-cols-2 gap-3 flex-1 content-start">
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">🏋️</div>
+          <div>
+            <div class="text-white font-bold text-xs mb-0.5">Workout Plans</div>
+            <div class="text-[11px]" style="color:var(--text-muted);">Personalized plans built around your goal and level</div>
+          </div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">📈</div>
+          <div>
+            <div class="text-white font-bold text-xs mb-0.5">Progress Tracking</div>
+            <div class="text-[11px]" style="color:var(--text-muted);">Log sessions and watch streaks grow over time</div>
+          </div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">🔥</div>
+          <div>
+            <div class="text-white font-bold text-xs mb-0.5">Daily Streaks</div>
+            <div class="text-[11px]" style="color:var(--text-muted);">Build consistency with streak tracking and goals</div>
+          </div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">🗂️</div>
+          <div>
+            <div class="text-white font-bold text-xs mb-0.5">Exercise Library</div>
+            <div class="text-[11px]" style="color:var(--text-muted);">Browse and search exercises with smart filters</div>
+          </div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">⏱️</div>
+          <div>
+            <div class="text-white font-bold text-xs mb-0.5">Session Timer</div>
+            <div class="text-[11px]" style="color:var(--text-muted);">Timed rest periods and workout session logging</div>
+          </div>
+        </div>
+        <div class="auth-feature-card">
+          <div class="auth-feature-icon">📊</div>
+          <div>
+            <div class="text-white font-bold text-xs mb-0.5">Analytics</div>
+            <div class="text-[11px]" style="color:var(--text-muted);">Weekly breakdowns and performance insights</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom credit -->
+      <div class="relative z-10 mt-8 text-[11px]" style="color:var(--text-muted);">
+        DSA Final Project — Institute of Data Science, UET Lahore
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════
+         RIGHT PANEL — Auth forms
+    ═══════════════════════════════════════════════════════ -->
+    <div id="auth-right-panel" class="flex flex-col justify-center w-full lg:w-[420px] xl:w-[460px] flex-shrink-0 px-8 py-10 sm:px-12" style="background:var(--surface);">
+
+      <!-- Mobile logo (hidden on desktop) -->
+      <div class="flex items-center gap-2 mb-8 lg:hidden">
+        <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:var(--accent);">
+          <svg class="w-5 h-5" viewBox="0 0 40 40" fill="none">
+            <rect x="4" y="15" width="6" height="10" rx="2" fill="var(--accent-text)"/>
+            <rect x="30" y="15" width="6" height="10" rx="2" fill="var(--accent-text)"/>
+            <rect x="12" y="18" width="16" height="4" rx="2" fill="var(--accent-text)"/>
+          </svg>
+        </div>
+        <span class="text-white font-black text-lg">HomeFit Planner</span>
+      </div>
+
+      <!-- Heading -->
+      <div class="mb-7">
+        <h3 id="auth-panel-heading" class="text-2xl font-black text-white mb-1">Welcome back</h3>
+        <p id="auth-panel-sub" class="text-sm" style="color:var(--text-muted);">Sign in to continue your fitness journey</p>
       </div>
 
       <!-- Tab switcher -->
-      <div class="grid grid-cols-2 p-1 rounded-2xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">
-        <button id="overlay-tab-login" onclick="switchOverlayTab('login')" class="py-2.5 rounded-xl font-black transition-all cursor-pointer" style="background:var(--accent);color:var(--accent-text);">Log In</button>
-        <button id="overlay-tab-signup" onclick="switchOverlayTab('signup')" class="py-2.5 rounded-xl text-[var(--text-muted)] hover:text-white transition-all cursor-pointer">Create Account</button>
+      <div class="grid grid-cols-2 p-1 rounded-2xl mb-6" style="background:var(--card); border:1px solid var(--border);">
+        <button id="overlay-tab-login" onclick="switchOverlayTab('login')"
+          class="py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer"
+          style="background:var(--accent);color:var(--accent-text);">
+          Log In
+        </button>
+        <button id="overlay-tab-signup" onclick="switchOverlayTab('signup')"
+          class="py-2.5 rounded-xl text-xs font-black transition-all cursor-pointer"
+          style="color:var(--text-muted);">
+          Create Account
+        </button>
       </div>
 
-      <!-- Login form -->
-      <form id="overlay-form-login" onsubmit="authLoginSubmit(event)" class="space-y-3">
+      <!-- ── LOGIN FORM ── -->
+      <form id="overlay-form-login" onsubmit="authLoginSubmit(event)" class="space-y-4">
         <div>
-          <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Email or Username</label>
-          <input type="text" id="overlay-login-id" placeholder="Enter your email or username" class="w-full rounded-xl px-4 py-2.5 text-white text-sm outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          <label class="auth-label">Email or Username</label>
+          <input type="text" id="overlay-login-id" placeholder="Enter your email or username" class="auth-input" required>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Password</label>
-          <input type="password" id="overlay-login-pass" placeholder="••••••••" class="w-full rounded-xl px-4 py-2.5 text-white text-sm outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          <label class="auth-label">Password</label>
+          <input type="password" id="overlay-login-pass" placeholder="••••••••" class="auth-input" required>
         </div>
-        <div id="overlay-auth-alert" class="hidden p-2.5 rounded-xl text-xs font-medium border"></div>
-        <button type="submit" class="w-full py-3 rounded-xl font-black text-sm transition-all cursor-pointer" style="background:var(--accent);color:var(--accent-text);">Log In</button>
+        <div id="overlay-auth-alert" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl font-black text-sm transition-all cursor-pointer mt-1"
+          style="background:var(--accent);color:var(--accent-text);">
+          Sign In →
+        </button>
       </form>
 
-      <!-- Signup form -->
+      <!-- ── SIGNUP FORM ── -->
       <form id="overlay-form-signup" onsubmit="authSignUpSubmit(event)" class="space-y-3 hidden">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Full Name</label>
-            <input type="text" id="overlay-signup-name" placeholder="Your name" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+            <label class="auth-label">Full Name</label>
+            <input type="text" id="overlay-signup-name" placeholder="Your name" class="auth-input" required>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Email</label>
-            <input type="email" id="overlay-signup-email" placeholder="you@example.com" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+            <label class="auth-label">Email</label>
+            <input type="email" id="overlay-signup-email" placeholder="you@example.com" class="auth-input" required>
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Username  (3+ characters)</label>
-          <input type="text" id="overlay-signup-user" placeholder="Choose a username" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+          <label class="auth-label">Username <span style="color:var(--text-muted); font-weight:400;">(3+ chars)</span></label>
+          <input type="text" id="overlay-signup-user" placeholder="Choose a username" class="auth-input" required>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Password  (6+)</label>
-            <input type="password" id="overlay-signup-pass" placeholder="••••••••" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+            <label class="auth-label">Password <span style="color:var(--text-muted); font-weight:400;">(6+)</span></label>
+            <input type="password" id="overlay-signup-pass" placeholder="••••••••" class="auth-input" required>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Confirm Password</label>
-            <input type="password" id="overlay-signup-pass2" placeholder="••••••••" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);" required>
+            <label class="auth-label">Confirm Password</label>
+            <input type="password" id="overlay-signup-pass2" placeholder="••••••••" class="auth-input" required>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Fitness Goal</label>
-            <select id="overlay-signup-goal" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);">
+            <label class="auth-label">Fitness Goal</label>
+            <select id="overlay-signup-goal" class="auth-input" style="cursor:pointer;">
               <option value="LoseWeight">Lose Weight</option>
               <option value="BuildMuscle">Build Muscle</option>
               <option value="StayFit">Stay Fit</option>
@@ -4450,16 +4651,20 @@ function deleteSelectedPlan() {
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-[#d1d5db] mb-1">Fitness Level</label>
-            <select id="overlay-signup-level" class="w-full rounded-xl px-3 py-2 text-white text-xs outline-none" style="background:var(--input-bg);border:1px solid var(--input-border);">
+            <label class="auth-label">Fitness Level</label>
+            <select id="overlay-signup-level" class="auth-input" style="cursor:pointer;">
               <option value="Beginner">Beginner</option>
               <option value="Intermediate">Intermediate</option>
               <option value="Advanced">Advanced</option>
             </select>
           </div>
         </div>
-        <div id="overlay-auth-alert-signup" class="hidden p-2.5 rounded-xl text-xs font-medium border"></div>
-        <button type="submit" class="w-full py-3 rounded-xl font-black text-sm transition-all cursor-pointer" style="background:var(--accent);color:var(--accent-text);">Create Account & Get Started</button>
+        <div id="overlay-auth-alert-signup" class="hidden p-3 rounded-xl text-xs font-medium border"></div>
+        <button type="submit"
+          class="w-full py-3 rounded-xl font-black text-sm transition-all cursor-pointer"
+          style="background:var(--accent);color:var(--accent-text);">
+          Create Account & Get Started →
+        </button>
       </form>
 
     </div>
@@ -4472,11 +4677,15 @@ function deleteSelectedPlan() {
         const el = document.getElementById(id); if (el) el.value = '';
       });
       const al = document.getElementById('overlay-auth-alert');
-      if (al) { al.className = 'hidden p-2.5 rounded-xl text-xs font-medium border'; al.innerText = ''; }
+      if (al) { al.className = 'hidden p-3 rounded-xl text-xs font-medium border'; al.innerText = ''; }
       const al2 = document.getElementById('overlay-auth-alert-signup');
-      if (al2) { al2.className = 'hidden p-2.5 rounded-xl text-xs font-medium border'; al2.innerText = ''; }
+      if (al2) { al2.className = 'hidden p-3 rounded-xl text-xs font-medium border'; al2.innerText = ''; }
       switchOverlayTab('login');
-      document.getElementById('modal-auth-overlay').classList.remove('hidden');
+      const overlay = document.getElementById('modal-auth-overlay');
+      overlay.classList.remove('hidden');
+      // Scroll right panel back to top
+      const rp = document.getElementById('auth-right-panel');
+      if (rp) rp.scrollTop = 0;
     }
 
     function closeAuthOverlay() {
@@ -4487,8 +4696,25 @@ function deleteSelectedPlan() {
       const isLogin = tab === 'login';
       document.getElementById('overlay-form-login').classList.toggle('hidden', !isLogin);
       document.getElementById('overlay-form-signup').classList.toggle('hidden', isLogin);
-      document.getElementById('overlay-tab-login').style.cssText = isLogin ? 'background:var(--accent);color:var(--accent-text);' : '';
-      document.getElementById('overlay-tab-signup').style.cssText = !isLogin ? 'background:var(--accent);color:var(--accent-text);' : '';
+
+      const tLogin  = document.getElementById('overlay-tab-login');
+      const tSignup = document.getElementById('overlay-tab-signup');
+      if (isLogin) {
+        tLogin.style.cssText  = 'background:var(--accent);color:var(--accent-text);';
+        tSignup.style.cssText = 'color:var(--text-muted);background:transparent;';
+      } else {
+        tSignup.style.cssText = 'background:var(--accent);color:var(--accent-text);';
+        tLogin.style.cssText  = 'color:var(--text-muted);background:transparent;';
+      }
+
+      const heading = document.getElementById('auth-panel-heading');
+      const sub     = document.getElementById('auth-panel-sub');
+      if (heading) heading.textContent = isLogin ? 'Welcome back' : 'Create your account';
+      if (sub)     sub.textContent     = isLogin ? 'Sign in to continue your fitness journey' : 'Set up your profile and start training today';
+
+      // Scroll back to top on tab switch
+      const rp = document.getElementById('auth-right-panel');
+      if (rp) rp.scrollTop = 0;
     }
 
     function showAuthAlert(msg, type) {
@@ -4497,7 +4723,7 @@ function deleteSelectedPlan() {
       const el = document.getElementById(alertId);
       if (el) {
         el.innerText = msg;
-        el.className = `p-2.5 rounded-xl text-xs font-medium border ${type === 'error'
+        el.className = `p-3 rounded-xl text-xs font-medium border ${type === 'error'
           ? 'bg-red-900/30 border-red-500/40 text-red-300'
           : 'bg-emerald-900/30 border-emerald-500/40 text-emerald-300'}`;
       }
