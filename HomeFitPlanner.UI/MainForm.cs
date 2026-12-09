@@ -31,6 +31,7 @@ public partial class MainForm : Form
     private Screen7_Progress _screen7 = null!;
     private Screen8_SavedPlans _screen8 = null!;
     private Screen9_PerformanceLab _screen9 = null!;
+    private Screen10_DsaToolsLab _screen10 = null!;
 
     public MainForm()
     {
@@ -205,6 +206,8 @@ public partial class MainForm : Form
             "Substitutes and Level-Up",
             "Progress",
             "Saved Plans",
+            "Performance Lab",
+            "DSA Tools & Reports",
             "Welcome & Profile"
         };
 
@@ -214,9 +217,11 @@ public partial class MainForm : Form
             "📅 Weekly Plan",
             "🏋️ Today's Workout",
             "📚 Exercise Library & Form",
-            "🔄 Substitutes [M2 Preview]",
+            "🔄 Substitutes & Graphs",
             "📈 Progress Analytics",
-            "📂 Saved Plans [M2 Preview]",
+            "📂 Saved Plans (Trees)",
+            "⚡ Performance Lab",
+            "🧮 Mini Excel, Matrix & Reports",
             "👤 Edit Profile & Setup"
         };
 
@@ -348,6 +353,7 @@ public partial class MainForm : Form
         _screen7 = new Screen7_Progress(NavigateTo);
         _screen8 = new Screen8_SavedPlans(NavigateTo);
         _screen9 = new Screen9_PerformanceLab(NavigateTo);
+        _screen10 = new Screen10_DsaToolsLab(NavigateTo);
     }
 
     public void NavigateTo(string screenName)
@@ -362,6 +368,8 @@ public partial class MainForm : Form
             "Substitutes and Level-Up" => _screen6,
             "Progress" => _screen7,
             "Saved Plans" => _screen8,
+            "Performance Lab" => _screen9,
+            "DSA Tools & Reports" => _screen10,
             _ => _screen2
         };
 
@@ -372,9 +380,11 @@ public partial class MainForm : Form
             "Weekly Plan" => "Weekly Schedule & Periodized Workout Plan",
             "Today's Workout" => "Guided Workout Session & Real-Time Player",
             "Exercise Library" => "Exercise Library & Form Instruction Guide",
-            "Substitutes and Level-Up" => "Progression Graph & BFS Exercise Substitution",
+            "Substitutes and Level-Up" => "Progression Graph, MST, Topo Sort & BFS Substitutes",
             "Progress" => "Progress Tracker & Streak Analytics",
-            "Saved Plans" => "Saved Plans Storage (Binary Search Tree & AVL Tree)",
+            "Saved Plans" => "Saved Plans Storage (BST, ArrayBST, AVL, RB-Tree & Skip List)",
+            "Performance Lab" => "Algorithm Performance Lab & Empirical Big-O Benchmarks",
+            "DSA Tools & Reports" => "Mini Excel, Matrix Analyzer, Web Scraper & Formal Reports",
             _ => screenName
         };
 
@@ -429,6 +439,12 @@ public partial class MainForm : Form
                 break;
             case "Saved Plans":
                 _screen8.RefreshData();
+                break;
+            case "Performance Lab":
+                _screen9.RefreshData();
+                break;
+            case "DSA Tools & Reports":
+                _screen10.RefreshData();
                 break;
         }
     }

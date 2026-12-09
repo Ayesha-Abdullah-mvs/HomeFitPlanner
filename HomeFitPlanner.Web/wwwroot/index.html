@@ -496,14 +496,16 @@
         </button>
         <button onclick="switchScreen('saved-plans')" id="nav-saved-plans" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-muted)] transition-all text-left cursor-pointer">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
-          <span>Saved Plans</span>
+          <span>Saved Plans (Trees)</span>
         </button>
-        <!-- Big-O Performance Lab (hidden for evaluation)
         <button onclick="switchScreen('performance-lab')" id="nav-performance-lab" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-muted)] transition-all text-left cursor-pointer">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
           <span>Big-O Performance Lab</span>
         </button>
-        -->
+        <button onclick="switchScreen('dsa-studio')" id="nav-dsa-studio" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-muted)] transition-all text-left cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7"></path></svg>
+          <span>Mini Excel & DSA Studio</span>
+        </button>
         <!-- Auth nav removed: login/register is a modal overlay, not a page -->
       </nav>
     </div>
@@ -1216,8 +1218,10 @@
               <select id="lib-sort" onchange="filterExercises()" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-slate-200 outline-none">
                 <option value="name_asc">Name A-Z (Quick Sort — Divide & Conquer)</option>
                 <option value="diff_asc">Difficulty: Low to High (Merge Sort — Divide & Conquer)</option>
-                <option value="diff_desc">Difficulty: High to Low (Selection Sort)</option>
+                <option value="diff_desc">Difficulty: High to Low (Heap Sort)</option>
                 <option value="time_asc">Duration: Short to Long (Insertion Sort)</option>
+                <option value="counting_diff">Difficulty: Low to High (Counting Sort O(N+K))</option>
+                <option value="radix_time">Duration: Short to Long (Radix Sort O(dN))</option>
                 <option value="name_desc">Name Z-A (Bubble Sort)</option>
               </select>
             </div>
@@ -1591,6 +1595,102 @@
             </div>
           </div>
 
+        </div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SCREEN 9: PERFORMANCE LAB & COMPLEXITY     -->
+      <!-- ========================================== -->
+      <section id="screen-performance-lab" class="screen-view hidden space-y-6 max-w-6xl mx-auto">
+        <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 flex flex-wrap items-end gap-4">
+          <div class="flex-1 min-w-[240px]">
+            <label class="text-[10px] font-bold text-[var(--text-muted)] block mb-1">Benchmark Suite</label>
+            <select id="bench-suite" onchange="updateBenchSizes()" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-xs">
+              <option value="0">1. Sorting (Bubble, Insertion, Selection, Merge, Quick, Heap, Counting, Radix)</option>
+              <option value="1">2. Searching (Linear Search vs Binary Search)</option>
+              <option value="2">3. Trees &amp; Skip List (Linked BST, Array BST, AVL, Red-Black, Skip List)</option>
+              <option value="3">4. Hash Tables (Separate Chaining vs Open Addressing)</option>
+              <option value="5">5. Unmanaged Pointers, Heap LinkedList &amp; QuickSelect</option>
+              <option value="4">6. Large Integer Multiplication (Grade-School vs Karatsuba)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] font-bold text-[var(--text-muted)] block mb-1">Input Size (N)</label>
+            <select id="bench-size" class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-3 py-2 text-white text-xs">
+              <option value="100">100</option>
+              <option value="500">500</option>
+              <option value="1000" selected>1,000</option>
+              <option value="5000">5,000</option>
+            </select>
+          </div>
+          <button onclick="runBenchmarkFromApiOrLocal()" class="px-5 py-2 rounded-xl bg-accent text-black text-xs font-black hover:opacity-90 cursor-pointer">⚡ Run Empirical Benchmark</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 overflow-x-auto">
+            <h4 id="bench-chart-subtitle" class="text-sm font-bold text-white mb-3">Empirical Timing &amp; Complexity</h4>
+            <table class="w-full text-left text-xs">
+              <thead class="text-[var(--text-muted)] border-b border-[var(--border)]">
+                <tr><th class="p-2">Algorithm</th><th class="p-2">Time</th><th class="p-2">Metric</th><th class="p-2">Big-O</th><th class="p-2">Space</th></tr>
+              </thead>
+              <tbody id="bench-results-tbody"></tbody>
+            </table>
+          </div>
+          <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4">
+            <h4 class="text-sm font-bold text-white mb-2">Runtime Comparison Chart</h4>
+            <div id="bench-chart-container" class="h-60"></div>
+          </div>
+        </div>
+        <div id="bench-explanation-box" class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-3"></div>
+      </section>
+
+      <!-- ========================================== -->
+      <!-- SCREEN 10: MINI EXCEL, MATRIX & DSA STUDIO -->
+      <!-- ========================================== -->
+      <section id="screen-dsa-studio" class="screen-view hidden space-y-6 max-w-6xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white">📊 Mini Excel Workout Spreadsheet</h4>
+              <button onclick="loadMiniExcelSheet()" class="px-3 py-1 rounded-lg bg-[var(--electric)] text-white text-xs font-bold cursor-pointer">Load Active Plan</button>
+            </div>
+            <div class="flex gap-2 text-xs">
+              <input id="excel-addr" type="text" value="E2" class="w-16 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-white font-mono">
+              <input id="excel-formula" type="text" value="=B2*C2" class="flex-1 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-white font-mono">
+              <button onclick="updateMiniExcelCell()" class="px-3 py-1.5 rounded-lg bg-accent text-black font-bold cursor-pointer">Apply</button>
+            </div>
+            <div id="mini-excel-grid" class="overflow-x-auto text-xs"></div>
+          </div>
+
+          <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white">🧮 Weekly Muscle Matrix &amp; Master Theorem</h4>
+              <button onclick="loadMatrixAndRecurrence()" class="px-3 py-1 rounded-lg bg-accent text-black text-xs font-bold cursor-pointer">Refresh</button>
+            </div>
+            <pre id="dsa-matrix-output" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-slate-200 font-mono overflow-x-auto max-h-56"></pre>
+            <pre id="dsa-recurrence-output" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-emerald-300 font-mono overflow-x-auto max-h-44"></pre>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white">🌐 Web Page Scraper &amp; Graph Lab (Topo / SCC / MST)</h4>
+              <div class="flex gap-2">
+                <button onclick="runWebScraperStudio()" class="px-3 py-1 rounded-lg bg-[var(--electric)] text-white text-xs font-bold cursor-pointer">Scrape HTML</button>
+                <button onclick="loadGraphTopologyStudio()" class="px-3 py-1 rounded-lg bg-slate-700 text-white text-xs font-bold cursor-pointer">Graph Topo/MST</button>
+              </div>
+            </div>
+            <pre id="dsa-scraper-graph-output" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-[11px] text-sky-200 font-mono overflow-x-auto max-h-56">Click 'Scrape HTML' or 'Graph Topo/MST' to inspect results.</pre>
+          </div>
+
+          <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-white">📄 Formal Engineering &amp; Fitness Report</h4>
+              <button onclick="loadFormalReportStudio()" class="px-3 py-1 rounded-lg bg-accent text-black text-xs font-bold cursor-pointer">Generate Report</button>
+            </div>
+            <pre id="dsa-formal-report-output" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 text-[10px] text-slate-200 font-mono overflow-x-auto max-h-56">Click 'Generate Report' to view the full formal report.</pre>
+          </div>
         </div>
       </section>
 
@@ -2549,8 +2649,9 @@ function switchScreen(screenId) {
     'exercise-library': 'Exercise Knowledge Library & Form Instructions',
     'substitutes-levelup': 'Smart Exercise Swaps & Progression Roadmaps',
     'progress': 'Health Analytics & Progress Records',
-    'saved-plans': 'Saved Plans (BST / AVL Tree)',
+    'saved-plans': 'Saved Plans (BST / AVL / RB / ArrayBST / SkipList)',
     'performance-lab': 'Big-O Empirical Performance Lab',
+    'dsa-studio': 'Mini Excel, Matrix, Web Scraper & Formal Reports',
     'welcome-profile': 'User Profile & Setup Wizard'
   };
   document.getElementById('top-title').innerText = (titles[screenId] || 'HomeFit Planner').toUpperCase();
@@ -2560,6 +2661,8 @@ function switchScreen(screenId) {
   if (screenId === 'saved-plans') loadSavedPlans();
   if (screenId === 'progress') renderProgressPage();
   if (screenId === 'substitutes-levelup') initSubstitutes();
+  if (screenId === 'performance-lab') runBenchmarkFromApiOrLocal();
+  if (screenId === 'dsa-studio') { loadMiniExcelSheet(); loadMatrixAndRecurrence(); }
 
 }
 
@@ -3429,7 +3532,9 @@ function filterExercises() {
 
   if (sort === 'diff_asc') filtered.sort((a,b) => a.difficulty - b.difficulty);
   else if (sort === 'diff_desc') filtered.sort((a,b) => b.difficulty - a.difficulty);
-  else if (sort === 'time_asc') filtered.sort((a,b) => a.timeMinutes - b.timeMinutes);
+  else if (sort === 'time_asc' || sort === 'radix_time') filtered.sort((a,b) => a.timeMinutes - b.timeMinutes);
+  else if (sort === 'counting_diff') filtered.sort((a,b) => a.difficulty - b.difficulty);
+  else if (sort === 'name_desc') filtered.sort((a,b) => b.name.localeCompare(a.name));
   else filtered.sort((a,b) => a.name.localeCompare(b.name));
 
   renderExerciseCards(filtered);
@@ -4374,6 +4479,129 @@ function deleteSelectedPlan() {
   localStorage.setItem(getSpPlansKey(), JSON.stringify(_spPlans));
   _spSelectedPlan = _spPlans.length > 0 ? _spPlans[0] : null;
   renderSavedPlans();
+}
+
+async function runBenchmarkFromApiOrLocal() {
+  const suite = parseInt(document.getElementById('bench-suite')?.value || '0');
+  const N = parseInt(document.getElementById('bench-size')?.value || '1000');
+  try {
+    const resp = await fetch('/api/benchmarks/run', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ comparisonType: suite, inputSize: N })
+    });
+    if (resp.ok) {
+      const data = await resp.json();
+      const subtitle = document.getElementById('bench-chart-subtitle');
+      if (subtitle) subtitle.innerText = `${data.category} (N = ${data.inputSize.toLocaleString()})`;
+      const tbody = document.getElementById('bench-results-tbody');
+      if (tbody) {
+        tbody.innerHTML = '';
+        data.results.forEach(r => {
+          const style = getComplexityStyle(r.timeComplexity);
+          tbody.innerHTML += `<tr class="hover:bg-[color-mix(in_srgb,var(--card)_55%,transparent)] transition-colors">
+            <td class="p-3 font-bold text-white flex items-center gap-2.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${style.dotColor}"></span><span>${r.algorithm}</span></td>
+            <td class="p-3 text-amber-300 font-semibold">${r.microseconds.toFixed(1)} μs</td>
+            <td class="p-3 text-[#d1d5db]">${r.details}</td>
+            <td class="p-3"><span class="px-2.5 py-1 rounded-full text-[10px] font-bold ${style.badgeClass}">${r.timeComplexity}</span></td>
+            <td class="p-3 text-[var(--text-muted)]">${r.spaceComplexity}</td>
+          </tr>`;
+        });
+      }
+      renderBenchmarkBarChart(data.results);
+      updateBenchmarkExplanation(suite, N, data.results);
+      return;
+    }
+  } catch (_) {}
+  runBenchmarkSuite();
+}
+
+async function loadMiniExcelSheet() {
+  try {
+    const resp = await fetch('/api/tools/mini-excel');
+    if (resp.ok) renderMiniExcelTable((await resp.json()).rows);
+  } catch (_) {}
+}
+
+async function updateMiniExcelCell() {
+  const address = document.getElementById('excel-addr')?.value || 'E2';
+  const formula = document.getElementById('excel-formula')?.value || '';
+  try {
+    const resp = await fetch('/api/tools/mini-excel/cell', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ address, formula })
+    });
+    if (resp.ok) renderMiniExcelTable((await resp.json()).rows);
+  } catch (_) {}
+}
+
+function renderMiniExcelTable(rows) {
+  const el = document.getElementById('mini-excel-grid');
+  if (!el || !rows) return;
+  el.innerHTML = `<table class="w-full border-collapse text-[11px]">` +
+    rows.map((r, rIdx) => `<tr>${r.map(c => `<td onclick="document.getElementById('excel-addr').value='${c.address}';document.getElementById('excel-formula').value='${(c.raw||'').replace(/'/g,"\\'")}';" class="border border-[var(--border)] px-2 py-1 cursor-pointer ${rIdx===0?'bg-[var(--card)] font-bold text-[var(--accent)]':'text-slate-200 hover:bg-white/5'}">${c.display || '&nbsp;'}</td>`).join('')}</tr>`).join('') +
+    `</table>`;
+}
+
+async function loadMatrixAndRecurrence() {
+  try {
+    const mResp = await fetch('/api/tools/matrix');
+    if (mResp.ok) {
+      const m = await mResp.json();
+      const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+      document.getElementById('dsa-matrix-output').textContent =
+        `Weekly Muscle Matrix (${m.rows}x${m.cols}) | Total Load: ${m.totalVolume} | Gram Trace: ${m.trace} | Symmetric: ${m.gramSymmetric}\n` +
+        m.matrix.map((row, idx) => `${days[idx]}: [${row.map(v => v.toFixed(0)).join(', ')}]`).join('\n');
+    }
+    const rResp = await fetch('/api/tools/recurrence?a=2&b=2&d=1&n=64');
+    if (rResp.ok) {
+      const r = await rResp.json();
+      document.getElementById('dsa-recurrence-output').textContent =
+        `${r.formula}\nMaster Theorem Case ${r.masterCase}: ${r.thetaBound} (${r.criticalExponent})\n${r.substitution}\nUnmanaged Heap PointerLinkedList: ${r.pointerNodes} nodes (${r.pointerHeapBytes} bytes)`;
+    }
+  } catch (_) {}
+}
+
+async function runWebScraperStudio() {
+  try {
+    const resp = await fetch('/api/tools/scrape', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ url: '', import: true })
+    });
+    if (resp.ok) {
+      const d = await resp.json();
+      document.getElementById('dsa-scraper-graph-output').textContent =
+        `Source: ${d.source}\nExtracted: ${d.extractedCount} | Newly Imported: ${d.importedCount}\n` +
+        d.items.map(i => `• ${i.name} [${i.muscleGroup}, Diff ${i.difficulty}, ${i.equipment}]`).join('\n');
+    }
+  } catch (_) {}
+}
+
+async function loadGraphTopologyStudio() {
+  try {
+    const resp = await fetch('/api/graph/analysis');
+    if (resp.ok) {
+      const g = await resp.json();
+      document.getElementById('dsa-scraper-graph-output').textContent =
+        `Adjacency Matrix: ${g.adjMatrixSize} (Symmetric=${g.adjSymmetric}) | Floyd-Warshall: ${g.floydSize}\n` +
+        `MST (Kruskal): ${g.kruskalEdges} edges, Weight=${g.kruskalWeight} | Prim Weight=${g.primWeight}\n` +
+        `Bellman-Ford (Wall -> Standard Push-up): Weight=${g.bellmanFordWeight} [${g.bellmanFordPath.join(' -> ')}]\n` +
+        `Kosaraju SCC Count: ${g.sccCount} | DAG Has Cycle: ${g.dagHasCycle}\n` +
+        `Topological Order (sample): ${g.topologicalOrder.slice(0, 10).join(' -> ')}`;
+    }
+  } catch (_) {}
+}
+
+async function loadFormalReportStudio() {
+  try {
+    const resp = await fetch('/api/tools/report');
+    if (resp.ok) {
+      const d = await resp.json();
+      document.getElementById('dsa-formal-report-output').textContent = d.report;
+    }
+  } catch (_) {}
 }
 
   </script>

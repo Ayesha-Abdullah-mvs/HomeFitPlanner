@@ -381,6 +381,9 @@ app.MapGet("/api/exercises", (string? search, string? muscle, string? equip, str
     if (sort == "diff_asc") SortingAlgorithms.MergeSort(arr, Comparer<Exercise>.Create((a, b) => a.Difficulty.CompareTo(b.Difficulty)));
     else if (sort == "diff_desc") SortingAlgorithms.HeapSort(arr, Comparer<Exercise>.Create((a, b) => b.Difficulty.CompareTo(a.Difficulty)));
     else if (sort == "time_asc") SortingAlgorithms.InsertionSort(arr, Comparer<Exercise>.Create((a, b) => a.TimeMinutes.CompareTo(b.TimeMinutes)));
+    else if (sort == "counting_diff") SortingAlgorithms.CountingSortByKey(arr, e => e.Difficulty);
+    else if (sort == "radix_time") SortingAlgorithms.RadixSortByKey(arr, e => e.TimeMinutes);
+    else if (sort == "rec_insert") SortingAlgorithms.InsertionSortRecursive(arr, Comparer<Exercise>.Create((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase)));
     else SortingAlgorithms.QuickSort(arr, Comparer<Exercise>.Create((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase)));
 
     return Results.Ok(arr.Select(e => new
@@ -527,7 +530,12 @@ app.MapGet("/api/plans/saved", (int? exactDuration, int? minDuration, int? maxDu
     return Results.Ok(new
     {
         bstHeight = dataManager.SavedPlansBst.GetHeight(),
+        arrayBstHeight = dataManager.SavedPlansArrayBst.GetHeight(),
         avlHeight = dataManager.SavedPlansAvl.GetHeight(),
+        rbHeight = dataManager.SavedPlansRbTree.GetHeight(),
+        rbValid = dataManager.SavedPlansRbTree.VerifyRedBlackProperties(out int rbBlackHeight),
+        rbBlackHeight,
+        skipListLevels = dataManager.SavedPlansSkipList.HighestLevel,
         bstCount = dataManager.SavedPlansBst.Count,
         avlCount = dataManager.SavedPlansAvl.Count,
         bstRoot = SerializeBstNode(dataManager.SavedPlansBst.Root),
@@ -611,7 +619,7 @@ app.MapPost("/api/session/finish", (FinishSessionDto dto) =>
         WorkloadExpression = dto.Expression ?? "(10 * 3)",
         CalculatedWorkload = calculatedWorkload
     };
-    dataManager.SessionLogs.Add(log);
+    dataManager.RecordSessionLog(log);
 
     var p = dataManager.CurrentProfile;
     p.TotalWorkoutsCompleted++;
@@ -662,7 +670,7 @@ app.MapPost("/api/progress/weight", (WeightLogDto dto) =>
     return Results.Ok(new { message = "Weight logged successfully!", bmi });
 });
 
-// 7. Performance Lab APIs
+// 7. Performance Lab & Course DSA Tools APIs
 app.MapPost("/api/benchmarks/run", (BenchmarkRequestDto dto) =>
 {
     BenchmarkComparisonGroup group = dto.ComparisonType switch
@@ -671,7 +679,8 @@ app.MapPost("/api/benchmarks/run", (BenchmarkRequestDto dto) =>
         1 => benchmarkService.RunSearchComparison(dto.InputSize),
         2 => benchmarkService.RunTreesComparison(dto.InputSize),
         3 => benchmarkService.RunHashTableComparison(dto.InputSize),
-        _ => benchmarkService.RunMultiplicationComparison(dto.InputSize)
+        4 => benchmarkService.RunMultiplicationComparison(dto.InputSize),
+        _ => benchmarkService.RunPointersAndSelectionComparison(dto.InputSize)
     };
 
     return Results.Ok(new
@@ -687,6 +696,127 @@ app.MapPost("/api/benchmarks/run", (BenchmarkRequestDto dto) =>
             spaceComplexity = item.TheoreticalSpaceComplexity,
             details = item.Details
         })
+    });
+});
+
+app.MapGet("/api/graph/analysis", (string? start, string? target) =>
+{
+    var (topoOrder, hasCycle) = GraphAlgorithms.TopologicalSort(dataManager.ExercisePrerequisiteDag);
+    var sccs = GraphAlgorithms.FindStronglyConnectedComponents(dataManager.ExercisePrerequisiteDag);
+    var kruskal = GraphAlgorithms.MinimumSpanningTreeKruskal(dataManager.ExerciseProgressionGraph);
+    var prim = GraphAlgorithms.MinimumSpanningTreePrim(dataManager.ExerciseProgressionGraph);
+    var adjMatrix = dataManager.ExerciseProgressionGraph.ToAdjacencyMatrix();
+    var floyd = GraphAlgorithms.FloydWarshall(dataManager.ExerciseProgressionGraph);
+
+    string src = string.IsNullOrWhiteSpace(start) ? "Wall Push-up" : start;
+    string dst = string.IsNullOrWhiteSpace(target) ? "Standard Push-up" : target;
+    var bf = GraphAlgorithms.BellmanFord(dataManager.ExerciseProgressionGraph, src, dst);
+
+    return Results.Ok(new
+    {
+        topologicalOrder = topoOrder.ToArray().Take(25),
+        dagHasCycle = hasCycle,
+        sccCount = sccs.Count,
+        kruskalEdges = kruskal.Edges.Count,
+        kruskalWeight = kruskal.TotalWeight,
+        primWeight = prim.TotalWeight,
+        adjMatrixSize = $"{adjMatrix.Rows}x{adjMatrix.Cols}",
+        adjSymmetric = adjMatrix.IsSymmetric(),
+        floydSize = $"{floyd.Rows}x{floyd.Cols}",
+        bellmanFordReachable = bf.IsReachable,
+        bellmanFordWeight = bf.TotalDistance,
+        bellmanFordPath = bf.Path.ToArray()
+    });
+});
+
+var sharedExcel = new MiniExcelEngine(10, 6);
+app.MapGet("/api/tools/mini-excel", (int? dayIndex) =>
+{
+    sharedExcel.LoadFromWorkoutPlan(dataManager.CurrentPlan, dayIndex ?? 0);
+    var grid = sharedExcel.EvaluateAll();
+    var rows = new System.Collections.Generic.List<object>();
+    for (int r = 0; r < sharedExcel.Rows; r++)
+    {
+        var cols = new System.Collections.Generic.List<object>();
+        for (int c = 0; c < sharedExcel.Cols; c++)
+        {
+            cols.Add(new { address = grid[r, c].Address, raw = grid[r, c].RawFormula, display = grid[r, c].DisplayValue });
+        }
+        rows.Add(cols);
+    }
+    return Results.Ok(new { rows });
+});
+
+app.MapPost("/api/tools/mini-excel/cell", (ExcelCellDto dto) =>
+{
+    sharedExcel.SetCell(dto.Address, dto.Formula);
+    var grid = sharedExcel.EvaluateAll();
+    var rows = new System.Collections.Generic.List<object>();
+    for (int r = 0; r < sharedExcel.Rows; r++)
+    {
+        var cols = new System.Collections.Generic.List<object>();
+        for (int c = 0; c < sharedExcel.Cols; c++)
+        {
+            cols.Add(new { address = grid[r, c].Address, raw = grid[r, c].RawFormula, display = grid[r, c].DisplayValue });
+        }
+        rows.Add(cols);
+    }
+    return Results.Ok(new { rows });
+});
+
+app.MapGet("/api/tools/matrix", () =>
+{
+    var m = dataManager.BuildWeeklyMuscleLoadMatrix();
+    var t = m.Transpose();
+    var gram = m.Multiply(t);
+    return Results.Ok(new
+    {
+        rows = m.Rows,
+        cols = m.Cols,
+        totalVolume = dataManager.ComputeTotalMatrixVolume(m),
+        trace = gram.Trace(),
+        gramSymmetric = gram.IsSymmetric(),
+        matrix = m.ToJaggedRows(),
+        transpose = t.ToJaggedRows()
+    });
+});
+
+app.MapPost("/api/tools/scrape", async (ScrapeRequestDto dto) =>
+{
+    var res = await WebScraperService.ScrapeFromUrlOrFallbackAsync(dto.Url);
+    int imported = dto.Import ? WebScraperService.ImportIntoDataManager(dataManager, res.Items) : 0;
+    return Results.Ok(new
+    {
+        source = res.Source,
+        usedOfflineFallback = res.UsedOfflineFallback,
+        extractedCount = res.ExtractedCount,
+        importedCount = imported,
+        items = res.Items.ToArray()
+    });
+});
+
+app.MapGet("/api/tools/report", () =>
+{
+    string report = FormalReportService.GenerateFormalReport(dataManager, benchmarkService);
+    return Results.Ok(new { report });
+});
+
+app.MapGet("/api/tools/recurrence", (int? a, int? b, double? d, int? n) =>
+{
+    var analysis = ComplexityAnalysis.AnalyzeRecurrence(a ?? 2, b ?? 2, d ?? 1.0, n ?? 64);
+    return Results.Ok(new
+    {
+        formula = analysis.RecurrenceFormula,
+        masterCase = analysis.MasterCase,
+        criticalExponent = analysis.CriticalExponent,
+        thetaBound = analysis.ThetaBound,
+        explanation = analysis.MasterTheoremExplanation,
+        substitution = analysis.SubstitutionVerification,
+        totalTreeWork = analysis.TotalTreeWorkAtN,
+        levels = analysis.TreeLevels.ToArray(),
+        catalog = ComplexityAnalysis.GetSyllabusComplexityCatalog().ToArray(),
+        pointerHeapBytes = dataManager.ExerciseTelemetryPointerList.ActiveHeapBytes,
+        pointerNodes = dataManager.ExerciseTelemetryPointerList.Count
     });
 });
 
@@ -788,3 +918,5 @@ record SavePlanDto(string? Name);
 record FinishSessionDto(int MinutesTrained, int ExercisesCompleted, int TotalExercises, string? Rating, string? Expression);
 record WeightLogDto(double WeightKg, string? Note);
 record BenchmarkRequestDto(int ComparisonType, int InputSize);
+record ExcelCellDto(string Address, string? Formula);
+record ScrapeRequestDto(string? Url, bool Import = true);

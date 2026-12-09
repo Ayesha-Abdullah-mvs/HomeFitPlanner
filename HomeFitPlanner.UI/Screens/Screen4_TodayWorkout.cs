@@ -510,7 +510,7 @@ public class Screen4_TodayWorkout : UserControl
             CalculatedWorkload = volume
         };
 
-        _dataManager.SessionLogs.Add(log);
+        _dataManager.RecordSessionLog(log);
 
         // Update profile streaks
         var p = _dataManager.CurrentProfile;

@@ -24,6 +24,9 @@ public class Screen6_SubstitutesLevelUp : UserControl
     private ListBox _lstLevelPath = null!;
     private Label _lblLevelSummary = null!;
 
+    private ListBox _lstGraphLab = null!;
+    private Label _lblGraphLabSummary = null!;
+
     private GraphRenderer _graphRenderer = null!;
 
     public Screen6_SubstitutesLevelUp(Action<string> navigateAction)
@@ -40,8 +43,8 @@ public class Screen6_SubstitutesLevelUp : UserControl
         AutoScroll = true;
 
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 48) };
-        var lblTitle = new Label { Text = "Exercise Relationships: Substitutes & Level-Up [Milestone 2 Preview]", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 0), AutoSize = true };
-        var lblNotice = new Label { Text = "📋 Frontend UI layout complete. Backend Graph Algorithms (BFS, Dijkstra) scheduled for Milestone 2 per syllabus.", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(2, 26), AutoSize = true };
+        var lblTitle = new Label { Text = "Exercise Relationships: Substitutes, Level-Up & Graph Algorithms", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 0), AutoSize = true };
+        var lblNotice = new Label { Text = "Graph Engine: Adjacency List + Adjacency Matrix | BFS, DFS, Topological Sort, SCC, Kruskal/Prim MST, Dijkstra & Bellman-Ford", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(2, 26), AutoSize = true };
         headerPanel.Controls.Add(lblTitle);
         headerPanel.Controls.Add(lblNotice);
         Controls.Add(headerPanel);
@@ -100,6 +103,29 @@ public class Screen6_SubstitutesLevelUp : UserControl
 
         tabLevel.Controls.AddRange(new Control[] { lblStart, _cmbLevelStart, lblTarget, _cmbLevelTarget, btnFindPath, lblPathResult, _lstLevelPath, _lblLevelSummary });
         _tabControl.TabPages.Add(tabLevel);
+
+        // Tab 3: Topological Sort, SCC, MST, Adjacency Matrix
+        var tabLab = new TabPage("🧩 MST / Topo / SCC") { BackColor = Color.White };
+        var btnRunTopo = UITheme.CreatePrimaryButton("Topological Order", 12, 14, 130, 32);
+        btnRunTopo.Click += (s, e) => ShowTopologicalOrder();
+
+        var btnRunMst = UITheme.CreateSecondaryButton("Kruskal & Prim MST", 148, 14, 140, 32);
+        btnRunMst.Click += (s, e) => ShowMstAndMatrix();
+
+        var btnRunScc = UITheme.CreateSecondaryButton("Kosaraju SCC", 294, 14, 120, 32);
+        btnRunScc.Click += (s, e) => ShowStronglyConnectedComponents();
+
+        _lstGraphLab = new ListBox { Location = new Point(12, 56), Size = new Size(404, 340), Font = UITheme.SmallFont, ItemHeight = 20 };
+        _lblGraphLabSummary = new Label
+        {
+            Text = "Run Topological Sort, Minimum Spanning Tree (Prim/Kruskal), or Strongly Connected Components.",
+            Font = UITheme.SmallFont,
+            ForeColor = UITheme.TextMuted,
+            Location = new Point(12, 404),
+            Size = new Size(404, 65)
+        };
+        tabLab.Controls.AddRange(new Control[] { btnRunTopo, btnRunMst, btnRunScc, _lstGraphLab, _lblGraphLabSummary });
+        _tabControl.TabPages.Add(tabLab);
 
         Controls.Add(_tabControl);
 
@@ -196,6 +222,7 @@ public class Screen6_SubstitutesLevelUp : UserControl
         if (string.IsNullOrEmpty(start) || string.IsNullOrEmpty(target)) return;
 
         var result = GraphAlgorithms.Dijkstra(_dataManager.ExerciseProgressionGraph, start, target);
+        var bfResult = GraphAlgorithms.BellmanFord(_dataManager.ExerciseProgressionGraph, start, target);
 
         _lstLevelPath.Items.Clear();
 
@@ -212,8 +239,54 @@ public class Screen6_SubstitutesLevelUp : UserControl
             _lstLevelPath.Items.Add(result.StepDescriptions[i]);
         }
 
-        _lblLevelSummary.Text = $"Shortest path contains {result.Path.Count} steps with total difficulty jump weight of {result.TotalDistance:F1}.";
+        _lblLevelSummary.Text = $"Dijkstra: {result.Path.Count} steps (weight {result.TotalDistance:F1}) | Bellman-Ford verified weight: {bfResult.TotalDistance:F1}.";
         _graphRenderer.SetGraph(_dataManager.ExerciseProgressionGraph, path: result.Path);
+    }
+
+    private void ShowTopologicalOrder()
+    {
+        var (order, hasCycle) = GraphAlgorithms.TopologicalSort(_dataManager.ExercisePrerequisiteDag);
+        _lstGraphLab.Items.Clear();
+        _lstGraphLab.Items.Add($"--- Topological Order ({order.Count} vertices, Cycle={hasCycle}) ---");
+        for (int i = 0; i < order.Count; i++)
+        {
+            _lstGraphLab.Items.Add($"{i + 1}. {order[i]}");
+        }
+        _lblGraphLabSummary.Text = $"Kahn's Topological Sort ordered {order.Count} prerequisite progression nodes in O(V + E) time.";
+    }
+
+    private void ShowMstAndMatrix()
+    {
+        var kruskal = GraphAlgorithms.MinimumSpanningTreeKruskal(_dataManager.ExerciseProgressionGraph);
+        var prim = GraphAlgorithms.MinimumSpanningTreePrim(_dataManager.ExerciseProgressionGraph);
+        var adjMatrix = _dataManager.ExerciseProgressionGraph.ToAdjacencyMatrix();
+        var floyd = GraphAlgorithms.FloydWarshall(_dataManager.ExerciseProgressionGraph);
+
+        _lstGraphLab.Items.Clear();
+        _lstGraphLab.Items.Add($"Kruskal MST: {kruskal.Edges.Count} edges, Total Weight = {kruskal.TotalWeight:F1}");
+        _lstGraphLab.Items.Add($"Prim MST   : {prim.Edges.Count} edges, Total Weight = {prim.TotalWeight:F1}");
+        _lstGraphLab.Items.Add($"Adj Matrix : {adjMatrix.Rows}x{adjMatrix.Cols} (Symmetric={adjMatrix.IsSymmetric()})");
+        _lstGraphLab.Items.Add($"Floyd-Warshall All-Pairs Matrix: {floyd.Rows}x{floyd.Cols}");
+        _lstGraphLab.Items.Add("--- Sample MST Progression Edges ---");
+        for (int i = 0; i < Math.Min(25, kruskal.Edges.Count); i++)
+        {
+            var e = kruskal.Edges[i];
+            _lstGraphLab.Items.Add($"{e.From} --({e.Weight:F1})-- {e.To}");
+        }
+        _lblGraphLabSummary.Text = $"MST minimizes total difficulty transition cost across exercises. Adjacency Matrix & Floyd-Warshall computed.";
+    }
+
+    private void ShowStronglyConnectedComponents()
+    {
+        var sccs = GraphAlgorithms.FindStronglyConnectedComponents(_dataManager.ExercisePrerequisiteDag);
+        _lstGraphLab.Items.Clear();
+        _lstGraphLab.Items.Add($"--- Kosaraju SCCs on Prerequisite DAG ({sccs.Count} components) ---");
+        for (int i = 0; i < Math.Min(30, sccs.Count); i++)
+        {
+            string members = string.Join(", ", sccs[i].ToArray());
+            _lstGraphLab.Items.Add($"SCC #{i + 1} (size {sccs[i].Count}): {members}");
+        }
+        _lblGraphLabSummary.Text = $"Kosaraju's two-pass DFS identified {sccs.Count} strongly connected components in O(V + E) time.";
     }
 }
 

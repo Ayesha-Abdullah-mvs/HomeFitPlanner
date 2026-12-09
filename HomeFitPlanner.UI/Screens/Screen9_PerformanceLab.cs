@@ -43,9 +43,12 @@ public class Screen9_PerformanceLab : UserControl
         var lblComp = new Label { Text = "Comparison Suite:", Location = new Point(16, 12), AutoSize = true, Font = UITheme.SmallFont };
         _cmbComparisonType = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 32), Size = new Size(340, 24), Font = UITheme.SubtitleFont };
         _cmbComparisonType.Items.AddRange(new object[] {
-            "1. Sorting Algorithms (Bubble, Insert, Select, Merge, Quick)",
+            "1. Sorting (Bubble, Insert, Select, Merge, Quick, Heap, Counting, Radix)",
             "2. Searching Methods (Linear Search vs Binary Search)",
-            "3. Large Multiplication (Grade-School vs Karatsuba Divide & Conquer)"
+            "3. Search Trees & Skip List (BST, ArrayBST, AVL, RB-Tree, SkipList)",
+            "4. Hash Tables (Separate Chaining vs Open Addressing)",
+            "5. Unmanaged Pointers, Heap LinkedList & QuickSelect",
+            "6. Large Multiplication (Grade-School vs Karatsuba D&C)"
         });
         _cmbComparisonType.SelectedIndex = 0;
         _cmbComparisonType.SelectedIndexChanged += (s, e) => UpdateInputSizes();
@@ -103,7 +106,7 @@ public class Screen9_PerformanceLab : UserControl
     {
         _cmbInputSize.Items.Clear();
         int suite = _cmbComparisonType.SelectedIndex;
-        if (suite == 2) // Large numbers (Karatsuba)
+        if (suite == 5) // Large numbers (Karatsuba)
         {
             _cmbInputSize.Items.AddRange(new object[] { "16 digits", "32 digits", "64 digits", "128 digits", "256 digits" });
             _cmbInputSize.SelectedIndex = 2; // 64 digits
@@ -130,6 +133,9 @@ public class Screen9_PerformanceLab : UserControl
         {
             0 => _benchmarkService.RunSortingComparison(n),
             1 => _benchmarkService.RunSearchComparison(n),
+            2 => _benchmarkService.RunTreesComparison(n),
+            3 => _benchmarkService.RunHashTableComparison(n),
+            4 => _benchmarkService.RunPointersAndSelectionComparison(n),
             _ => _benchmarkService.RunMultiplicationComparison(n)
         };
 

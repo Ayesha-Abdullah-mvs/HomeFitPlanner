@@ -47,11 +47,15 @@ public class Screen5_ExerciseLibrary : UserControl
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 45) };
         var lblTitle = new Label { Text = "Exercise Library (Search, Filter & Sort)", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 4), AutoSize = true };
 
-        var btnAddCustom = UITheme.CreatePrimaryButton("➕ Add Custom Exercise", 740, 4, 190, 36);
+        var btnAddCustom = UITheme.CreatePrimaryButton("➕ Add Custom Exercise", 560, 4, 180, 36);
         btnAddCustom.Click += (s, e) => AddNewExerciseDialog();
+
+        var btnScrape = UITheme.CreateSecondaryButton("🌐 Scrape Web Catalog", 750, 4, 190, 36);
+        btnScrape.Click += (s, e) => ScrapeAndImportExercises();
 
         headerPanel.Controls.Add(lblTitle);
         headerPanel.Controls.Add(btnAddCustom);
+        headerPanel.Controls.Add(btnScrape);
         Controls.Add(headerPanel);
 
         // Filter / Search Toolbar
@@ -86,7 +90,11 @@ public class Screen5_ExerciseLibrary : UserControl
             "Difficulty (1 to 5) [MergeSort]",
             "Difficulty (5 to 1) [BubbleSort]",
             "Duration (Lowest first) [InsertionSort]",
-            "Duration (Highest first) [SelectionSort]"
+            "Duration (Highest first) [SelectionSort]",
+            "Difficulty (1 to 5) [CountingSort O(N+K)]",
+            "Duration (Lowest first) [RadixSort O(dN)]",
+            "Difficulty (1 to 5) [HeapSort O(N log N)]",
+            "Name (A to Z) [Recursive InsertionSort]"
         });
         _cmbSort.SelectedIndex = 0;
         _cmbSort.SelectedIndexChanged += (s, e) => ApplyFiltersAndSort();
@@ -230,6 +238,26 @@ public class Screen5_ExerciseLibrary : UserControl
             case 4: // Duration (Highest first) -> Selection Sort
                 SortingAlgorithms.SelectionSort(arr, Comparer<Exercise>.Create((a, b) => b.TimeMinutes.CompareTo(a.TimeMinutes)));
                 break;
+            case 5: // Difficulty (1 to 5) -> Counting Sort O(N+K)
+                SortingAlgorithms.CountingSortByKey(arr, ex => ex.Difficulty);
+                break;
+            case 6: // Duration (Lowest first) -> Radix Sort O(d(N+b))
+                SortingAlgorithms.RadixSortByKey(arr, ex => ex.TimeMinutes);
+                break;
+            case 7: // Difficulty (1 to 5) -> Heap Sort
+                SortingAlgorithms.HeapSort(arr, Comparer<Exercise>.Create((a, b) => a.Difficulty.CompareTo(b.Difficulty)));
+                break;
+            case 8: // Name (A to Z) -> Recursive Insertion Sort
+                SortingAlgorithms.InsertionSortRecursive(arr, Comparer<Exercise>.Create((a, b) => string.Compare(a.Name, b.Name, StringComparison.OrdinalIgnoreCase)));
+                break;
+        }
+
+        // Also compute QuickSelect median-duration exercise if non-empty
+        if (arr.Length > 0)
+        {
+            var medianEx = SearchingAlgorithms.QuickSelectKthSmallest(arr, Math.Max(1, (arr.Length + 1) / 2),
+                Comparer<Exercise>.Create((a, b) => a.TimeMinutes.CompareTo(b.TimeMinutes)));
+            _lblDetailVariations.Tag = medianEx;
         }
 
         _lvExercises.Items.Clear();
@@ -377,6 +405,15 @@ public class Screen5_ExerciseLibrary : UserControl
             _selectedExercise = null;
             ApplyFiltersAndSort();
         }
+    }
+
+    private void ScrapeAndImportExercises()
+    {
+        var scraped = WebScraperService.ScrapeExercisesFromHtml(WebScraperService.SampleFitnessCatalogHtml, "Built-in Fitness HTML Directory");
+        int imported = WebScraperService.ImportIntoDataManager(_dataManager, scraped.Items);
+        ApplyFiltersAndSort();
+        MessageBox.Show($"Scraped {scraped.ExtractedCount} exercises from HTML directory.\nImported {imported} new exercises into Library, Hash Tables, SkipList, and Graph!",
+            "Web Scraping Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }
 

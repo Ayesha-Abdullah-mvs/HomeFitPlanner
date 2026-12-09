@@ -5,6 +5,8 @@ using HomeFitPlanner.Core.DataStructures.Graphs;
 using HomeFitPlanner.Core.DataStructures.HashTables;
 using HomeFitPlanner.Core.DataStructures.Heaps;
 using HomeFitPlanner.Core.DataStructures.LinkedLists;
+using HomeFitPlanner.Core.DataStructures.Matrices;
+using HomeFitPlanner.Core.DataStructures.Pointers;
 using HomeFitPlanner.Core.DataStructures.Queues;
 using HomeFitPlanner.Core.DataStructures.Stacks;
 using HomeFitPlanner.Core.DataStructures.Trees;
@@ -22,35 +24,33 @@ public class Program
     {
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine("================================================================================");
-        Console.WriteLine("   HomeFit Planner: Milestone 1 Algorithm Verification Test Suite               ");
-        Console.WriteLine("   CSC 200L Data Structures & Algorithms | Institute of Data Science, UET Lahore");
+        Console.WriteLine("   HomeFit Planner: Complete CSC-200 & CSC-200L Verification Test Suite        ");
+        Console.WriteLine("   Institute of Data Science, UET Lahore                                        ");
         Console.WriteLine("================================================================================");
         Console.ResetColor();
 
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine("--- [MILESTONE 1 VERIFIED CORE MODULES] ---");
-        Console.ResetColor();
         RunTest("1. Custom Dynamic Array (Doubling Strategy)", TestCustomArray);
         RunTest("2. Jagged Array (7-Day Variable Schedule Grid)", TestJaggedArray);
         RunTest("3. String Sanitizer (Manual Text Cleaning & Tokenizer)", TestStringSanitizer);
         RunTest("4. Searching Algorithms (Linear & Binary Search)", TestSearchingAlgorithms);
-        RunTest("5. Sorting Algorithms (Bubble, Insertion, Selection, Merge, Quick)", TestSortingAlgorithms);
-        RunTest("6. Large Integer Multiplication (Grade-School vs Karatsuba)", TestMultiplicationAlgorithms);
-        RunTest("7. Section 9 Worked Example: Plan Generation with Jagged Arrays", TestWorkedExamplePlanGeneration);
+        RunTest("5. Sorting Algorithms (Bubble, Insertion, Selection, Merge, Quick, Heap)", TestSortingAlgorithms);
+        RunTest("6. Large Integer Multiplication (Iterative, Recursive, Grade-School, Karatsuba)", TestMultiplicationAlgorithms);
+        RunTest("7. Section 9 Worked Example: Plan Generation (Jagged, Heaps, Deque, PQ)", TestWorkedExamplePlanGeneration);
         RunTest("8. Section 6.6 Plan Adaptation Rules (Recursive Overload)", TestPlanAdaptation);
-
-        Console.ForegroundColor = ConsoleColor.DarkGray;
-        Console.WriteLine();
-        Console.WriteLine("--- [MILESTONE 2 PREVIEW (PENDING SYLLABUS TOPICS)] ---");
-        Console.ResetColor();
-        RunSkipped("9. Singly & Doubly Linked Lists (Session Player Navigation)");
-        RunSkipped("10. Custom LIFO Stacks & Undo/Redo Manager");
-        RunSkipped("11. Queue Structures (Linear, Circular Buffer, Priority Queue)");
-        RunSkipped("12. Binary Search Tree (BST) & In-Order Range Queries");
-        RunSkipped("13. Self-Balancing AVL Tree (Rotations & Height Balance)");
-        RunSkipped("14. Hash Tables (Separate Chaining vs Open Addressing)");
-        RunSkipped("15. Graph Algorithms (BFS Substitutes, DFS & Dijkstra Path)");
-        RunSkipped("16. Prefix Tree (Trie) & User Authentication");
+        RunTest("9. Singly, Doubly & Circular Linked Lists", TestAllLinkedLists);
+        RunTest("10. Custom LIFO Stacks, Undo/Redo & Expression Evaluator", TestStackAndExpressions);
+        RunTest("11. Queue Structures (Linear, Circular Buffer, Deque, Priority Queue)", TestQueues);
+        RunTest("12. Linked BST, Array BST, AVL & Red-Black Tree", TestAllTrees);
+        RunTest("13. Probabilistic Skip List & Range Queries", TestSkipList);
+        RunTest("14. Hash Functions & Hash Tables (Chaining vs Open Addressing)", TestHashTablesAndFunctions);
+        RunTest("15. Graph Algorithms (BFS, DFS, Topo Sort, SCC, MST, Dijkstra, Bellman-Ford)", TestGraphAlgorithms);
+        RunTest("16. Prefix Tree (Trie) & User Authentication", TestAuthenticationDsa);
+        RunTest("17. Unmanaged Pointers, Pointer Arithmetic & Heap Memory Management", TestPointersAndMemoryManagement);
+        RunTest("18. 2D Matrix Manipulation & Weekly Muscle-Load Matrix", TestMatrixOperations);
+        RunTest("19. Linear-Time O(N) Sorting (Counting, Radix) & Recursive/Iterative Variants", TestLinearAndRecursiveSorting);
+        RunTest("20. Iter/Rec Search (Array, LinkedList, Tree) & Select (QuickSelect/BFPRT)", TestExtendedSearchAndSelect);
+        RunTest("21. Complexity Analysis (Master Theorem, Recursion Tree & Substitution)", TestComplexityAnalysis);
+        RunTest("22. Mini Excel, HTML Web Scraper & Formal Report Generator", TestMiniExcelScraperAndReport);
 
         Console.WriteLine();
         Console.ForegroundColor = ConsoleColor.Cyan;
@@ -58,7 +58,7 @@ public class Program
         if (_failed == 0)
         {
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine($"   ALL {_passed} MILESTONE 1 TEST SUITES PASSED SUCCESSFULLY! (0 Failures)");
+            Console.WriteLine($"   ALL {_passed} TEST SUITES PASSED SUCCESSFULLY! (0 Failures)");
         }
         else
         {
@@ -68,6 +68,7 @@ public class Program
         Console.ForegroundColor = ConsoleColor.Cyan;
         Console.WriteLine("================================================================================");
         Console.ResetColor();
+        Environment.ExitCode = _failed == 0 ? 0 : 1;
     }
 
     private static void RunSkipped(string testName)
@@ -580,22 +581,232 @@ public class Program
 
         AssertTrue(!trie.Contains("unknown_user", out _), "Trie correctly returns false for absent word");
 
-        // 2. Test AuthService integration
+        // 2. Test AuthService integration (SignUp -> LogOut -> LogIn -> Wrong Password -> Duplicate)
         var auth = AuthService.Instance;
-        var (loginSuccess, _, user) = auth.LogIn("demo1@homefit.edu", "password123");
-        AssertTrue(loginSuccess, "Default demo login succeeds via O(1) Chaining Hash Table");
+        string testEmail = $"athlete_{Guid.NewGuid():N}@homefit.edu";
+        string testUsername = $"ath_{Guid.NewGuid():N}".Substring(0, 10);
+        var (signUpSuccess, _, newUser) = auth.SignUp("Athlete 1", testEmail, testUsername, "password123", "BuildMuscle", "Intermediate");
+        AssertTrue(signUpSuccess, "Sign up succeeds and inserts into Hash Table + Trie");
+
+        auth.LogOut();
+        var (loginSuccess, _, user) = auth.LogIn(testEmail, "password123");
+        AssertTrue(loginSuccess, "Login succeeds via O(1) Chaining Hash Table");
         AssertEqual("Athlete 1", user!.Name, "User name matches Athlete 1");
 
-        var (failLogin, _, _) = auth.LogIn("demo1@homefit.edu", "wrongpassword");
+        var (failLogin, _, _) = auth.LogIn(testEmail, "wrongpassword");
         AssertTrue(!failLogin, "Login fails with incorrect password");
-
-        // 3. Test New User Sign Up
-        string testEmail = $"new_athlete_{Guid.NewGuid():N}@homefit.edu";
-        string testUsername = $"athlete_{Guid.NewGuid():N}".Substring(0, 10);
-        var (signUpSuccess, _, newUser) = auth.SignUp("New Athlete", testEmail, testUsername, "password123", "BuildMuscle", "Intermediate");
-        AssertTrue(signUpSuccess, "Sign up succeeds and inserts into Hash Table + Trie");
 
         var (secondSignUp, _, _) = auth.SignUp("Duplicate User", testEmail, testUsername, "password123", "BuildMuscle", "Intermediate");
         AssertTrue(!secondSignUp, "Duplicate username rejected by Trie collision check");
+    }
+
+    private static void TestAllLinkedLists()
+    {
+        TestSinglyLinkedList();
+        TestDoublyLinkedList();
+        TestCircularLinkedList();
+    }
+
+    private static void TestStackAndExpressions()
+    {
+        TestStackAndUndoRedo();
+        TestExpressionEvaluator();
+    }
+
+    private static void TestAllTrees()
+    {
+        TestBinarySearchTree();
+        TestAvlTree();
+
+        // Array-backed BST
+        var arrBst = new ArrayBinarySearchTree<int, string>();
+        int[] keys = { 30, 15, 45, 10, 20, 40, 60 };
+        foreach (int k in keys) arrBst.Insert(k, $"Plan {k}m");
+        AssertEqual(7, arrBst.Count, "ArrayBST count");
+        AssertTrue(arrBst.SearchIterative(20, out string vArr), "ArrayBST iterative search");
+        AssertEqual("Plan 20m", vArr, "ArrayBST search value");
+        AssertEqual(4, arrBst.GetRange(15, 40).Count, "ArrayBST range [15,40]");
+
+        // Red-Black Tree
+        var rb = new RedBlackTree<int, string>();
+        for (int i = 1; i <= 15; i++) rb.Insert(i * 5, $"RB {i * 5}");
+        AssertEqual(15, rb.Count, "RB-Tree count");
+        AssertTrue(rb.VerifyRedBlackProperties(out int bh), "RB-Tree invariants valid");
+        AssertTrue(bh >= 2, $"RB-Tree black height >= 2 (got {bh})");
+        AssertTrue(rb.SearchIterative(50, out string rbVal), "RB-Tree iterative search");
+        AssertEqual("RB 50", rbVal, "RB-Tree found value");
+    }
+
+    private static void TestSkipList()
+    {
+        var skip = new SkipList<int, string>();
+        for (int i = 1; i <= 50; i++) skip.Insert(i * 2, $"Ex {i * 2}");
+        AssertEqual(50, skip.Count, "SkipList count");
+        AssertTrue(skip.TrySearch(44, out string found, out int steps), "SkipList search 44");
+        AssertEqual("Ex 44", found, "SkipList found value");
+        AssertTrue(steps > 0, "SkipList recorded traversal steps");
+        AssertEqual(6, skip.GetRange(10, 20).Count, "SkipList range [10,20]");
+        AssertTrue(skip.Delete(44), "SkipList delete 44");
+        AssertTrue(!skip.TrySearch(44, out _, out _), "SkipList 44 removed");
+    }
+
+    private static void TestHashTablesAndFunctions()
+    {
+        TestHashTables();
+        int div = HashFunctions.DivisionHash(123, 17);
+        int mul = HashFunctions.MultiplicationHash(123, 17);
+        AssertTrue(div >= 0 && div < 17, "Division hash in bounds");
+        AssertTrue(mul >= 0 && mul < 17, "Multiplication hash in bounds");
+        AssertTrue(HashFunctions.PolynomialRollingHash("Push-up") != 0, "Polynomial hash non-zero");
+    }
+
+    private static void TestPointersAndMemoryManagement()
+    {
+        using var ptrArr = new PointerArray<int>(4);
+        for (int i = 0; i < 20; i++) ptrArr.Add(i * 3);
+        AssertEqual(20, ptrArr.Count, "PointerArray count after resize");
+        AssertEqual(27, ptrArr[9], "PointerArray pointer arithmetic index");
+        AssertEqual(9, ptrArr.LinearSearchIterative(27), "PointerArray iterative search");
+        AssertEqual(12, ptrArr.LinearSearchRecursive(36), "PointerArray recursive search");
+        ptrArr.ReverseInPlace();
+        AssertEqual(57, ptrArr[0], "PointerArray reversed first");
+
+        using var ptrList = new PointerLinkedList();
+        ptrList.AddLast(10, 100.5);
+        ptrList.AddLast(20, 200.5);
+        ptrList.AddFirst(5, 50.5);
+        AssertEqual(3, ptrList.Count, "PointerLinkedList count");
+        AssertTrue(ptrList.SearchIterative(20, out double mv1) && Math.Abs(mv1 - 200.5) < 1e-6, "PointerLinkedList iterative search");
+        AssertTrue(ptrList.SearchRecursive(5, out double mv2) && Math.Abs(mv2 - 50.5) < 1e-6, "PointerLinkedList recursive search");
+        AssertTrue(ptrList.Remove(20), "PointerLinkedList remove frees heap node");
+        AssertEqual(1L, ptrList.TotalDeallocations, "Deallocation tracked");
+    }
+
+    private static void TestMatrixOperations()
+    {
+        var a = new CustomMatrix(new double[,] { { 1, 2, 3 }, { 4, 5, 6 } });
+        var t = a.Transpose();
+        AssertEqual(3, t.Rows, "Transpose rows");
+        AssertEqual(2, t.Cols, "Transpose cols");
+        AssertEqual(4.0, t[0, 1], "Transpose value");
+
+        var prod = a.Multiply(t);
+        AssertEqual(2, prod.Rows, "Matrix multiply rows");
+        AssertEqual(2, prod.Cols, "Matrix multiply cols");
+        AssertTrue(prod.IsSymmetric(), "A * A^T is symmetric");
+        AssertEqual(14.0 + 77.0, prod.Trace(), "Matrix trace");
+
+        var dm = DataManager.Instance;
+        if (dm.CurrentPlan == null) dm.CurrentPlan = new PlanGeneratorService(dm).GeneratePlan(dm.CurrentProfile);
+        var weeklyMatrix = dm.BuildWeeklyMuscleLoadMatrix();
+        AssertEqual(7, weeklyMatrix.Rows, "Weekly matrix has 7 days");
+        AssertEqual(8, weeklyMatrix.Cols, "Weekly matrix has 8 muscle groups");
+        AssertTrue(dm.ComputeTotalMatrixVolume(weeklyMatrix) > 0, "Weekly matrix total load > 0");
+    }
+
+    private static void TestLinearAndRecursiveSorting()
+    {
+        int[] baseArr = { 170, 45, 75, 90, 802, 24, 2, 66 };
+        int[] expected = (int[])baseArr.Clone();
+        Array.Sort(expected);
+
+        int[] c = (int[])baseArr.Clone();
+        SortingAlgorithms.CountingSort(c);
+        AssertArraysEqual(expected, c, "Counting Sort");
+
+        int[] r = (int[])baseArr.Clone();
+        SortingAlgorithms.RadixSort(r);
+        AssertArraysEqual(expected, r, "Radix Sort");
+
+        int[] br = (int[])baseArr.Clone();
+        SortingAlgorithms.BubbleSortRecursive(br);
+        AssertArraysEqual(expected, br, "Recursive Bubble Sort");
+
+        int[] ir = (int[])baseArr.Clone();
+        SortingAlgorithms.InsertionSortRecursive(ir);
+        AssertArraysEqual(expected, ir, "Recursive Insertion Sort");
+
+        int[] sr = (int[])baseArr.Clone();
+        SortingAlgorithms.SelectionSortRecursive(sr);
+        AssertArraysEqual(expected, sr, "Recursive Selection Sort");
+
+        int[] mi = (int[])baseArr.Clone();
+        SortingAlgorithms.MergeSortIterative(mi);
+        AssertArraysEqual(expected, mi, "Iterative Merge Sort");
+
+        int[] qi = (int[])baseArr.Clone();
+        SortingAlgorithms.QuickSortIterative(qi);
+        AssertArraysEqual(expected, qi, "Iterative Quick Sort");
+    }
+
+    private static void TestExtendedSearchAndSelect()
+    {
+        int[] arr = { 5, 12, 18, 25, 33, 47, 59, 71 };
+        AssertEqual(4, SearchingAlgorithms.LinearSearchRecursive(arr, 33).FoundIndex, "Recursive linear search");
+        AssertEqual(5, SearchingAlgorithms.BinarySearchRecursive(arr, 47).FoundIndex, "Recursive binary search");
+
+        var sll = new SinglyLinkedList<int>();
+        foreach (int x in arr) sll.AddLast(x);
+        AssertEqual(3, SearchingAlgorithms.LinearSearchLinkedListIterative(sll, 25).FoundIndex, "LinkedList linear search iter");
+        AssertEqual(6, SearchingAlgorithms.LinearSearchLinkedListRecursive(sll, 59).FoundIndex, "LinkedList linear search rec");
+        AssertEqual(2, SearchingAlgorithms.BinarySearchLinkedListIterative(sll, 18).FoundIndex, "LinkedList binary search iter");
+        AssertEqual(7, SearchingAlgorithms.BinarySearchLinkedListRecursive(sll, 71).FoundIndex, "LinkedList binary search rec");
+
+        int[] unsorted = { 40, 10, 80, 20, 90, 30, 50 };
+        AssertEqual(30, SearchingAlgorithms.QuickSelectKthSmallest(unsorted, 3), "QuickSelect 3rd smallest");
+        AssertEqual(80, SearchingAlgorithms.QuickSelectKthLargest(unsorted, 2), "QuickSelect 2nd largest");
+        AssertEqual(40, SearchingAlgorithms.MedianOfMediansSelect(unsorted, 4), "BFPRT Median-of-Medians 4th smallest");
+
+        AssertEqual(84L, MathAlgorithms.MultiplyIterative(12, 7), "Iterative multiplication");
+        AssertEqual(84L, MathAlgorithms.MultiplyRecursive(12, 7), "Recursive multiplication");
+    }
+
+    private static void TestComplexityAnalysis()
+    {
+        var mergeCase = ComplexityAnalysis.AnalyzeRecurrence(2, 2, 1.0, 64);
+        AssertEqual(2, mergeCase.MasterCase, "MergeSort Master Theorem Case 2");
+        AssertTrue(mergeCase.ThetaBound.Contains("log n"), "MergeSort Theta(n log n)");
+        AssertTrue(mergeCase.TreeLevels.Count > 1, "Recursion tree levels built");
+
+        var karatsubaCase = ComplexityAnalysis.AnalyzeRecurrence(3, 2, 1.0, 64);
+        AssertEqual(1, karatsubaCase.MasterCase, "Karatsuba Master Theorem Case 1");
+
+        var selectCase = ComplexityAnalysis.AnalyzeRecurrence(1, 2, 1.0, 64);
+        AssertEqual(3, selectCase.MasterCase, "QuickSelect Master Theorem Case 3");
+    }
+
+    private static void TestMiniExcelScraperAndReport()
+    {
+        var dm = DataManager.Instance;
+        if (dm.CurrentPlan == null) dm.CurrentPlan = new PlanGeneratorService(dm).GeneratePlan(dm.CurrentProfile);
+
+        var excel = new MiniExcelEngine(8, 6);
+        excel.LoadFromWorkoutPlan(dm.CurrentPlan, 0);
+        excel.SetCell("B2", "4");
+        excel.SetCell("C2", "12");
+        excel.SetCell("E2", "=B2*C2");
+        AssertEqual("48", excel.EvaluateCell(1, 4).DisplayValue, "Mini Excel formula =B2*C2");
+
+        var scraped = WebScraperService.ScrapeExercisesFromHtml(WebScraperService.SampleFitnessCatalogHtml);
+        AssertTrue(scraped.ExtractedCount >= 5, "Web scraper extracted HTML table rows");
+
+        var topo = GraphAlgorithms.TopologicalSort(dm.ExercisePrerequisiteDag);
+        AssertTrue(topo.Order.Count > 0 && !topo.HasCycle, "DAG topological sort");
+
+        var sccs = GraphAlgorithms.FindStronglyConnectedComponents(dm.ExercisePrerequisiteDag);
+        AssertTrue(sccs.Count > 0, "Kosaraju SCC");
+
+        var kruskal = GraphAlgorithms.MinimumSpanningTreeKruskal(dm.ExerciseProgressionGraph);
+        var prim = GraphAlgorithms.MinimumSpanningTreePrim(dm.ExerciseProgressionGraph);
+        AssertTrue(kruskal.Edges.Count > 0 && prim.Edges.Count > 0, "Kruskal & Prim MST");
+
+        var bf = GraphAlgorithms.BellmanFord(dm.ExerciseProgressionGraph, "Wall Push-up", "Standard Push-up");
+        AssertTrue(bf.IsReachable, "Bellman-Ford shortest path");
+
+        var floyd = GraphAlgorithms.FloydWarshall(dm.ExerciseProgressionGraph);
+        AssertTrue(floyd.Rows == dm.ExerciseProgressionGraph.VertexCount, "Floyd-Warshall matrix");
+
+        string report = FormalReportService.GenerateFormalReport(dm);
+        AssertTrue(report.Contains("FORMAL FITNESS & DSA ENGINEERING REPORT"), "Formal report generated");
     }
 }
