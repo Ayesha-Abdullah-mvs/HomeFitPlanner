@@ -835,6 +835,11 @@
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"></path></svg>
           <span>Saved Plans</span>
         </button>
+        <button onclick="switchScreen('ai-feedback')" id="nav-ai-feedback" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-[var(--text-muted)] transition-all text-left cursor-pointer">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          <span>AI Feedback</span>
+          <span class="ml-auto text-[9px] font-black px-1.5 py-0.5 rounded" style="background:var(--accent);color:var(--accent-text);">AI</span>
+        </button>
         <!-- Auth nav removed: login/register is a modal overlay, not a page -->
       </nav>
     </div>
@@ -1792,6 +1797,53 @@
       </section>
 
       <!-- ========================================== -->
+      <!-- SCREEN 9: AI FEEDBACK & CHATBOT            -->
+      <!-- ========================================== -->
+      <section id="screen-ai-feedback" class="screen-view hidden space-y-6">
+
+        <!-- Page header -->
+        <div class="flex items-center gap-4 pb-2 border-b border-[var(--border)]">
+          <div class="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-inner" style="background:color-mix(in srgb,var(--accent) 15%,transparent);">
+            <svg class="w-6 h-6" style="color:var(--accent);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+          </div>
+          <div>
+            <h2 class="text-lg font-black text-white tracking-tight">AI Feedback & Insights</h2>
+            <p class="text-xs text-[var(--text-muted)] mt-0.5">Machine-learning analysis of your workout history — trend detection, fatigue modelling, and personalised recommendations.</p>
+          </div>
+          <button onclick="renderAIFeedbackPage()" class="ml-auto px-4 py-2 rounded-xl text-xs font-bold border border-[var(--border)] hover:border-[var(--accent)] transition-colors cursor-pointer" style="background:var(--card);color:var(--text-muted);">↺ Refresh</button>
+        </div>
+
+        <!-- AI Analysis Cards grid -->
+        <div id="ai-cards-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="col-span-full text-center py-10 text-[var(--text-muted)] text-sm">Analysing your data…</div>
+        </div>
+
+        <!-- Chatbot panel -->
+        <div class="rounded-3xl border border-[var(--border)] overflow-hidden" style="background:var(--surface);">
+          <div class="flex items-center gap-3 px-5 py-4 border-b border-[var(--border)]" style="background:var(--card);">
+            <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0" style="background:var(--accent);">
+              <svg class="w-4 h-4" style="color:var(--accent-text);" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            </div>
+            <div>
+              <p class="font-bold text-sm text-white">FitBot — AI Workout Assistant</p>
+              <p class="text-[10px] text-[var(--text-muted)]">Ask me anything about your data, progress, or exercises</p>
+            </div>
+            <span class="ml-auto text-[9px] font-black px-2 py-0.5 rounded-full" style="background:color-mix(in srgb,var(--accent) 15%,transparent);color:var(--accent);">ONLINE</span>
+          </div>
+          <!-- Chat message window -->
+          <div id="chatbot-messages" class="h-72 overflow-y-auto p-4 space-y-3 text-xs"></div>
+          <!-- Input row -->
+          <div class="flex gap-2 p-4 border-t border-[var(--border)]" style="background:var(--card);">
+            <input id="chatbot-input" type="text" placeholder="e.g. What is my trend? Show my top exercises. How many sessions last week?" onkeydown="if(event.key==='Enter')sendChatMessage()"
+              class="flex-1 px-4 py-2.5 rounded-xl text-xs border border-[var(--border)] outline-none focus:border-[var(--accent)] transition-colors"
+              style="background:var(--surface);color:var(--text-base,#e2e8f0);">
+            <button onclick="sendChatMessage()" class="px-4 py-2.5 rounded-xl text-xs font-bold cursor-pointer transition-all hover:opacity-90" style="background:var(--accent);color:var(--accent-text);">Send</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================== -->
       <!-- SCREEN 8: SAVED PLANS                      -->
       <!-- ========================================== -->
       <section id="screen-saved-plans" class="screen-view hidden space-y-5">
@@ -2616,6 +2668,26 @@ function playBeep(freq = 600, duration = 0.15) {
 }
 
 // =========================================================================
+// SEED DEMO ACCOUNT — ayeshaabdullah.analytics@gmail.com / password: ayesha123
+// =========================================================================
+function seedAyeshaAccount() {
+  const users = getLocalUsers();
+  const exists = users.find(u => u.email && u.email.toLowerCase() === 'ayeshaabdullah.analytics@gmail.com');
+  if (exists) return; // already seeded
+  const demoUser = {
+    id: 9001,
+    name: 'Ayesha Abdullah',
+    email: 'ayeshaabdullah.analytics@gmail.com',
+    username: 'ayesha_analytics',
+    password: 'ayesha123',
+    goal: 'LoseWeight',
+    level: 'Intermediate'
+  };
+  users.push(demoUser);
+  saveLocalUsers(users);
+}
+
+// =========================================================================
 // DOMContentLoaded INIT
 // =========================================================================
 window.addEventListener('DOMContentLoaded', () => {
@@ -2640,6 +2712,9 @@ window.addEventListener('DOMContentLoaded', () => {
   loadProfile();
   loadPlan();
   loadExercises();
+
+  // Seed the analytics demo account if it doesn't exist yet
+  seedAyeshaAccount();
 
   const u = getCurrentUser();
   if (u) {
@@ -2781,6 +2856,9 @@ function authLoginSubmit(e) {
   renderPlanGrid();
   loadProgress();
 
+  // Inject rich dummy data for the demo/analytics account
+  injectDummyDataIfAyesha(user);
+
   // Close the auth overlay and go to dashboard
   closeAuthOverlay();
   switchScreen('dashboard');
@@ -2917,7 +2995,8 @@ function switchScreen(screenId) {
     'substitutes-levelup': 'Smart Exercise Swaps & Level-Up Roadmap',
     'progress': 'Progress & Workout History',
     'saved-plans': 'Saved Workout Plans',
-    'welcome-profile': 'User Profile & Setup Wizard'
+    'welcome-profile': 'User Profile & Setup Wizard',
+    'ai-feedback': 'AI Feedback & Insights'
   };
   document.getElementById('top-title').innerText = (titles[screenId] || 'HomeFit Planner').toUpperCase();
 
@@ -2926,7 +3005,7 @@ function switchScreen(screenId) {
   if (screenId === 'saved-plans') loadSavedPlans();
   if (screenId === 'progress') renderProgressPage();
   if (screenId === 'substitutes-levelup') initSubstitutes();
-
+  if (screenId === 'ai-feedback') renderAIFeedbackPage();
 }
 
 // =========================================================================
@@ -4712,6 +4791,505 @@ function deleteSelectedPlan() {
   localStorage.setItem(getSpPlansKey(), JSON.stringify(_spPlans));
   _spSelectedPlan = _spPlans.length > 0 ? _spPlans[0] : null;
   renderSavedPlans();
+}
+
+// =========================================================================
+// DUMMY DATA INJECTION — rich 10-week history for the demo account
+// =========================================================================
+function injectDummyDataIfAyesha(user) {
+  if (!user || !user.email) return;
+  if (user.email.toLowerCase() !== 'ayeshaabdullah.analytics@gmail.com') return;
+
+  const logsKey  = `hfp_progress_${user.id}`;
+  const profKey  = `hfp_profile_${user.id}`;
+  const wgtKey   = `hfp_weight_logs`;
+
+  // Only inject once
+  if (localStorage.getItem(logsKey + '_seeded')) return;
+
+  // --- Rich profile -------------------------------------------------------
+  const richProfile = {
+    name: 'Ayesha Abdullah', age: 22, gender: 'Female',
+    heightCm: 162, weightKg: 68.5,
+    currentActivityDays: 4, currentActivityKind: 'strength',
+    goal: 'LoseWeight', startingLevel: 'Intermediate',
+    workoutDaysPerWeek: 4, minutesPerSession: 30,
+    hasChairOrBench: true, hasMat: true, hasResistanceBands: true, hasDumbbells: false,
+    hasKneeLimitation: false, hasBackLimitation: false, hasShoulderLimitation: false, hasWristLimitation: false,
+    bmi: 26.1, bmiCategory: 'Overweight',
+    currentStreak: 4, bestStreak: 9,
+    totalWorkoutsCompleted: 34, totalMinutesExercised: 1050
+  };
+  localStorage.setItem(profKey, JSON.stringify(richProfile));
+  state.profile = richProfile;
+  saveLocalProfile(richProfile);
+
+  // --- Session logs: 10 weeks of realistic data ---------------------------
+  const today = new Date();
+  const ratings = ['JustRight','JustRight','TooEasy','TooHard','JustRight','JustRight','TooEasy','JustRight','TooHard','JustRight'];
+  const plans   = ['Strength Focus — Monday Session','Cardio Focus — Wednesday Session','Strength Focus — Friday Session','Mixed Focus — Sunday Session'];
+  const days    = ['Monday','Wednesday','Friday','Sunday'];
+  const logs = [];
+
+  for (let week = 9; week >= 0; week--) {
+    const sessionsThisWeek = week === 0 ? 2 : (week <= 2 ? 4 : (week <= 5 ? 3 : 2));
+    for (let s = 0; s < sessionsThisWeek; s++) {
+      const daysAgo = week * 7 + (s * 2);
+      const d = new Date(today);
+      d.setDate(d.getDate() - daysAgo);
+      const dateStr = d.toISOString().split('T')[0];
+      const mins = 25 + Math.floor(Math.random() * 15);
+      const ratingIdx = (week + s) % ratings.length;
+      const exCount = 5 + (week < 4 ? 1 : 0);
+      const vol = exCount * 3 * (10 + week);
+      logs.push({
+        date: dateStr,
+        dayName: days[s % days.length],
+        planName: plans[s % plans.length],
+        minutesTrained: mins,
+        exercisesCompleted: exCount,
+        totalExercises: exCount,
+        rating: ratings[ratingIdx],
+        workloadExpression: `(${10 + week} * 3) + (${12 + week} * 3) + (${8 + week} * 3)`,
+        calculatedWorkload: vol,
+        totalUnits: vol
+      });
+    }
+  }
+  // Sort oldest first
+  logs.sort((a, b) => new Date(a.date) - new Date(b.date));
+  localStorage.setItem(logsKey, JSON.stringify(logs));
+  state.progressLogs = logs;
+
+  // --- Weight logs: gradual loss over 10 weeks ----------------------------
+  const wLogs = [];
+  for (let w = 10; w >= 0; w--) {
+    const d2 = new Date(today);
+    d2.setDate(d2.getDate() - w * 7);
+    const wt = +(68.5 - (10 - w) * 0.35 + (Math.random() * 0.4 - 0.2)).toFixed(1);
+    wLogs.push({ date: d2.toISOString().split('T')[0], weightKg: wt, weight: wt, bmi: +(wt / (1.62 * 1.62)).toFixed(1) });
+  }
+  localStorage.setItem(wgtKey, JSON.stringify(wLogs));
+
+  localStorage.setItem(logsKey + '_seeded', '1');
+}
+
+// =========================================================================
+// AI ENGINE — Linear Regression, Trend Classifier, Fatigue Model
+// =========================================================================
+
+/** Simple linear regression: returns { slope, intercept, r2 } */
+function linearRegression(xs, ys) {
+  const n = xs.length;
+  if (n < 2) return { slope: 0, intercept: (ys[0] || 0), r2: 0 };
+  const sumX  = xs.reduce((a, b) => a + b, 0);
+  const sumY  = ys.reduce((a, b) => a + b, 0);
+  const sumXY = xs.reduce((a, x, i) => a + x * ys[i], 0);
+  const sumX2 = xs.reduce((a, x) => a + x * x, 0);
+  const denom = n * sumX2 - sumX * sumX;
+  if (denom === 0) return { slope: 0, intercept: sumY / n, r2: 0 };
+  const slope     = (n * sumXY - sumX * sumY) / denom;
+  const intercept = (sumY - slope * sumX) / n;
+  const meanY     = sumY / n;
+  const ssTot     = ys.reduce((a, y) => a + (y - meanY) ** 2, 0);
+  const ssRes     = ys.reduce((a, y, i) => a + (y - (slope * xs[i] + intercept)) ** 2, 0);
+  const r2        = ssTot === 0 ? 1 : Math.max(0, 1 - ssRes / ssTot);
+  return { slope, intercept, r2 };
+}
+
+/** Group logs by ISO week number, return array of { week, count, totalMins, avgRating } */
+function groupLogsByWeek(logs) {
+  const map = {};
+  logs.forEach(l => {
+    const d = new Date(l.date || 0);
+    const startOfYear = new Date(d.getFullYear(), 0, 1);
+    const weekNum = Math.ceil(((d - startOfYear) / 86400000 + startOfYear.getDay() + 1) / 7);
+    const key = `${d.getFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    if (!map[key]) map[key] = { key, sessions: 0, totalMins: 0, totalVol: 0, ratingSum: 0 };
+    map[key].sessions++;
+    map[key].totalMins += l.minutesTrained || 30;
+    map[key].totalVol  += l.calculatedWorkload || l.totalUnits || 0;
+    const r = l.rating === 'TooEasy' ? 1 : l.rating === 'TooHard' ? 3 : 2;
+    map[key].ratingSum += r;
+  });
+  return Object.values(map).sort((a, b) => a.key.localeCompare(b.key));
+}
+
+/** Classify overall progress trend from weekly session counts */
+function classifyTrend(weeklyGroups) {
+  if (weeklyGroups.length < 3) return { label: 'Insufficient Data', color: '#94a3b8', confidence: 0, slope: 0 };
+  const xs = weeklyGroups.map((_, i) => i);
+  const ys = weeklyGroups.map(w => w.sessions);
+  const { slope, r2 } = linearRegression(xs, ys);
+  const confidence = Math.round(r2 * 100);
+  if      (slope >  0.2) return { label: 'Improving 📈', color: '#10b981', confidence, slope };
+  else if (slope < -0.2) return { label: 'Declining 📉', color: '#ef4444', confidence, slope };
+  else                   return { label: 'Plateauing ➡️',  color: '#f59e0b', confidence, slope };
+}
+
+/** Compute a fatigue index from last 7 days */
+function computeFatigue(logs) {
+  const now = new Date();
+  const recent = logs.filter(l => (now - new Date(l.date || 0)) < 7 * 86400000);
+  if (recent.length === 0) return { index: 0, state: 'Well Rested', color: '#10b981', advice: 'No sessions in 7 days — good time to get back on track!' };
+  const totalVol  = recent.reduce((s, l) => s + (l.calculatedWorkload || l.totalUnits || 0), 0);
+  const hardCount = recent.filter(l => l.rating === 'TooHard').length;
+  const fi = Math.min(100, Math.round(totalVol / 80 + hardCount * 15));
+  if      (fi >= 70) return { index: fi, state: 'Overtrained 🔴', color: '#ef4444', advice: 'High fatigue detected — schedule a full rest day before the next session.' };
+  else if (fi >= 40) return { index: fi, state: 'Fatigued 🟡',    color: '#f59e0b', advice: 'Moderate fatigue — keep intensity light and prioritise sleep.' };
+  else               return { index: fi, state: 'Well Rested 🟢', color: '#10b981', advice: 'Recovery looks good — you can push hard in your next session.' };
+}
+
+/** Predict next-week session count using the regression slope */
+function predictNextWeek(weeklyGroups) {
+  if (weeklyGroups.length < 3) return null;
+  const xs = weeklyGroups.map((_, i) => i);
+  const ys = weeklyGroups.map(w => w.sessions);
+  const { slope, intercept } = linearRegression(xs, ys);
+  const nextX = weeklyGroups.length;
+  return Math.max(0, Math.round(slope * nextX + intercept));
+}
+
+/** Most-trained muscle group from session day names → plan focus */
+function topFocusTypes(logs) {
+  const counts = {};
+  logs.forEach(l => {
+    const f = (l.planName || '').split(' ')[0] || 'Mixed';
+    counts[f] = (counts[f] || 0) + 1;
+  });
+  return Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+}
+
+/** Build all AI analysis and render the cards */
+function renderAIFeedbackPage() {
+  loadProgress();
+  const logs   = state.progressLogs || [];
+  const prof   = state.profile || {};
+  const grid   = document.getElementById('ai-cards-grid');
+  if (!grid) return;
+
+  if (logs.length < 3) {
+    grid.innerHTML = `
+      <div class="col-span-full rounded-2xl border border-[var(--border)] p-8 text-center space-y-3" style="background:var(--card);">
+        <div class="text-4xl">🤖</div>
+        <p class="font-bold text-white text-sm">Not enough data yet</p>
+        <p class="text-xs text-[var(--text-muted)]">Complete at least 3 workout sessions before AI analysis becomes available. Your progress is being tracked!</p>
+      </div>`;
+    addChatWelcome();
+    return;
+  }
+
+  const weekly   = groupLogsByWeek(logs);
+  const trend    = classifyTrend(weekly);
+  const fatigue  = computeFatigue(logs);
+  const nextWk   = predictNextWeek(weekly);
+  const topFocus = topFocusTypes(logs);
+
+  // Volume regression over weeks
+  const volXs = weekly.map((_, i) => i);
+  const volYs = weekly.map(w => w.totalVol);
+  const volReg = linearRegression(volXs, volYs);
+
+  // Consistency score: how many of last 4 weeks hit ≥ profile target days
+  const target = prof.workoutDaysPerWeek || 3;
+  const last4  = weekly.slice(-4);
+  const metTarget = last4.filter(w => w.sessions >= target).length;
+  const consistencyPct = Math.round((metTarget / Math.max(last4.length, 1)) * 100);
+
+  // Avg session duration trend
+  const durYs  = weekly.map(w => w.totalMins / Math.max(w.sessions, 1));
+  const durReg = linearRegression(weekly.map((_, i) => i), durYs);
+
+  // Rating distribution
+  const ratingCounts = { TooEasy: 0, JustRight: 0, TooHard: 0 };
+  logs.forEach(l => { if (l.rating && ratingCounts[l.rating] !== undefined) ratingCounts[l.rating]++; });
+  const totalRated = logs.length;
+
+  const cards = [
+    // ── Card 1: Progress Trend ──
+    {
+      title: '📈 Progress Trend',
+      badge: trend.label,
+      badgeColor: trend.color,
+      rows: [
+        { label: 'Trend direction', value: trend.label },
+        { label: 'Regression slope', value: `${trend.slope >= 0 ? '+' : ''}${trend.slope.toFixed(2)} sessions/week` },
+        { label: 'Model confidence (R²)', value: `${trend.confidence}%` },
+        { label: 'Total weeks analysed', value: `${weekly.length} weeks` }
+      ],
+      insight: trend.slope > 0
+        ? `Your training frequency is growing at +${trend.slope.toFixed(2)} sessions/week. At this rate, you'll hit ${(prof.workoutDaysPerWeek || 3) + 1} sessions/week within ${Math.ceil(1 / trend.slope)} weeks.`
+        : trend.slope < -0.1
+        ? `Frequency has declined by ${Math.abs(trend.slope).toFixed(2)} sessions/week. Consider scheduling workouts in advance to reverse this.`
+        : `You are maintaining a stable training cadence. Consider adding one extra session on weekends to break the plateau.`
+    },
+    // ── Card 2: Fatigue Index ──
+    {
+      title: '⚡ Fatigue Index',
+      badge: fatigue.state,
+      badgeColor: fatigue.color,
+      rows: [
+        { label: 'Fatigue Index score', value: `${fatigue.index} / 100` },
+        { label: 'Recovery state', value: fatigue.state },
+        { label: '"Too Hard" sessions (last 7 days)', value: logs.filter(l => l.rating === 'TooHard' && (new Date() - new Date(l.date)) < 7 * 86400000).length },
+        { label: 'Recommended action', value: fatigue.advice }
+      ],
+      insight: fatigue.advice
+    },
+    // ── Card 3: Volume Trend ──
+    {
+      title: '🏋️ Workload Volume Trend',
+      badge: volReg.slope > 0 ? 'Increasing ↑' : volReg.slope < 0 ? 'Decreasing ↓' : 'Stable',
+      badgeColor: volReg.slope > 0 ? '#10b981' : volReg.slope < 0 ? '#ef4444' : '#f59e0b',
+      rows: [
+        { label: 'Avg weekly volume', value: `${Math.round(volYs.reduce((a,b)=>a+b,0)/Math.max(volYs.length,1))} reps+secs` },
+        { label: 'Volume growth per week', value: `${volReg.slope >= 0 ? '+' : ''}${Math.round(volReg.slope)} / week` },
+        { label: 'Highest volume week', value: `${Math.round(Math.max(...volYs))} units (Wk ${volYs.indexOf(Math.max(...volYs)) + 1})` },
+        { label: 'Progressive overload R²', value: `${Math.round(volReg.r2 * 100)}%` }
+      ],
+      insight: volReg.slope > 50
+        ? `Volume is rising by ~${Math.round(volReg.slope)} units/week — excellent progressive overload. Keep it up.`
+        : volReg.slope < -20
+        ? `Volume has been declining. This could indicate deloading (intentional) or under-recovery. Check your fatigue index.`
+        : `Volume is stable. To continue progressing, try adding 1 extra set or 2 more reps per exercise each week.`
+    },
+    // ── Card 4: Consistency Score ──
+    {
+      title: '📅 Consistency Score',
+      badge: `${consistencyPct}%`,
+      badgeColor: consistencyPct >= 75 ? '#10b981' : consistencyPct >= 50 ? '#f59e0b' : '#ef4444',
+      rows: [
+        { label: 'Target sessions/week', value: target },
+        { label: 'Weeks hitting target (last 4)', value: `${metTarget} / ${last4.length}` },
+        { label: 'Consistency rating', value: consistencyPct >= 75 ? 'Excellent' : consistencyPct >= 50 ? 'Good' : 'Needs Work' },
+        { label: 'Total sessions logged', value: logs.length }
+      ],
+      insight: consistencyPct >= 75
+        ? `You hit your weekly target ${metTarget} out of the last ${last4.length} weeks — that's excellent discipline!`
+        : `You missed your ${target}-sessions/week target in ${last4.length - metTarget} recent weeks. Try setting a fixed workout schedule.`
+    },
+    // ── Card 5: Session Quality ──
+    {
+      title: '🎯 Session Quality',
+      badge: ratingCounts.JustRight > ratingCounts.TooHard ? 'Well Calibrated' : 'Needs Adjustment',
+      badgeColor: ratingCounts.JustRight > ratingCounts.TooHard ? '#10b981' : '#f59e0b',
+      rows: [
+        { label: '😊 Just Right',  value: `${ratingCounts.JustRight} sessions (${Math.round(ratingCounts.JustRight/totalRated*100)}%)` },
+        { label: '😤 Too Hard',    value: `${ratingCounts.TooHard} sessions (${Math.round(ratingCounts.TooHard/totalRated*100)}%)` },
+        { label: '😴 Too Easy',    value: `${ratingCounts.TooEasy} sessions (${Math.round(ratingCounts.TooEasy/totalRated*100)}%)` },
+        { label: 'Difficulty calibration', value: ratingCounts.TooHard > ratingCounts.TooEasy ? 'Slightly too hard — consider lighter days' : 'Good balance' }
+      ],
+      insight: ratingCounts.TooHard / totalRated > 0.35
+        ? `Over 35% of sessions rated Too Hard — this raises injury risk. Consider using the Swap feature to find easier alternatives.`
+        : ratingCounts.TooEasy / totalRated > 0.4
+        ? `Many sessions feel Too Easy — use "Adapt Next Week" to progressively increase intensity.`
+        : `Your intensity distribution looks well balanced. Keep logging ratings for continued calibration.`
+    },
+    // ── Card 6: Prediction ──
+    {
+      title: '🔮 Next-Week Forecast',
+      badge: nextWk !== null ? `Predicted: ${nextWk} sessions` : 'Insufficient data',
+      badgeColor: '#6366f1',
+      rows: [
+        { label: 'Predicted sessions next week', value: nextWk !== null ? nextWk : '—' },
+        { label: 'Based on', value: `${weekly.length}-week linear regression` },
+        { label: 'Avg session duration', value: `${Math.round(logs.reduce((s,l)=>s+(l.minutesTrained||30),0)/logs.length)} mins` },
+        { label: 'Duration trend', value: durReg.slope > 0 ? 'Sessions getting longer ↑' : durReg.slope < -0.5 ? 'Sessions getting shorter ↓' : 'Stable' }
+      ],
+      insight: nextWk !== null
+        ? `Based on your ${weekly.length}-week history, you're predicted to complete ${nextWk} sessions next week. ${nextWk >= target ? 'On track to hit your goal!' : `That's below your ${target}-session target — plan ahead.`}`
+        : `Log more sessions to unlock predictive forecasting.`
+    }
+  ];
+
+  grid.innerHTML = cards.map(card => `
+    <div class="rounded-2xl border border-[var(--border)] p-5 space-y-4 transition-all hover:border-[color-mix(in_srgb,var(--accent)_45%,transparent)]" style="background:var(--card);">
+      <div class="flex items-start justify-between gap-2">
+        <h3 class="font-black text-sm text-white">${card.title}</h3>
+        <span class="shrink-0 text-[10px] font-black px-2.5 py-1 rounded-full text-white" style="background:${card.badgeColor};">${card.badge}</span>
+      </div>
+      <div class="space-y-2">
+        ${card.rows.map(r => `
+          <div class="flex items-start justify-between gap-3 text-xs">
+            <span class="text-[var(--text-muted)] shrink-0">${r.label}</span>
+            <span class="font-semibold text-white text-right">${r.value}</span>
+          </div>`).join('')}
+      </div>
+      <div class="pt-3 border-t border-[var(--border)]">
+        <p class="text-[11px] leading-relaxed" style="color:color-mix(in srgb,var(--accent) 85%,var(--text-muted))">${card.insight}</p>
+      </div>
+    </div>`).join('');
+
+  addChatWelcome();
+}
+
+// =========================================================================
+// FITBOT CHATBOT — NLP intent parser + response engine
+// =========================================================================
+const _chatHistory = [];
+
+function addChatWelcome() {
+  const msgs = document.getElementById('chatbot-messages');
+  if (!msgs || msgs.children.length > 0) return;
+  _addBotMessage("Hi! I'm FitBot 🤖 — I can answer questions about your workout data. Try asking:<br>• <em>What is my progress trend?</em><br>• <em>How many sessions did I do last week?</em><br>• <em>Am I overtraining?</em><br>• <em>What's my best streak?</em><br>• <em>Show my top focus types</em><br>• <em>Predict next week</em>");
+}
+
+function _addBotMessage(html) {
+  const msgs = document.getElementById('chatbot-messages');
+  if (!msgs) return;
+  const div = document.createElement('div');
+  div.className = 'flex gap-2 items-start';
+  div.innerHTML = `
+    <div class="w-6 h-6 rounded-full shrink-0 flex items-center justify-center text-[10px] font-black" style="background:var(--accent);color:var(--accent-text);">AI</div>
+    <div class="rounded-2xl rounded-tl-sm px-3 py-2 text-xs leading-relaxed max-w-[85%]" style="background:color-mix(in srgb,var(--accent) 12%,var(--surface));color:var(--text-base,#e2e8f0);">${html}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function _addUserMessage(text) {
+  const msgs = document.getElementById('chatbot-messages');
+  if (!msgs) return;
+  const div = document.createElement('div');
+  div.className = 'flex gap-2 items-start justify-end';
+  div.innerHTML = `
+    <div class="rounded-2xl rounded-tr-sm px-3 py-2 text-xs leading-relaxed max-w-[85%] font-medium" style="background:var(--accent);color:var(--accent-text);">${text}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendChatMessage() {
+  const input = document.getElementById('chatbot-input');
+  if (!input) return;
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = '';
+  _addUserMessage(text);
+  setTimeout(() => _addBotMessage(_resolveChatIntent(text.toLowerCase())), 300);
+}
+
+function _resolveChatIntent(q) {
+  loadProgress();
+  const logs  = state.progressLogs || [];
+  const prof  = state.profile || {};
+
+  // ── Tokenise & keyword match ─────────────────────────────────────────
+  const tokens = q.replace(/[?!.,]/g, '').split(/\s+/);
+  const has = (...words) => words.some(w => tokens.includes(w) || q.includes(w));
+
+  // ── INTENT HANDLERS ───────────────────────────────────────────────────
+
+  // Trend / progress
+  if (has('trend','progress','improving','declining','plateauing','regression')) {
+    if (logs.length < 3) return 'I need at least 3 sessions to calculate your trend. Keep logging!';
+    const weekly = groupLogsByWeek(logs);
+    const trend  = classifyTrend(weekly);
+    return `Your training trend is <strong>${trend.label}</strong> (confidence: ${trend.confidence}%). Regression slope: ${trend.slope >= 0 ? '+' : ''}${trend.slope.toFixed(2)} sessions/week over ${weekly.length} weeks.`;
+  }
+
+  // Fatigue / overtraining / recovery
+  if (has('overtraining','overtrained','fatigue','fatigued','tired','recovery','rest','exhausted')) {
+    const f = computeFatigue(logs);
+    return `Your current fatigue index is <strong>${f.index}/100</strong> — state: <strong>${f.state}</strong>.<br>${f.advice}`;
+  }
+
+  // Sessions count
+  if ((has('how','count','many','number') && has('session','sessions','workout','workouts')) || has('total','sessions')) {
+    const now = new Date();
+    const lastWeek = logs.filter(l => (now - new Date(l.date)) < 7 * 86400000).length;
+    const lastMonth = logs.filter(l => (now - new Date(l.date)) < 30 * 86400000).length;
+    return `Total sessions logged: <strong>${logs.length}</strong><br>Last 7 days: <strong>${lastWeek}</strong><br>Last 30 days: <strong>${lastMonth}</strong>`;
+  }
+
+  // Last week specifically
+  if ((has('last','previous') && has('week')) || has('lastweek')) {
+    const now = new Date();
+    const lw  = logs.filter(l => { const d = now - new Date(l.date); return d >= 7*86400000 && d < 14*86400000; });
+    return lw.length === 0
+      ? `No sessions found in the week before last.`
+      : `Last week you completed <strong>${lw.length} session${lw.length>1?'s':''}</strong> totalling <strong>${lw.reduce((s,l)=>s+(l.minutesTrained||30),0)} minutes</strong>.`;
+  }
+
+  // Streak
+  if (has('streak','consecutive','days','record','best')) {
+    return `Current streak: <strong>${prof.currentStreak || 0} day${(prof.currentStreak||0)!==1?'s':''}</strong><br>Best streak ever: <strong>${prof.bestStreak || 0} days</strong>`;
+  }
+
+  // Prediction / next week / forecast
+  if (has('predict','prediction','forecast','next','upcoming','future')) {
+    if (logs.length < 3) return 'Not enough data for a prediction yet — complete a few more sessions!';
+    const weekly  = groupLogsByWeek(logs);
+    const nextWk  = predictNextWeek(weekly);
+    const target  = prof.workoutDaysPerWeek || 3;
+    return nextWk !== null
+      ? `Based on your ${weekly.length}-week linear regression, I predict <strong>${nextWk} session${nextWk!==1?'s':''}</strong> next week. Your target is ${target}/week — ${nextWk >= target ? '✅ looks on track!' : '⚠️ you may fall short. Plan ahead.'}`
+      : 'Need more history for a reliable prediction.';
+  }
+
+  // Volume / workload
+  if (has('volume','workload','reps','units','intensity')) {
+    const totalVol = logs.reduce((s,l)=>s+(l.calculatedWorkload||l.totalUnits||0),0);
+    const weekly   = groupLogsByWeek(logs);
+    const volYs    = weekly.map(w=>w.totalVol);
+    const reg      = linearRegression(weekly.map((_,i)=>i), volYs);
+    return `Total training volume logged: <strong>${totalVol.toLocaleString()} units</strong><br>Avg per week: <strong>${Math.round(totalVol/Math.max(weekly.length,1))}</strong><br>Volume trend: <strong>${reg.slope>0?'Increasing ↑':reg.slope<0?'Decreasing ↓':'Stable'}</strong>`;
+  }
+
+  // Top focus / muscle groups
+  if (has('focus','muscle','top','most','favourite','favorite','type','cardio','strength')) {
+    const top = topFocusTypes(logs);
+    if (top.length === 0) return 'No session data found to analyse focus types.';
+    return `Your top focus types:<br>${top.map(([f,c],i)=>`${i+1}. <strong>${f}</strong> — ${c} sessions`).join('<br>')}`;
+  }
+
+  // Duration / time / minutes
+  if (has('duration','minutes','long','time','average','avg')) {
+    const avg = logs.length > 0 ? Math.round(logs.reduce((s,l)=>s+(l.minutesTrained||30),0)/logs.length) : 0;
+    const total = logs.reduce((s,l)=>s+(l.minutesTrained||30),0);
+    return `Average session duration: <strong>${avg} minutes</strong><br>Total minutes trained: <strong>${total} mins</strong>`;
+  }
+
+  // BMI / body / weight
+  if (has('bmi','weight','body','mass','overweight','underweight')) {
+    const wLogs = JSON.parse(localStorage.getItem('hfp_weight_logs') || '[]');
+    const latest = wLogs.length > 0 ? wLogs[wLogs.length - 1] : null;
+    return `Profile BMI: <strong>${prof.bmi || '—'}</strong> (${prof.bmiCategory || '—'})<br>${latest ? `Latest logged weight: <strong>${latest.weightKg} kg</strong> on ${latest.date}` : 'No weight logs found — use the Log Weight button on the Progress page.'}`;
+  }
+
+  // Rating / quality / difficulty
+  if (has('rating','quality','hard','easy','difficulty','calibrat')) {
+    const r = { TooEasy:0, JustRight:0, TooHard:0 };
+    logs.forEach(l => { if (l.rating && r[l.rating]!==undefined) r[l.rating]++; });
+    const total = logs.length;
+    return `Session ratings from ${total} sessions:<br>😊 Just Right: <strong>${r.JustRight} (${Math.round(r.JustRight/total*100)}%)</strong><br>😤 Too Hard: <strong>${r.TooHard} (${Math.round(r.TooHard/total*100)}%)</strong><br>😴 Too Easy: <strong>${r.TooEasy} (${Math.round(r.TooEasy/total*100)}%)</strong>`;
+  }
+
+  // Consistency
+  if (has('consistent','consistency','missed','target','goal','habit')) {
+    const target   = prof.workoutDaysPerWeek || 3;
+    const weekly   = groupLogsByWeek(logs);
+    const last4    = weekly.slice(-4);
+    const metCount = last4.filter(w=>w.sessions>=target).length;
+    const pct      = Math.round(metCount/Math.max(last4.length,1)*100);
+    return `Consistency score (last 4 weeks): <strong>${pct}%</strong><br>You hit your ${target}-session/week target in <strong>${metCount} of ${last4.length} weeks</strong>.`;
+  }
+
+  // Help / commands
+  if (has('help','commands','what','can','do','ask','tell')) {
+    return `I can answer questions about:<br>• <strong>Trend</strong> ("What's my progress trend?")<br>• <strong>Fatigue</strong> ("Am I overtraining?")<br>• <strong>Sessions</strong> ("How many sessions last week?")<br>• <strong>Volume</strong> ("Show my workload trend")<br>• <strong>Streak</strong> ("What's my best streak?")<br>• <strong>Prediction</strong> ("Predict next week")<br>• <strong>Quality</strong> ("How are my session ratings?")<br>• <strong>BMI/Weight</strong> ("What is my BMI?")<br>• <strong>Consistency</strong> ("Am I hitting my target?")`;
+  }
+
+  // Profile / name / goal
+  if (has('profile','name','who','goal','level')) {
+    return `Logged in as <strong>${prof.name || 'Unknown'}</strong><br>Goal: <strong>${prof.goal || '—'}</strong> | Level: <strong>${prof.startingLevel || '—'}</strong><br>Plan: <strong>${prof.workoutDaysPerWeek || 3} days/week</strong>, ${prof.minutesPerSession || 30} min/session`;
+  }
+
+  // Greeting
+  if (has('hi','hello','hey','hiya','howdy','sup')) {
+    return `Hello! 👋 I'm FitBot. Ask me anything about your workout data or type <em>help</em> to see what I can do.`;
+  }
+
+  // Default
+  return `I'm not sure I understood that. Try asking about your <strong>trend</strong>, <strong>sessions</strong>, <strong>streak</strong>, <strong>fatigue</strong>, or type <em>help</em> for a full list of questions I can answer.`;
 }
 
   </script>
