@@ -38,18 +38,6 @@ public static class UITheme
     public static readonly Color Th2_TextMuted    = Color.FromArgb(149, 120, 128);
 
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    // THEME 3 — Raspberry Blanc: Raspberry Pink · Mellow White · Pastel Turquoise
-    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-    public static readonly Color Th3_Background   = Color.FromArgb(12,   6,   8);
-    public static readonly Color Th3_SidebarBg    = Color.FromArgb(14,   7,   9);
-    public static readonly Color Th3_CardBg       = Color.FromArgb(26,  16,  22);
-    public static readonly Color Th3_CardBorder   = Color.FromArgb(58,  26,  38);
-    public static readonly Color Th3_Primary      = Color.FromArgb(232,  24,  90);  // Raspberry Pink
-    public static readonly Color Th3_Secondary    = Color.FromArgb( 94, 207, 204);  // Pastel Turquoise
-    public static readonly Color Th3_TextMain     = Color.FromArgb(248, 240, 244);  // Mellow White
-    public static readonly Color Th3_TextMuted    = Color.FromArgb(160, 120, 136);
-
-    // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     // THEME 4 — Dusk: Dusty Purple · Charcoal · Gold
     // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
     public static readonly Color Th4_Background   = Color.FromArgb(10,   9,  14);
