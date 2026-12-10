@@ -365,7 +365,7 @@ public class Screen4_TodayWorkout : UserControl
 
         _btnUndoRemove.Enabled = !_removedStack.IsEmpty;
         DisplayCurrentExercise();
-        MessageBox.Show($"Restored '{restored.ExerciseName}' back into the session chain.", "Exercise Restored", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show($"Restored '{restored.ExerciseName}' back into today's workout.", "Exercise Restored", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void BtnTimerStartPause_Click(object? sender, EventArgs e)
@@ -468,7 +468,7 @@ public class Screen4_TodayWorkout : UserControl
         var lblStats = new Label
         {
             Text = $"You trained for ~{_totalSessionMinutes} minutes and completed {_completedExercisesCount} exercises.\n" +
-                   $"Calculated Total Volume: {expression} = {calculatedVolume:F0} reps/work units.",
+                   $"Total Training Effort: {calculatedVolume:F0} reps & active seconds.",
             Font = UITheme.BodyFont,
             ForeColor = UITheme.TextMain,
             Location = new Point(24, 60),

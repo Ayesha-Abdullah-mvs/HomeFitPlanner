@@ -28,11 +28,10 @@ app.UseStaticFiles();
 var dataManager = DataManager.Instance;
 var planGenerator = new PlanGeneratorService(dataManager);
 var planAdapter = new PlanAdaptationService(dataManager);
-var benchmarkService = new BenchmarkService();
 var undoRedoManager = new UndoRedoManager<WorkoutPlan>();
 var authService = AuthService.Instance;
 
-// 0. DSA Authentication & User Registry APIs
+// 0. Authentication & User Registry APIs
 app.MapGet("/api/auth/current", () =>
 {
     var user = authService.CurrentUser;
@@ -65,13 +64,10 @@ app.MapPost("/api/auth/login", (LoginRequestDto dto) =>
         return Results.BadRequest(new { success = false, message });
     }
 
-    var stats = authService.GetDsaAuthStats(dto.Identifier);
-
     return Results.Ok(new
     {
         success = true,
         message,
-        lookupElapsedMicroseconds = sw.Elapsed.TotalMicroseconds,
         user = new
         {
             id = user.Id,
@@ -80,14 +76,12 @@ app.MapPost("/api/auth/login", (LoginRequestDto dto) =>
             username = user.Username,
             goal = user.Profile.Goal.ToString(),
             level = user.Profile.StartingLevel.ToString()
-        },
-        dsaMetrics = stats
+        }
     });
 });
 
 app.MapPost("/api/auth/signup", (SignUpRequestDto dto) =>
 {
-    var sw = System.Diagnostics.Stopwatch.StartNew();
     var (success, message, user) = authService.SignUp(
         dto.Name ?? "",
         dto.Email ?? "",
@@ -100,20 +94,16 @@ app.MapPost("/api/auth/signup", (SignUpRequestDto dto) =>
         dto.WeightKg ?? 65,
         dto.HeightCm ?? 162
     );
-    sw.Stop();
 
     if (!success || user == null)
     {
         return Results.BadRequest(new { success = false, message });
     }
 
-    var stats = authService.GetDsaAuthStats(user.Username);
-
     return Results.Ok(new
     {
         success = true,
         message,
-        registrationElapsedMicroseconds = sw.Elapsed.TotalMicroseconds,
         user = new
         {
             id = user.Id,
@@ -122,8 +112,7 @@ app.MapPost("/api/auth/signup", (SignUpRequestDto dto) =>
             username = user.Username,
             goal = user.Profile.Goal.ToString(),
             level = user.Profile.StartingLevel.ToString()
-        },
-        dsaMetrics = stats
+        }
     });
 });
 
@@ -131,12 +120,6 @@ app.MapGet("/api/auth/check-username", (string? username) =>
 {
     var result = authService.CheckUsernameTrie(username ?? "");
     return Results.Ok(result);
-});
-
-app.MapGet("/api/auth/stats", (string? query) =>
-{
-    var stats = authService.GetDsaAuthStats(query);
-    return Results.Ok(stats);
 });
 
 app.MapPost("/api/auth/logout", () =>
@@ -360,7 +343,7 @@ app.MapPost("/api/plan/save", (SavePlanDto dto) =>
     if (!string.IsNullOrEmpty(dto.Name)) clone.PlanName = dto.Name;
     dataManager.SavePlan(clone);
 
-    return Results.Ok(new { message = $"Plan '{clone.PlanName}' successfully saved into BST and AVL tree!" });
+    return Results.Ok(new { message = $"Plan '{clone.PlanName}' saved to your Saved Plans!" });
 });
 
 // 3. Exercise Library APIs
@@ -572,7 +555,7 @@ app.MapPost("/api/plans/insert-custom", (QuickInsertPlanDto dto) =>
 
     return Results.Ok(new
     {
-        message = $"Inserted '{plan.PlanName}' into BST and AVL trees at Key = {duration}m!",
+        message = $"Added '{plan.PlanName}' ({duration} min) to your Saved Plans!",
         bstHeight = dataManager.SavedPlansBst.GetHeight(),
         avlHeight = dataManager.SavedPlansAvl.GetHeight(),
         planId = plan.Id
@@ -584,7 +567,7 @@ app.MapDelete("/api/plans/delete/{id}", (string id) =>
     bool deleted = dataManager.DeleteSavedPlan(id);
     if (deleted)
     {
-        return Results.Ok(new { message = "Plan removed from trees and saved list." });
+        return Results.Ok(new { message = "Plan removed from your Saved Plans." });
     }
     return Results.NotFound(new { error = "Plan not found." });
 });
@@ -668,156 +651,6 @@ app.MapPost("/api/progress/weight", (WeightLogDto dto) =>
     });
 
     return Results.Ok(new { message = "Weight logged successfully!", bmi });
-});
-
-// 7. Performance Lab & Course DSA Tools APIs
-app.MapPost("/api/benchmarks/run", (BenchmarkRequestDto dto) =>
-{
-    BenchmarkComparisonGroup group = dto.ComparisonType switch
-    {
-        0 => benchmarkService.RunSortingComparison(dto.InputSize),
-        1 => benchmarkService.RunSearchComparison(dto.InputSize),
-        2 => benchmarkService.RunTreesComparison(dto.InputSize),
-        3 => benchmarkService.RunHashTableComparison(dto.InputSize),
-        4 => benchmarkService.RunMultiplicationComparison(dto.InputSize),
-        _ => benchmarkService.RunPointersAndSelectionComparison(dto.InputSize)
-    };
-
-    return Results.Ok(new
-    {
-        category = group.CategoryName,
-        inputSize = group.InputSize,
-        results = group.Items.ToArray().Select(item => new
-        {
-            algorithm = item.AlgorithmName,
-            microseconds = item.ElapsedMicroseconds,
-            operations = item.OperationsCount,
-            timeComplexity = item.TheoreticalTimeComplexity,
-            spaceComplexity = item.TheoreticalSpaceComplexity,
-            details = item.Details
-        })
-    });
-});
-
-app.MapGet("/api/graph/analysis", (string? start, string? target) =>
-{
-    var (topoOrder, hasCycle) = GraphAlgorithms.TopologicalSort(dataManager.ExercisePrerequisiteDag);
-    var sccs = GraphAlgorithms.FindStronglyConnectedComponents(dataManager.ExercisePrerequisiteDag);
-    var kruskal = GraphAlgorithms.MinimumSpanningTreeKruskal(dataManager.ExerciseProgressionGraph);
-    var prim = GraphAlgorithms.MinimumSpanningTreePrim(dataManager.ExerciseProgressionGraph);
-    var adjMatrix = dataManager.ExerciseProgressionGraph.ToAdjacencyMatrix();
-    var floyd = GraphAlgorithms.FloydWarshall(dataManager.ExerciseProgressionGraph);
-
-    string src = string.IsNullOrWhiteSpace(start) ? "Wall Push-up" : start;
-    string dst = string.IsNullOrWhiteSpace(target) ? "Standard Push-up" : target;
-    var bf = GraphAlgorithms.BellmanFord(dataManager.ExerciseProgressionGraph, src, dst);
-
-    return Results.Ok(new
-    {
-        topologicalOrder = topoOrder.ToArray().Take(25),
-        dagHasCycle = hasCycle,
-        sccCount = sccs.Count,
-        kruskalEdges = kruskal.Edges.Count,
-        kruskalWeight = kruskal.TotalWeight,
-        primWeight = prim.TotalWeight,
-        adjMatrixSize = $"{adjMatrix.Rows}x{adjMatrix.Cols}",
-        adjSymmetric = adjMatrix.IsSymmetric(),
-        floydSize = $"{floyd.Rows}x{floyd.Cols}",
-        bellmanFordReachable = bf.IsReachable,
-        bellmanFordWeight = bf.TotalDistance,
-        bellmanFordPath = bf.Path.ToArray()
-    });
-});
-
-var sharedExcel = new MiniExcelEngine(10, 6);
-app.MapGet("/api/tools/mini-excel", (int? dayIndex) =>
-{
-    sharedExcel.LoadFromWorkoutPlan(dataManager.CurrentPlan, dayIndex ?? 0);
-    var grid = sharedExcel.EvaluateAll();
-    var rows = new System.Collections.Generic.List<object>();
-    for (int r = 0; r < sharedExcel.Rows; r++)
-    {
-        var cols = new System.Collections.Generic.List<object>();
-        for (int c = 0; c < sharedExcel.Cols; c++)
-        {
-            cols.Add(new { address = grid[r, c].Address, raw = grid[r, c].RawFormula, display = grid[r, c].DisplayValue });
-        }
-        rows.Add(cols);
-    }
-    return Results.Ok(new { rows });
-});
-
-app.MapPost("/api/tools/mini-excel/cell", (ExcelCellDto dto) =>
-{
-    sharedExcel.SetCell(dto.Address, dto.Formula);
-    var grid = sharedExcel.EvaluateAll();
-    var rows = new System.Collections.Generic.List<object>();
-    for (int r = 0; r < sharedExcel.Rows; r++)
-    {
-        var cols = new System.Collections.Generic.List<object>();
-        for (int c = 0; c < sharedExcel.Cols; c++)
-        {
-            cols.Add(new { address = grid[r, c].Address, raw = grid[r, c].RawFormula, display = grid[r, c].DisplayValue });
-        }
-        rows.Add(cols);
-    }
-    return Results.Ok(new { rows });
-});
-
-app.MapGet("/api/tools/matrix", () =>
-{
-    var m = dataManager.BuildWeeklyMuscleLoadMatrix();
-    var t = m.Transpose();
-    var gram = m.Multiply(t);
-    return Results.Ok(new
-    {
-        rows = m.Rows,
-        cols = m.Cols,
-        totalVolume = dataManager.ComputeTotalMatrixVolume(m),
-        trace = gram.Trace(),
-        gramSymmetric = gram.IsSymmetric(),
-        matrix = m.ToJaggedRows(),
-        transpose = t.ToJaggedRows()
-    });
-});
-
-app.MapPost("/api/tools/scrape", async (ScrapeRequestDto dto) =>
-{
-    var res = await WebScraperService.ScrapeFromUrlOrFallbackAsync(dto.Url);
-    int imported = dto.Import ? WebScraperService.ImportIntoDataManager(dataManager, res.Items) : 0;
-    return Results.Ok(new
-    {
-        source = res.Source,
-        usedOfflineFallback = res.UsedOfflineFallback,
-        extractedCount = res.ExtractedCount,
-        importedCount = imported,
-        items = res.Items.ToArray()
-    });
-});
-
-app.MapGet("/api/tools/report", () =>
-{
-    string report = FormalReportService.GenerateFormalReport(dataManager, benchmarkService);
-    return Results.Ok(new { report });
-});
-
-app.MapGet("/api/tools/recurrence", (int? a, int? b, double? d, int? n) =>
-{
-    var analysis = ComplexityAnalysis.AnalyzeRecurrence(a ?? 2, b ?? 2, d ?? 1.0, n ?? 64);
-    return Results.Ok(new
-    {
-        formula = analysis.RecurrenceFormula,
-        masterCase = analysis.MasterCase,
-        criticalExponent = analysis.CriticalExponent,
-        thetaBound = analysis.ThetaBound,
-        explanation = analysis.MasterTheoremExplanation,
-        substitution = analysis.SubstitutionVerification,
-        totalTreeWork = analysis.TotalTreeWorkAtN,
-        levels = analysis.TreeLevels.ToArray(),
-        catalog = ComplexityAnalysis.GetSyllabusComplexityCatalog().ToArray(),
-        pointerHeapBytes = dataManager.ExerciseTelemetryPointerList.ActiveHeapBytes,
-        pointerNodes = dataManager.ExerciseTelemetryPointerList.Count
-    });
 });
 
 app.MapFallbackToFile("index.html");
@@ -917,6 +750,3 @@ record AddExerciseRequestDto(int DayIndex, string ExerciseName);
 record SavePlanDto(string? Name);
 record FinishSessionDto(int MinutesTrained, int ExercisesCompleted, int TotalExercises, string? Rating, string? Expression);
 record WeightLogDto(double WeightKg, string? Note);
-record BenchmarkRequestDto(int ComparisonType, int InputSize);
-record ExcelCellDto(string Address, string? Formula);
-record ScrapeRequestDto(string? Url, bool Import = true);

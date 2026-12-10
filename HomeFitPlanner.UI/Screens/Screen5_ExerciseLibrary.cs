@@ -47,15 +47,11 @@ public class Screen5_ExerciseLibrary : UserControl
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 45) };
         var lblTitle = new Label { Text = "Exercise Library (Search, Filter & Sort)", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 4), AutoSize = true };
 
-        var btnAddCustom = UITheme.CreatePrimaryButton("➕ Add Custom Exercise", 560, 4, 180, 36);
+        var btnAddCustom = UITheme.CreatePrimaryButton("➕ Add Custom Exercise", 760, 4, 180, 36);
         btnAddCustom.Click += (s, e) => AddNewExerciseDialog();
-
-        var btnScrape = UITheme.CreateSecondaryButton("🌐 Scrape Web Catalog", 750, 4, 190, 36);
-        btnScrape.Click += (s, e) => ScrapeAndImportExercises();
 
         headerPanel.Controls.Add(lblTitle);
         headerPanel.Controls.Add(btnAddCustom);
-        headerPanel.Controls.Add(btnScrape);
         Controls.Add(headerPanel);
 
         // Filter / Search Toolbar
@@ -86,15 +82,15 @@ public class Screen5_ExerciseLibrary : UserControl
         var lblSort = new Label { Text = "Sort By:", Location = new Point(620, 10), AutoSize = true, Font = UITheme.SmallFont };
         _cmbSort = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(620, 28), Size = new Size(190, 24) };
         _cmbSort.Items.AddRange(new object[] {
-            "Name (A to Z) [QuickSort]",
-            "Difficulty (1 to 5) [MergeSort]",
-            "Difficulty (5 to 1) [BubbleSort]",
-            "Duration (Lowest first) [InsertionSort]",
-            "Duration (Highest first) [SelectionSort]",
-            "Difficulty (1 to 5) [CountingSort O(N+K)]",
-            "Duration (Lowest first) [RadixSort O(dN)]",
-            "Difficulty (1 to 5) [HeapSort O(N log N)]",
-            "Name (A to Z) [Recursive InsertionSort]"
+            "Name (A to Z)",
+            "Difficulty (Easiest first)",
+            "Difficulty (Hardest first)",
+            "Duration (Shortest first)",
+            "Duration (Longest first)",
+            "Intensity (Light to Intense)",
+            "Quickest Workouts First",
+            "Difficulty (Low to High)",
+            "Alphabetical (Standard)"
         });
         _cmbSort.SelectedIndex = 0;
         _cmbSort.SelectedIndexChanged += (s, e) => ApplyFiltersAndSort();
@@ -160,7 +156,7 @@ public class Screen5_ExerciseLibrary : UserControl
         var btnDelete = UITheme.CreateSecondaryButton("🗑 Delete Exercise", 14, 385, 150, 36);
         btnDelete.Click += (s, e) => DeleteSelectedExercise();
 
-        var btnViewGraph = UITheme.CreatePrimaryButton("View In Graph 🌐", 180, 385, 160, 36);
+        var btnViewGraph = UITheme.CreatePrimaryButton("Find Safe Swaps 🔄", 180, 385, 160, 36);
         btnViewGraph.Click += (s, e) =>
         {
             _navigateAction("Substitutes and Level-Up");
@@ -405,15 +401,6 @@ public class Screen5_ExerciseLibrary : UserControl
             _selectedExercise = null;
             ApplyFiltersAndSort();
         }
-    }
-
-    private void ScrapeAndImportExercises()
-    {
-        var scraped = WebScraperService.ScrapeExercisesFromHtml(WebScraperService.SampleFitnessCatalogHtml, "Built-in Fitness HTML Directory");
-        int imported = WebScraperService.ImportIntoDataManager(_dataManager, scraped.Items);
-        ApplyFiltersAndSort();
-        MessageBox.Show($"Scraped {scraped.ExtractedCount} exercises from HTML directory.\nImported {imported} new exercises into Library, Hash Tables, SkipList, and Graph!",
-            "Web Scraping Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 }
 

@@ -68,7 +68,7 @@ public class PlanAdaptationService
             ApplySmallStepUp(adjusted, outcome);
             int weekNum = Math.Max(2, profile.TotalWorkoutsCompleted / Math.Max(1, currentPlan.WorkoutDaysCount) + 1);
             double recursiveTarget = MathAlgorithms.CalculateRecursiveWorkload(weekNum, 10.0);
-            outcome.AdjustmentsMade.Add($"Recursive progressive overload target for Week {weekNum}: {recursiveTarget:F1} units.");
+            outcome.AdjustmentsMade.Add($"Target training volume for Week {weekNum}: {recursiveTarget:F1} units.");
             outcome.SummaryMessage = "Target intensity reached! Applying progressive overload: increased repetitions and introduced next progression variations.";
         }
         // Case 4: Most sessions finished and rated "Just Right" -> Repeat same week

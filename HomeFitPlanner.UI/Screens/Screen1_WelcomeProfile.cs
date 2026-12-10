@@ -68,7 +68,7 @@ public class Screen1_WelcomeProfile : UserControl
         };
         var lblSubtitle = new Label
         {
-            Text = "A personalized, adaptive home workout planning system powered by custom data structures & algorithms.",
+            Text = "A personalized, adaptive home workout planning system tailored to your body, goals, and equipment.",
             Font = UITheme.BodyFont,
             ForeColor = UITheme.TextMuted,
             AutoSize = true,
@@ -197,7 +197,7 @@ public class Screen1_WelcomeProfile : UserControl
 
         // Step 4: Your Goal
         var pnlStep4 = UITheme.CreateCard(500, yOffset, 474, 160);
-        AddStepHeader(pnlStep4, "Step 4: Your Fitness Goal", "Sets the blend of strength, cardio and rest (Table 2)");
+        AddStepHeader(pnlStep4, "Step 4: Your Fitness Goal", "Sets the blend of strength, cardio and recovery");
 
         var lblGoal = new Label { Text = "Select Goal:", Location = new Point(16, 45), AutoSize = true, Font = UITheme.BodyFont };
         _cmbGoal = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 68), Size = new Size(200, 24) };

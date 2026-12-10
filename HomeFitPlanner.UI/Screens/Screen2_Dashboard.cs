@@ -140,16 +140,13 @@ public class Screen2_Dashboard : UserControl
         var btnProg = UITheme.CreateSecondaryButton("📈 Progress Tracking", 480, 45, 210, 45);
         btnProg.Click += (s, e) => _navigateAction("Progress");
 
-        var btnLab = UITheme.CreateSecondaryButton("⚡ Performance Lab", 710, 45, 210, 45);
-        btnLab.Click += (s, e) => _navigateAction("Performance Lab");
-
         var btnEditProf = UITheme.CreateSecondaryButton("⚙️ Edit Profile / Settings", 20, 100, 210, 45);
         btnEditProf.Click += (s, e) => _navigateAction("Welcome & Profile");
 
-        var btnSaved = UITheme.CreateSecondaryButton("📂 Saved Plans (BST/AVL)", 250, 100, 210, 45);
+        var btnSaved = UITheme.CreateSecondaryButton("📂 Saved Plans", 250, 100, 210, 45);
         btnSaved.Click += (s, e) => _navigateAction("Saved Plans");
 
-        pnlActions.Controls.AddRange(new Control[] { lblQuick, btnLib, btnSub, btnProg, btnLab, btnEditProf, btnSaved });
+        pnlActions.Controls.AddRange(new Control[] { lblQuick, btnLib, btnSub, btnProg, btnEditProf, btnSaved });
         Controls.Add(pnlActions);
     }
 

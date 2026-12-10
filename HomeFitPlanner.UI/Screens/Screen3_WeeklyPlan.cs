@@ -144,7 +144,7 @@ public class Screen3_WeeklyPlan : UserControl
 
         _lblJaggedArrayInfo = new Label
         {
-            Text = "JaggedArray representation: 7 days allocated as variable-length rows [0..6].",
+            Text = "7-day adaptive weekly workout schedule.",
             Font = UITheme.SmallFont,
             ForeColor = UITheme.TextMuted,
             Location = new Point(20, 265),
@@ -328,7 +328,7 @@ public class Screen3_WeeklyPlan : UserControl
         }
 
         var jagged = plan.BuildJaggedExerciseNames();
-        _lblJaggedArrayInfo.Text = $"Jagged Array row [{_selectedDayIndex}] has {jagged.GetColumnCount(_selectedDayIndex)} exercises scheduled.";
+        _lblJaggedArrayInfo.Text = $"Weekly Schedule: {jagged.GetColumnCount(_selectedDayIndex)} exercises planned for {day.DayName}.";
 
         if (_lstDayExercises.Items.Count > 0)
         {
@@ -397,7 +397,7 @@ public class Screen3_WeeklyPlan : UserControl
 
         var prompt = new Form
         {
-            Text = $"Swap {currentEx.ExerciseName} (BFS Variation Graph)",
+            Text = $"Swap {currentEx.ExerciseName}",
             Size = new Size(420, 260),
             StartPosition = FormStartPosition.CenterParent,
             FormBorderStyle = FormBorderStyle.FixedDialog,
@@ -406,7 +406,7 @@ public class Screen3_WeeklyPlan : UserControl
             BackColor = Color.White
         };
 
-        var lblPrompt = new Label { Text = "Select substitute exercise from graph:", Location = new Point(20, 15), AutoSize = true, Font = UITheme.BodyFont };
+        var lblPrompt = new Label { Text = "Choose a joint-safe alternative:", Location = new Point(20, 15), AutoSize = true, Font = UITheme.BodyFont };
         var cmbSubs = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(20, 45), Size = new Size(360, 24) };
         for (int i = 0; i < substitutes.Count; i++) cmbSubs.Items.Add(substitutes[i]);
         cmbSubs.SelectedIndex = 0;
@@ -507,7 +507,7 @@ public class Screen3_WeeklyPlan : UserControl
     {
         if (_dataManager.CurrentPlan == null) return;
         _dataManager.SavePlan(_dataManager.CurrentPlan.Clone());
-        MessageBox.Show($"Current plan '{_dataManager.CurrentPlan.PlanName}' successfully saved into Binary Search Tree and AVL Tree!", "Plan Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        MessageBox.Show($"Current plan '{_dataManager.CurrentPlan.PlanName}' has been saved to your Saved Plans!", "Plan Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     private void AdaptPlan()

@@ -1,0 +1,16 @@
+const fs = require('fs');
+const html = fs.readFileSync('C:/Users/HOME/OneDrive/Desktop/HomeFitPlanner/HomeFitPlanner.Web/wwwroot/index.html', 'utf8');
+const screens = Array.from(html.matchAll(/id="screen-([^"]+)"/g)).map(m => m[1]);
+console.log('Screens:', screens);
+const navBtns = Array.from(html.matchAll(/id="nav-([^"]+)"/g)).map(m => m[1]);
+console.log('Nav buttons:', navBtns);
+console.log('Has perf lab section:', html.includes('screen-performance-lab'));
+console.log('Has M2 placeholder:', html.includes('Coming in Milestone 2'));
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
+console.log('Script size:', scriptMatch ? scriptMatch[1].length : 0);
+console.log('Has computeLocalSubstitutes:', html.includes('computeLocalSubstitutes'));
+console.log('Has computeLocalDijkstra:', html.includes('computeLocalDijkstra'));
+console.log('Has bstInsert:', html.includes('bstInsert'));
+console.log('Has loadProgress:', html.includes('loadProgress'));
+console.log('Has loadSavedPlans:', html.includes('loadSavedPlans'));
+console.log('Has lockMilestone2:', html.includes('lockMilestone2'));

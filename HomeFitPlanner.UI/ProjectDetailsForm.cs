@@ -18,7 +18,7 @@ public class ProjectDetailsForm : Form
 
     private void InitializeComponent()
     {
-        Text = "Project & Developer Details";
+        Text = "About HomeFit Planner";
         Size = new Size(460, 460);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.None;
@@ -66,7 +66,7 @@ public class ProjectDetailsForm : Form
         };
         var lblDept = new Label
         {
-            Text = "Institute of Data Science\nUniversity of Engineering and Technology (UET)\nLahore, Pakistan",
+            Text = "HomeFit Planner\nYour Personal Home Workout Companion\nTrain Safely & Consistently at Home",
             Font = new Font("Segoe UI", 8.8f, FontStyle.Regular),
             ForeColor = Color.FromArgb(203, 213, 225),
             TextAlign = ContentAlignment.MiddleCenter,
@@ -75,7 +75,7 @@ public class ProjectDetailsForm : Form
         pnlDept.Controls.Add(lblDept);
         Controls.Add(pnlDept);
 
-        // Academic Project Metadata Box
+        // App Highlights Box
         var pnlMeta = new Panel
         {
             Size = new Size(ClientSize.Width - 60, 185),
@@ -91,7 +91,7 @@ public class ProjectDetailsForm : Form
 
         var lblCourseTitle = new Label
         {
-            Text = "HomeFit Planner • DSA Final Project\nSupervisor: Mr. Muhammad Nazir",
+            Text = "HomeFit Planner • Personalized Fitness\nBuilt for Safe, Flexible Home Training",
             Font = new Font("Segoe UI", 7.8f, FontStyle.Regular),
             ForeColor = Color.FromArgb(148, 163, 184),
             TextAlign = ContentAlignment.MiddleCenter,
@@ -101,7 +101,7 @@ public class ProjectDetailsForm : Form
 
         var lblTeamHeader = new Label
         {
-            Text = "PROJECT INFORMATION",
+            Text = "INCLUDED FEATURES",
             Font = new Font("Segoe UI", 8f, FontStyle.Bold),
             ForeColor = Color.FromArgb(56, 189, 248),
             TextAlign = ContentAlignment.MiddleCenter,
@@ -111,10 +111,10 @@ public class ProjectDetailsForm : Form
 
         var lblTeamMembers = new Label
         {
-            Text = "Class: Business Data Analytics (Section B)\n" +
-                   "Course: CSC 200L Data Structures & Algorithms\n" +
-                   "Submitted to: Mr. Muhammad Nazir\n" +
-                   "Institute of Data Science, UET Lahore",
+            Text = "• Personalized 7-Day Adaptive Workout Plans\n" +
+                   "• 52+ Guided Exercises with Step-by-Step Form Cues\n" +
+                   "• Joint-Safe Movement Substitutes & Level-Up Paths\n" +
+                   "• Streak, BMI & Progress Tracking",
             Font = new Font("Segoe UI", 9f, FontStyle.Bold),
             ForeColor = Color.White,
             TextAlign = ContentAlignment.MiddleCenter,

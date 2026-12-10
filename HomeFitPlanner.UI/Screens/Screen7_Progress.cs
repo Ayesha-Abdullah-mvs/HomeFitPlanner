@@ -102,7 +102,7 @@ public class Screen7_Progress : UserControl
         _lvSessionHistory.Columns.Add("Minutes", 80);
         _lvSessionHistory.Columns.Add("Moves", 70);
         _lvSessionHistory.Columns.Add("Rating", 100);
-        _lvSessionHistory.Columns.Add("Workload Formula (Evaluated Volume)", 250);
+        _lvSessionHistory.Columns.Add("Total Training Effort", 250);
 
         pnlHistory.Controls.AddRange(new Control[] { lblHistTitle, _lvSessionHistory });
         Controls.Add(pnlHistory);
@@ -146,7 +146,7 @@ public class Screen7_Progress : UserControl
             lvi.SubItems.Add($"{s.MinutesTrained}m");
             lvi.SubItems.Add($"{s.ExercisesCompleted}/{s.TotalExercises}");
             lvi.SubItems.Add(s.Rating.ToString());
-            lvi.SubItems.Add($"{s.WorkloadExpression} = {s.CalculatedWorkload:F0}");
+            lvi.SubItems.Add($"{s.CalculatedWorkload:F0} reps & active sec ({s.ExercisesCompleted} moves)");
             _lvSessionHistory.Items.Add(lvi);
         }
     }

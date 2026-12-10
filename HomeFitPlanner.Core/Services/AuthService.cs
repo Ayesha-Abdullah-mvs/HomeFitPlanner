@@ -111,8 +111,8 @@ public class AuthService
         string normEmail = email.Trim().ToLowerInvariant();
 
         // O(L) Trie availability check
-        if (_usernameTrie.Contains(normUser, out int trieDepth))
-            return (false, $"Username '{normUser}' is already taken (Trie Depth: {trieDepth}).", null);
+        if (_usernameTrie.Contains(normUser, out _))
+            return (false, $"Username '{normUser}' is already taken.", null);
 
         if (_userTable.ContainsKey(normEmail))
             return (false, $"Email '{normEmail}' is already registered.", null);
@@ -192,7 +192,7 @@ public class AuthService
             available = !exists,
             trieDepthTraversed = depth,
             timeComplexity = "O(L) - Prefix Tree Character Path",
-            message = exists ? "Taken in Trie" : "Available in Trie"
+            message = exists ? "Username already taken" : "Username available"
         };
     }
 

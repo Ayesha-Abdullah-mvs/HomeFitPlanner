@@ -37,34 +37,34 @@ public class Screen8_SavedPlans : UserControl
         AutoScroll = true;
 
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 48) };
-        var lblTitle = new Label { Text = "Saved Plans: Linked BST, Array BST, AVL, Red-Black Tree & Skip List", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 0), AutoSize = true };
-        _lblTreeMetrics = new Label { Text = "Trees indexed by session duration (minutes) — supporting exact, iterative, recursive & range queries.", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(2, 26), AutoSize = true };
+        var lblTitle = new Label { Text = "Saved Workout Plans & Routine Library", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 0), AutoSize = true };
+        _lblTreeMetrics = new Label { Text = "Browse your saved routines by session length or filter by duration range.", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(2, 26), AutoSize = true };
         headerPanel.Controls.Add(lblTitle);
         headerPanel.Controls.Add(_lblTreeMetrics);
         Controls.Add(headerPanel);
 
-        // Search & Filter Card (Duration Search via BST)
+        // Search & Filter Card
         var pnlSearch = UITheme.CreateCard(24, 68, 950, 65);
 
         var lblExact = new Label { Text = "Exact Duration (min):", Location = new Point(14, 10), AutoSize = true, Font = UITheme.SmallFont };
         _numExactDuration = new NumericUpDown { Minimum = 10, Maximum = 90, Value = 30, Location = new Point(14, 28), Size = new Size(70, 24) };
 
-        var btnSearchExact = UITheme.CreatePrimaryButton("BST Search", 95, 24, 110, 30);
+        var btnSearchExact = UITheme.CreatePrimaryButton("Find", 95, 24, 110, 30);
         btnSearchExact.Click += (s, e) => SearchExactDuration();
 
-        var lblRange = new Label { Text = "Range Query [Min - Max Mins]:", Location = new Point(230, 10), AutoSize = true, Font = UITheme.SmallFont };
+        var lblRange = new Label { Text = "Duration Range (Min - Max Mins):", Location = new Point(230, 10), AutoSize = true, Font = UITheme.SmallFont };
         _numMinDuration = new NumericUpDown { Minimum = 10, Maximum = 90, Value = 20, Location = new Point(230, 28), Size = new Size(60, 24) };
         _numMaxDuration = new NumericUpDown { Minimum = 10, Maximum = 90, Value = 45, Location = new Point(300, 28), Size = new Size(60, 24) };
 
-        var btnSearchRange = UITheme.CreateSecondaryButton("BST Range Search", 375, 24, 140, 30);
+        var btnSearchRange = UITheme.CreateSecondaryButton("Filter Range", 375, 24, 140, 30);
         btnSearchRange.Click += (s, e) => SearchDurationRange();
 
         var btnReset = UITheme.CreateSecondaryButton("Show All", 525, 24, 90, 30);
         btnReset.Click += (s, e) => RefreshData();
 
-        // Radio buttons for Tree Visualization Mode
-        _rbPlainBst = new RadioButton { Text = "Plain BST", Location = new Point(660, 26), AutoSize = true, Checked = true, Font = UITheme.SubtitleFont };
-        _rbAvlTree = new RadioButton { Text = "AVL Balanced Tree", Location = new Point(760, 26), AutoSize = true, Font = UITheme.SubtitleFont };
+        // Radio buttons for Layout View Mode
+        _rbPlainBst = new RadioButton { Text = "Standard View", Location = new Point(660, 26), AutoSize = true, Checked = true, Font = UITheme.SubtitleFont };
+        _rbAvlTree = new RadioButton { Text = "Balanced View", Location = new Point(780, 26), AutoSize = true, Font = UITheme.SubtitleFont };
         _rbPlainBst.CheckedChanged += (s, e) => UpdateTreeVisualization();
         _rbAvlTree.CheckedChanged += (s, e) => UpdateTreeVisualization();
 
@@ -165,10 +165,10 @@ public class Screen8_SavedPlans : UserControl
     {
         int exact = (int)_numExactDuration.Value;
         var results = _dataManager.SearchPlansByDuration(exact);
-        _dataManager.SavedPlansSkipList.TrySearch(exact, out _, out int skipSteps);
-        bool rbFound = _dataManager.SavedPlansRbTree.SearchIterative(exact, out _);
-        bool arrFound = _dataManager.SavedPlansArrayBst.SearchIterative(exact, out _);
-        _lblTreeMetrics.Text = $"Query {exact}m -> Found={results.Count} | SkipList Steps={skipSteps} | RBTree={rbFound} | ArrayBST={arrFound}";
+        _dataManager.SavedPlansSkipList.TrySearch(exact, out _, out _);
+        _dataManager.SavedPlansRbTree.SearchIterative(exact, out _);
+        _dataManager.SavedPlansArrayBst.SearchIterative(exact, out _);
+        _lblTreeMetrics.Text = $"Found {results.Count} saved routine(s) for {exact} minutes.";
         PopulateListView(results);
     }
 
@@ -181,16 +181,16 @@ public class Screen8_SavedPlans : UserControl
             int t = min; min = max; max = t;
         }
         var results = _dataManager.SearchPlansByDurationRange(min, max);
-        var skipRange = _dataManager.SavedPlansSkipList.GetRange(min, max);
-        var rbRange = _dataManager.SavedPlansRbTree.GetRange(min, max);
-        _lblTreeMetrics.Text = $"Range [{min}..{max}m] -> BST={results.Count}, RB-Tree={rbRange.Count}, SkipList={skipRange.Count}";
+        _dataManager.SavedPlansSkipList.GetRange(min, max);
+        _dataManager.SavedPlansRbTree.GetRange(min, max);
+        _lblTreeMetrics.Text = $"Showing {results.Count} saved routine(s) between {min} and {max} minutes.";
         PopulateListView(results);
     }
 
     private void UpdateTreeVisualization()
     {
-        bool rbValid = _dataManager.SavedPlansRbTree.VerifyRedBlackProperties(out int bh);
-        _lblTreeMetrics.Text = $"Heights -> LinkedBST: {_dataManager.SavedPlansBst.GetHeight()} | ArrayBST: {_dataManager.SavedPlansArrayBst.GetHeight()} | AVL: {_dataManager.SavedPlansAvl.GetHeight()} | RB-Tree: {_dataManager.SavedPlansRbTree.GetHeight()} (BH={bh}, Valid={rbValid}) | SkipList Levels: {_dataManager.SavedPlansSkipList.HighestLevel}";
+        _dataManager.SavedPlansRbTree.VerifyRedBlackProperties(out _);
+        _lblTreeMetrics.Text = $"Showing {_dataManager.SavedPlansList.Count} saved workout plans organized by session duration.";
 
         if (_rbAvlTree.Checked)
         {

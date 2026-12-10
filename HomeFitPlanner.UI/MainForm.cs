@@ -21,7 +21,7 @@ public partial class MainForm : Form
     private Button[] _navButtons = null!;
     private string[] _screenNames = null!;
 
-    // The 9 Screen instances
+    // The Screen instances
     private Screen1_WelcomeProfile _screen1 = null!;
     private Screen2_Dashboard _screen2 = null!;
     private Screen3_WeeklyPlan _screen3 = null!;
@@ -30,8 +30,6 @@ public partial class MainForm : Form
     private Screen6_SubstitutesLevelUp _screen6 = null!;
     private Screen7_Progress _screen7 = null!;
     private Screen8_SavedPlans _screen8 = null!;
-    private Screen9_PerformanceLab _screen9 = null!;
-    private Screen10_DsaToolsLab _screen10 = null!;
 
     public MainForm()
     {
@@ -206,8 +204,6 @@ public partial class MainForm : Form
             "Substitutes and Level-Up",
             "Progress",
             "Saved Plans",
-            "Performance Lab",
-            "DSA Tools & Reports",
             "Welcome & Profile"
         };
 
@@ -217,11 +213,9 @@ public partial class MainForm : Form
             "📅 Weekly Plan",
             "🏋️ Today's Workout",
             "📚 Exercise Library & Form",
-            "🔄 Substitutes & Graphs",
+            "🔄 Smart Substitutes",
             "📈 Progress Analytics",
-            "📂 Saved Plans (Trees)",
-            "⚡ Performance Lab",
-            "🧮 Mini Excel, Matrix & Reports",
+            "📂 Saved Plans",
             "👤 Edit Profile & Setup"
         };
 
@@ -352,8 +346,6 @@ public partial class MainForm : Form
         _screen6 = new Screen6_SubstitutesLevelUp(NavigateTo);
         _screen7 = new Screen7_Progress(NavigateTo);
         _screen8 = new Screen8_SavedPlans(NavigateTo);
-        _screen9 = new Screen9_PerformanceLab(NavigateTo);
-        _screen10 = new Screen10_DsaToolsLab(NavigateTo);
     }
 
     public void NavigateTo(string screenName)
@@ -368,23 +360,19 @@ public partial class MainForm : Form
             "Substitutes and Level-Up" => _screen6,
             "Progress" => _screen7,
             "Saved Plans" => _screen8,
-            "Performance Lab" => _screen9,
-            "DSA Tools & Reports" => _screen10,
             _ => _screen2
         };
 
         _lblTopTitle.Text = screenName switch
         {
             "Welcome & Profile" => "My Profile & Fitness Setup",
-            "Dashboard" => "Dashboard Overview & Adaptive Health Metrics",
-            "Weekly Plan" => "Weekly Schedule & Periodized Workout Plan",
-            "Today's Workout" => "Guided Workout Session & Real-Time Player",
-            "Exercise Library" => "Exercise Library & Form Instruction Guide",
-            "Substitutes and Level-Up" => "Progression Graph, MST, Topo Sort & BFS Substitutes",
-            "Progress" => "Progress Tracker & Streak Analytics",
-            "Saved Plans" => "Saved Plans Storage (BST, ArrayBST, AVL, RB-Tree & Skip List)",
-            "Performance Lab" => "Algorithm Performance Lab & Empirical Big-O Benchmarks",
-            "DSA Tools & Reports" => "Mini Excel, Matrix Analyzer, Web Scraper & Formal Reports",
+            "Dashboard" => "Dashboard Overview & Health Metrics",
+            "Weekly Plan" => "Weekly Schedule & Workout Plan",
+            "Today's Workout" => "Guided Workout Session",
+            "Exercise Library" => "Exercise Library & Form Guides",
+            "Substitutes and Level-Up" => "Smart Exercise Swaps & Level-Up Roadmap",
+            "Progress" => "Progress Tracker & Workout History",
+            "Saved Plans" => "Saved Workout Plans & Routines",
             _ => screenName
         };
 
@@ -439,12 +427,6 @@ public partial class MainForm : Form
                 break;
             case "Saved Plans":
                 _screen8.RefreshData();
-                break;
-            case "Performance Lab":
-                _screen9.RefreshData();
-                break;
-            case "DSA Tools & Reports":
-                _screen10.RefreshData();
                 break;
         }
     }

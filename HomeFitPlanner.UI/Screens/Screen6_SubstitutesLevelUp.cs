@@ -24,9 +24,6 @@ public class Screen6_SubstitutesLevelUp : UserControl
     private ListBox _lstLevelPath = null!;
     private Label _lblLevelSummary = null!;
 
-    private ListBox _lstGraphLab = null!;
-    private Label _lblGraphLabSummary = null!;
-
     private GraphRenderer _graphRenderer = null!;
 
     public Screen6_SubstitutesLevelUp(Action<string> navigateAction)
@@ -43,8 +40,8 @@ public class Screen6_SubstitutesLevelUp : UserControl
         AutoScroll = true;
 
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 48) };
-        var lblTitle = new Label { Text = "Exercise Relationships: Substitutes, Level-Up & Graph Algorithms", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 0), AutoSize = true };
-        var lblNotice = new Label { Text = "Graph Engine: Adjacency List + Adjacency Matrix | BFS, DFS, Topological Sort, SCC, Kruskal/Prim MST, Dijkstra & Bellman-Ford", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(2, 26), AutoSize = true };
+        var lblTitle = new Label { Text = "Smart Exercise Swaps & Progression Roadmap", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 0), AutoSize = true };
+        var lblNotice = new Label { Text = "Find joint-friendly alternatives matched to your equipment, or build a step-by-step path to harder moves.", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(2, 26), AutoSize = true };
         headerPanel.Controls.Add(lblTitle);
         headerPanel.Controls.Add(lblNotice);
         Controls.Add(headerPanel);
@@ -57,8 +54,8 @@ public class Screen6_SubstitutesLevelUp : UserControl
             Font = UITheme.SubtitleFont
         };
 
-        // Tab 1: Substitutes Finder (BFS)
-        var tabSub = new TabPage("🔄 Find Substitutes (BFS)") { BackColor = Color.White };
+        // Tab 1: Substitutes Finder
+        var tabSub = new TabPage("🔄 Find Safe Swaps") { BackColor = Color.White };
         var lblSubPick = new Label { Text = "Select exercise you cannot do or wish to swap:", Location = new Point(16, 15), AutoSize = true, Font = UITheme.BodyFont };
         _cmbSubExercise = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 38), Size = new Size(390, 24), Font = UITheme.BodyFont };
         _cmbSubExercise.SelectedIndexChanged += (s, e) => FindSubstitutes();
@@ -68,7 +65,7 @@ public class Screen6_SubstitutesLevelUp : UserControl
 
         _lblSubReason = new Label
         {
-            Text = "Breadth-First Search (BFS) explores neighboring graph vertices layer-by-layer to discover closest movement patterns.",
+            Text = "Discovers joint-friendly exercises targeting the same muscle group with your available equipment.",
             Font = UITheme.SmallFont,
             ForeColor = UITheme.TextMuted,
             Location = new Point(16, 380),
@@ -78,23 +75,23 @@ public class Screen6_SubstitutesLevelUp : UserControl
         tabSub.Controls.AddRange(new Control[] { lblSubPick, _cmbSubExercise, lblSubResults, _lstSubstitutes, _lblSubReason });
         _tabControl.TabPages.Add(tabSub);
 
-        // Tab 2: Level-Up Progression (Dijkstra)
-        var tabLevel = new TabPage("🚀 Level-Up Path (Dijkstra)") { BackColor = Color.White };
+        // Tab 2: Level-Up Progression
+        var tabLevel = new TabPage("🚀 Level-Up Roadmap") { BackColor = Color.White };
         var lblStart = new Label { Text = "Starting Exercise (e.g. Wall Push-up):", Location = new Point(16, 15), AutoSize = true, Font = UITheme.BodyFont };
         _cmbLevelStart = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 38), Size = new Size(390, 24), Font = UITheme.BodyFont };
 
         var lblTarget = new Label { Text = "Target Goal (e.g. Standard Push-up):", Location = new Point(16, 75), AutoSize = true, Font = UITheme.BodyFont };
         _cmbLevelTarget = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 98), Size = new Size(390, 24), Font = UITheme.BodyFont };
 
-        var btnFindPath = UITheme.CreatePrimaryButton("Find Optimal Progression Path", 16, 135, 260, 36);
+        var btnFindPath = UITheme.CreatePrimaryButton("Build Step-by-Step Roadmap", 16, 135, 260, 36);
         btnFindPath.Click += (s, e) => CalculateLevelUpPath();
 
-        var lblPathResult = new Label { Text = "Shortest Difficulty Progression Chain:", Location = new Point(16, 185), AutoSize = true, Font = UITheme.SubtitleFont, ForeColor = UITheme.Secondary };
+        var lblPathResult = new Label { Text = "Recommended Progression Steps:", Location = new Point(16, 185), AutoSize = true, Font = UITheme.SubtitleFont, ForeColor = UITheme.Secondary };
         _lstLevelPath = new ListBox { Location = new Point(16, 210), Size = new Size(390, 180), Font = UITheme.BodyFont, ItemHeight = 24 };
 
         _lblLevelSummary = new Label
         {
-            Text = "Dijkstra's Algorithm finds the minimum total difficulty jump between movements.",
+            Text = "Finds the smoothest step-by-step progression from beginner movements to your target goal.",
             Font = UITheme.SmallFont,
             ForeColor = UITheme.TextMuted,
             Location = new Point(16, 400),
@@ -104,34 +101,11 @@ public class Screen6_SubstitutesLevelUp : UserControl
         tabLevel.Controls.AddRange(new Control[] { lblStart, _cmbLevelStart, lblTarget, _cmbLevelTarget, btnFindPath, lblPathResult, _lstLevelPath, _lblLevelSummary });
         _tabControl.TabPages.Add(tabLevel);
 
-        // Tab 3: Topological Sort, SCC, MST, Adjacency Matrix
-        var tabLab = new TabPage("🧩 MST / Topo / SCC") { BackColor = Color.White };
-        var btnRunTopo = UITheme.CreatePrimaryButton("Topological Order", 12, 14, 130, 32);
-        btnRunTopo.Click += (s, e) => ShowTopologicalOrder();
-
-        var btnRunMst = UITheme.CreateSecondaryButton("Kruskal & Prim MST", 148, 14, 140, 32);
-        btnRunMst.Click += (s, e) => ShowMstAndMatrix();
-
-        var btnRunScc = UITheme.CreateSecondaryButton("Kosaraju SCC", 294, 14, 120, 32);
-        btnRunScc.Click += (s, e) => ShowStronglyConnectedComponents();
-
-        _lstGraphLab = new ListBox { Location = new Point(12, 56), Size = new Size(404, 340), Font = UITheme.SmallFont, ItemHeight = 20 };
-        _lblGraphLabSummary = new Label
-        {
-            Text = "Run Topological Sort, Minimum Spanning Tree (Prim/Kruskal), or Strongly Connected Components.",
-            Font = UITheme.SmallFont,
-            ForeColor = UITheme.TextMuted,
-            Location = new Point(12, 404),
-            Size = new Size(404, 65)
-        };
-        tabLab.Controls.AddRange(new Control[] { btnRunTopo, btnRunMst, btnRunScc, _lstGraphLab, _lblGraphLabSummary });
-        _tabControl.TabPages.Add(tabLab);
-
         Controls.Add(_tabControl);
 
-        // Right Panel: Interactive GDI+ Graph Canvas
+        // Right Panel: Interactive Movement Map
         var pnlGraphCard = UITheme.CreateCard(475, 65, 499, 520);
-        var lblGraphTitle = new Label { Text = "EXERCISE RELATIONSHIP GRAPH (GDI+ VISUALIZATION)", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(14, 12), AutoSize = true };
+        var lblGraphTitle = new Label { Text = "EXERCISE SWAP & PROGRESSION MAP", Font = UITheme.SmallFont, ForeColor = UITheme.Primary, Location = new Point(14, 12), AutoSize = true };
 
         _graphRenderer = new GraphRenderer
         {
@@ -210,7 +184,7 @@ public class Screen6_SubstitutesLevelUp : UserControl
             }
         }
 
-        _lblSubReason.Text = $"BFS discovered {substitutes.Count} valid substitutes in the {currentEx.MuscleGroup} family matching your equipment and limitations.";
+        _lblSubReason.Text = $"Found {substitutes.Count} safe alternatives in the {currentEx.MuscleGroup} group matching your equipment and comfort settings.";
         _graphRenderer.SetGraph(_dataManager.ExerciseProgressionGraph, substitutes: substitutes, selected: selectedName);
     }
 
@@ -222,14 +196,13 @@ public class Screen6_SubstitutesLevelUp : UserControl
         if (string.IsNullOrEmpty(start) || string.IsNullOrEmpty(target)) return;
 
         var result = GraphAlgorithms.Dijkstra(_dataManager.ExerciseProgressionGraph, start, target);
-        var bfResult = GraphAlgorithms.BellmanFord(_dataManager.ExerciseProgressionGraph, start, target);
 
         _lstLevelPath.Items.Clear();
 
         if (!result.IsReachable)
         {
             _lstLevelPath.Items.Add("No direct progression path exists between these movements.");
-            _lblLevelSummary.Text = "Disconnected components in graph.";
+            _lblLevelSummary.Text = "Try picking two exercises that train a similar movement pattern.";
             _graphRenderer.SetGraph(_dataManager.ExerciseProgressionGraph);
             return;
         }
@@ -239,54 +212,8 @@ public class Screen6_SubstitutesLevelUp : UserControl
             _lstLevelPath.Items.Add(result.StepDescriptions[i]);
         }
 
-        _lblLevelSummary.Text = $"Dijkstra: {result.Path.Count} steps (weight {result.TotalDistance:F1}) | Bellman-Ford verified weight: {bfResult.TotalDistance:F1}.";
+        _lblLevelSummary.Text = $"Your {result.Path.Count}-step progression roadmap (total difficulty step: {result.TotalDistance:F0}).";
         _graphRenderer.SetGraph(_dataManager.ExerciseProgressionGraph, path: result.Path);
-    }
-
-    private void ShowTopologicalOrder()
-    {
-        var (order, hasCycle) = GraphAlgorithms.TopologicalSort(_dataManager.ExercisePrerequisiteDag);
-        _lstGraphLab.Items.Clear();
-        _lstGraphLab.Items.Add($"--- Topological Order ({order.Count} vertices, Cycle={hasCycle}) ---");
-        for (int i = 0; i < order.Count; i++)
-        {
-            _lstGraphLab.Items.Add($"{i + 1}. {order[i]}");
-        }
-        _lblGraphLabSummary.Text = $"Kahn's Topological Sort ordered {order.Count} prerequisite progression nodes in O(V + E) time.";
-    }
-
-    private void ShowMstAndMatrix()
-    {
-        var kruskal = GraphAlgorithms.MinimumSpanningTreeKruskal(_dataManager.ExerciseProgressionGraph);
-        var prim = GraphAlgorithms.MinimumSpanningTreePrim(_dataManager.ExerciseProgressionGraph);
-        var adjMatrix = _dataManager.ExerciseProgressionGraph.ToAdjacencyMatrix();
-        var floyd = GraphAlgorithms.FloydWarshall(_dataManager.ExerciseProgressionGraph);
-
-        _lstGraphLab.Items.Clear();
-        _lstGraphLab.Items.Add($"Kruskal MST: {kruskal.Edges.Count} edges, Total Weight = {kruskal.TotalWeight:F1}");
-        _lstGraphLab.Items.Add($"Prim MST   : {prim.Edges.Count} edges, Total Weight = {prim.TotalWeight:F1}");
-        _lstGraphLab.Items.Add($"Adj Matrix : {adjMatrix.Rows}x{adjMatrix.Cols} (Symmetric={adjMatrix.IsSymmetric()})");
-        _lstGraphLab.Items.Add($"Floyd-Warshall All-Pairs Matrix: {floyd.Rows}x{floyd.Cols}");
-        _lstGraphLab.Items.Add("--- Sample MST Progression Edges ---");
-        for (int i = 0; i < Math.Min(25, kruskal.Edges.Count); i++)
-        {
-            var e = kruskal.Edges[i];
-            _lstGraphLab.Items.Add($"{e.From} --({e.Weight:F1})-- {e.To}");
-        }
-        _lblGraphLabSummary.Text = $"MST minimizes total difficulty transition cost across exercises. Adjacency Matrix & Floyd-Warshall computed.";
-    }
-
-    private void ShowStronglyConnectedComponents()
-    {
-        var sccs = GraphAlgorithms.FindStronglyConnectedComponents(_dataManager.ExercisePrerequisiteDag);
-        _lstGraphLab.Items.Clear();
-        _lstGraphLab.Items.Add($"--- Kosaraju SCCs on Prerequisite DAG ({sccs.Count} components) ---");
-        for (int i = 0; i < Math.Min(30, sccs.Count); i++)
-        {
-            string members = string.Join(", ", sccs[i].ToArray());
-            _lstGraphLab.Items.Add($"SCC #{i + 1} (size {sccs[i].Count}): {members}");
-        }
-        _lblGraphLabSummary.Text = $"Kosaraju's two-pass DFS identified {sccs.Count} strongly connected components in O(V + E) time.";
     }
 }
 

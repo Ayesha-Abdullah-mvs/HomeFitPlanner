@@ -45,7 +45,7 @@ public class GraphRenderer : Control
         {
             using var font = new Font("Segoe UI", 11);
             using var brush = new SolidBrush(Color.Gray);
-            g.DrawString("Select exercises to view progression graph.", font, brush, new PointF(20, 20));
+            g.DrawString("Select an exercise to view safe swaps & progression.", font, brush, new PointF(20, 20));
             return;
         }
 
@@ -92,10 +92,7 @@ public class GraphRenderer : Control
                     Pen activePen = isPath ? pathPen : (isSub ? subPen : edgePen);
                     g.DrawLine(activePen, pt1, pt2);
 
-                    // Draw weight label in middle
-                    float mx = (pt1.X + pt2.X) / 2;
-                    float my = (pt1.Y + pt2.Y) / 2;
-                    g.DrawString($"w:{edge.Weight:F1}", weightFont, textBrush, mx, my);
+                    // Draw connection line cleanly
                 }
             }
         }

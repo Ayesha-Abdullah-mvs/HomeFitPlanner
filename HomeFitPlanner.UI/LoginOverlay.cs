@@ -133,7 +133,7 @@ public class LoginOverlay : Form
 
         Controls.Add(new Label
         {
-            Text = "DSA Final Project  —  Institute of Data Science, UET Lahore",
+            Text = "HomeFit Planner  —  Personalized Home Fitness",
             Font = new Font("Segoe UI", 7.5f),
             ForeColor = Color.FromArgb(60, 70, 90),
             AutoSize = true,

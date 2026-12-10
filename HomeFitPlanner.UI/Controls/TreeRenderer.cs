@@ -52,8 +52,8 @@ public class TreeRenderer : Control
         using var textBrush = new SolidBrush(Color.FromArgb(15, 23, 42));
 
         string title = _isAvl
-            ? $"Self-Balancing AVL Tree (Height: {_treeHeight}, Strictly Balanced O(log N))"
-            : $"Plain Binary Search Tree (Height: {_treeHeight}, Ordered by Duration)";
+            ? "Balanced Routine Map (Organized by Duration)"
+            : "Saved Routines Map (Ordered by Duration)";
         g.DrawString(title, titleFont, textBrush, 15, 12);
 
         if (!_isAvl && _bstRoot != null)
@@ -68,7 +68,7 @@ public class TreeRenderer : Control
         {
             using var emptyFont = new Font("Segoe UI", 9.5f);
             using var emptyBrush = new SolidBrush(Color.Gray);
-            g.DrawString("No plans saved yet. Save a weekly plan to visualize its node placement in the tree.", emptyFont, emptyBrush, 15, 45);
+            g.DrawString("No plans saved yet. Save a weekly plan to see it appear here.", emptyFont, emptyBrush, 15, 45);
         }
     }
 
@@ -145,10 +145,11 @@ public class TreeRenderer : Control
         var sf = new StringFormat { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center };
         g.DrawString($"{node.Key}m", numFont, whiteBrush, rect, sf);
 
-        // Height badge below node
+        // Plan name below node
         using var labelFont = new Font("Segoe UI", 7.5f);
         using var labelBrush = new SolidBrush(Color.FromArgb(30, 41, 59));
-        g.DrawString($"h:{node.Height} | {node.Value.PlanName}", labelFont, labelBrush, x, y + nodeRadius + 3, sf);
+        string name = node.Value.PlanName.Length > 12 ? node.Value.PlanName.Substring(0, 10) + ".." : node.Value.PlanName;
+        g.DrawString(name, labelFont, labelBrush, x, y + nodeRadius + 3, sf);
     }
 }
 
