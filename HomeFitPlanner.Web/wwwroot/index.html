@@ -398,8 +398,63 @@
     }
     /* text-muted in raspberry light theme */
     [data-theme="raspberry"] .text-gray-400,
-    [data-theme="raspberry"] .text-gray-500 {
+    [data-theme="raspberry"] .text-gray-500,
+    [data-theme="raspberry"] .text-slate-400,
+    [data-theme="raspberry"] .text-slate-500,
+    [data-theme="raspberry"] .text-slate-600,
+    [data-theme="raspberry"] .text-zinc-400,
+    [data-theme="raspberry"] .text-zinc-500 {
       color: #7A5868 !important;
+    }
+    /* slightly lighter muted — sub-labels, hints */
+    [data-theme="raspberry"] .text-slate-100,
+    [data-theme="raspberry"] .text-slate-200,
+    [data-theme="raspberry"] .text-slate-300 {
+      color: #3D1E2A !important;
+    }
+    /* Coloured stat values — keep visible on light bg */
+    [data-theme="raspberry"] .text-violet-400 { color: #7C3AED !important; }
+    [data-theme="raspberry"] .text-orange-400 { color: #C2410C !important; }
+    [data-theme="raspberry"] .text-emerald-400 { color: #047857 !important; }
+    [data-theme="raspberry"] .text-blue-400 { color: #1D4ED8 !important; }
+    [data-theme="raspberry"] .text-amber-400,
+    [data-theme="raspberry"] .text-yellow-400 { color: #92400E !important; }
+
+    /* ── Login / Auth page specific overrides ── */
+    [data-theme="raspberry"] .afc-title,
+    [data-theme="raspberry"] .auth-headline,
+    [data-theme="raspberry"] .auth-logo-name,
+    [data-theme="raspberry"] .auth-form-heading {
+      color: #1A1014 !important;
+    }
+    [data-theme="raspberry"] .auth-label {
+      color: #7A5868 !important;
+    }
+    [data-theme="raspberry"] .auth-input {
+      color: #1A1014 !important;
+      background: #FFFFFF !important;
+      border-color: #D8C0CC !important;
+    }
+    [data-theme="raspberry"] .auth-input::placeholder {
+      color: #B090A0 !important;
+    }
+    /* Feature card background on login page */
+    [data-theme="raspberry"] .afc {
+      background: linear-gradient(135deg, #FFF5F8 0%, #FFFFFF 50%, #FFF5F8 100%) !important;
+      border-color: #E0C8D4 !important;
+    }
+    [data-theme="raspberry"] .afc-icon {
+      background: rgba(212,21,90,0.08) !important;
+      border-color: rgba(212,21,90,0.22) !important;
+    }
+    /* Right auth panel */
+    [data-theme="raspberry"] #auth-right-panel {
+      background: linear-gradient(160deg, #F5EFF2 0%, #FAF7F8 100%) !important;
+      border-left-color: #DDC8D2 !important;
+    }
+    /* Left auth panel */
+    [data-theme="raspberry"] .auth-left-panel {
+      background: linear-gradient(145deg, #F2EDF0 0%, #FAF7F8 100%) !important;
     }
 
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -595,6 +650,53 @@
     /* ── Scanline overlay too dark on light bg — hide it ── */
     [data-theme="raspberry"] body::before {
       display: none;
+    }
+
+    /* ── Weekly plan day cards (dark pill tabs at top) ── */
+    [data-theme="raspberry"] [class*="bg-\[color-mix\(in_srgb,var\(--card\)_85"] {
+      background-color: var(--card) !important;
+    }
+
+    /* ── All remaining hardcoded text-[#d1d5db] in tables, descriptions ── */
+    [data-theme="raspberry"] .text-\[#d1d5db\] {
+      color: #3D1E2A !important;
+    }
+
+    /* ── bg-emerald-950, bg-gradient dark modals ── */
+    [data-theme="raspberry"] [class*="bg-emerald-950"],
+    [data-theme="raspberry"] [class*="bg-gradient-to-b"][class*="from-slate-9"],
+    [data-theme="raspberry"] [class*="bg-slate-950"] {
+      background: var(--surface) !important;
+      border-color: var(--border) !important;
+    }
+    [data-theme="raspberry"] [class*="text-emerald-200"] {
+      color: #047857 !important;
+    }
+    [data-theme="raspberry"] [class*="text-emerald-400"] {
+      color: #047857 !important;
+    }
+
+    /* ── Timer ring track circle ── */
+    [data-theme="raspberry"] .text-\[#181924\] {
+      color: #EDD8E0 !important;
+    }
+
+    /* ── Search icon inside input ── */
+    [data-theme="raspberry"] .text-slate-500 svg,
+    [data-theme="raspberry"] .text-slate-500 {
+      color: #9A7080 !important;
+    }
+
+    /* ── violet-600 (Filter Range button, save plan button) → accent ── */
+    [data-theme="raspberry"] .bg-violet-600,
+    [data-theme="raspberry"] [class*="bg-violet-6"],
+    [data-theme="raspberry"] [class*="hover:bg-violet-5"] {
+      background-color: var(--accent) !important;
+    }
+
+    /* ── Any remaining text that uses text-white inside buttons/badges ── */
+    [data-theme="raspberry"] button.text-white:not(.nav-btn):not([class*="bg-"]) {
+      color: #1A1014 !important;
     }
   </style>
 </head>
