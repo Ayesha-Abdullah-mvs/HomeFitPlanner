@@ -665,7 +665,8 @@
     /* ── bg-emerald-950, bg-gradient dark modals ── */
     [data-theme="raspberry"] [class*="bg-emerald-950"],
     [data-theme="raspberry"] [class*="bg-gradient-to-b"][class*="from-slate-9"],
-    [data-theme="raspberry"] [class*="bg-slate-950"] {
+    [data-theme="raspberry"] [class*="bg-slate-950"],
+    [data-theme="raspberry"] #modal-swap > div {
       background: var(--surface) !important;
       border-color: var(--border) !important;
     }
@@ -1965,16 +1966,57 @@
   </div>
 
   <!-- Swap Exercise Modal -->
-  <div id="modal-swap" class="fixed inset-0 bg-[color-mix(in_srgb,var(--bg)_85%,transparent)] backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-    <div class="bg-[var(--surface)] border border-[var(--border)] rounded-3xl p-6 max-w-md w-full shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-[var(--border)] pb-3">
-        <h4 class="font-bold text-sm text-white">Select Joint-Safe Alternative</h4>
-        <button onclick="closeModal('modal-swap')" class="text-[var(--text-muted)] hover:text-white text-lg">✕</button>
+  <div id="modal-swap" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border border-[color-mix(in_srgb,var(--border)_85%,transparent)] rounded-[28px] p-6 max-w-lg w-full shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200">
+
+      <!-- Header -->
+      <div class="flex items-start justify-between border-b border-[var(--border)] pb-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-[color-mix(in_srgb,var(--accent)_18%,transparent)] text-[var(--accent)] flex items-center justify-center shrink-0 shadow-inner">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </div>
+          <div>
+            <h4 id="modal-swap-title" class="font-bold text-sm text-white">Swap Exercise</h4>
+            <p id="modal-swap-prompt" class="text-[11px] text-[var(--text-muted)] mt-0.5">Choose a replacement from the library</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-swap')" class="text-[var(--text-muted)] hover:text-white text-lg leading-none mt-0.5 cursor-pointer">✕</button>
       </div>
-      <p id="modal-swap-prompt" class="text-xs text-[#d1d5db]">Choose a compatible movement substitute for this day:</p>
-      <div id="modal-swap-list" class="space-y-2 max-h-60 overflow-y-auto pr-1 text-xs">
-        <!-- Rendered dynamically with instructions -->
+
+      <!-- Suggested / relevant section -->
+      <div>
+        <p class="text-[10px] font-black uppercase tracking-widest text-[var(--accent)] mb-2">Suggested Replacements</p>
+        <div id="modal-swap-suggested" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
       </div>
+
+      <!-- Divider -->
+      <div class="border-t border-[var(--border)]"></div>
+
+      <!-- Full library search -->
+      <div>
+        <p class="text-[10px] font-black uppercase tracking-widest text-[var(--text-muted)] mb-2">Or search all exercises</p>
+        <div class="flex gap-2 mb-3">
+          <div class="relative flex-1">
+            <span class="absolute left-3 top-2.5 text-[var(--text-muted)]"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg></span>
+            <input id="modal-swap-search" type="text" placeholder="Search by name or muscle..." oninput="filterSwapExercises()"
+              class="w-full pl-8 pr-3 py-2 rounded-xl text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--text-muted)] outline-none focus:border-[var(--accent)]">
+          </div>
+          <select id="modal-swap-muscle" onchange="filterSwapExercises()"
+            class="px-2 py-2 rounded-xl text-xs border border-[var(--border)] bg-[var(--card)] text-[var(--text-muted)] outline-none focus:border-[var(--accent)]">
+            <option value="All">All Muscles</option>
+            <option value="Chest">Chest</option>
+            <option value="Arms">Arms</option>
+            <option value="Back">Back</option>
+            <option value="Legs">Legs</option>
+            <option value="Glutes">Glutes</option>
+            <option value="Core">Core</option>
+            <option value="Shoulders">Shoulders</option>
+            <option value="FullBody">Full Body</option>
+          </select>
+        </div>
+        <div id="modal-swap-list" class="space-y-1.5 max-h-52 overflow-y-auto pr-1"></div>
+      </div>
+
     </div>
   </div>
 
@@ -3181,37 +3223,142 @@ function removeExerciseFromDay(eIdx) {
   }
 }
 
+// =========================================================================
+// SWAP EXERCISE — full library search + smart suggestions
+// =========================================================================
+let _swapTargetIdx = -1; // exercise index in the day being swapped
+
+function computeLocalSubstitutes(currentName, profile) {
+  const current = EXERCISE_DB.find(e => e.name === currentName);
+  if (!current) return EXERCISE_DB.filter(e => e.name !== currentName).slice(0, 8);
+
+  const hasKneeLimit  = profile && profile.hasKneeLimitation;
+  const hasBackLimit  = profile && profile.hasBackLimitation;
+
+  // Score every exercise in the DB relative to the current one
+  const scored = EXERCISE_DB
+    .filter(e => e.id !== current.id)
+    .filter(e => !(hasKneeLimit && e.stressesKnees))
+    .filter(e => !(hasBackLimit && e.stressesBack))
+    .map(e => {
+      let score = 0;
+      if (e.muscleGroup === current.muscleGroup) score += 40;      // same muscle group = highest weight
+      if (e.type === current.type) score += 20;                    // same type (Strength/Cardio/etc.)
+      if (e.difficulty === current.difficulty) score += 15;        // same difficulty
+      else if (Math.abs(e.difficulty - current.difficulty) === 1) score += 8; // adjacent difficulty
+      if (e.equipment === current.equipment) score += 10;          // same equipment
+      if (e.isHighImpact === current.isHighImpact) score += 5;     // same impact level
+      return { ex: e, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  return scored.map(s => s.ex);
+}
+
+function _buildSwapRow(ex, eIdx, isSuggested) {
+  const item = document.createElement('div');
+  const kneeBadge = ex.stressesKnees
+    ? '<span class="text-[10px] text-[var(--warn-text,#FCD34D)] font-bold">⚠ Knee</span>'
+    : '<span class="text-[10px] text-emerald-400 font-bold">✓ Knee Safe</span>';
+  const equipLabel = ex.equipment === 'None' ? 'Bodyweight' : ex.equipment;
+  const accentBorder = isSuggested ? 'border-[color-mix(in_srgb,var(--accent)_35%,transparent)]' : 'border-[var(--border)]';
+  item.className = `p-3 rounded-xl bg-[var(--card)] ${accentBorder} border flex items-center justify-between gap-3 hover:border-[var(--accent)] transition-all`;
+  const safeExName = (ex.name || '').replace(/'/g, "\\'");
+  item.innerHTML = `
+    <div class="space-y-0.5 min-w-0">
+      <div class="font-bold text-xs text-white flex items-center gap-1.5 flex-wrap">
+        ${ex.name}
+        <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[color-mix(in_srgb,var(--accent)_14%,transparent)] text-[var(--accent)]">★ ${ex.difficulty}</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
+        <span class="font-semibold">${ex.muscleGroupLabel || ex.muscleGroup}</span>
+        <span>·</span><span>${equipLabel}</span>
+        <span>·</span>${kneeBadge}
+      </div>
+    </div>
+    <button onclick="submitSwapExercise('${safeExName}', ${eIdx})"
+      class="shrink-0 px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-text)] text-xs font-bold transition-all cursor-pointer">
+      Swap
+    </button>`;
+  return item;
+}
+
+function filterSwapExercises() {
+  const search  = (document.getElementById('modal-swap-search')?.value  || '').toLowerCase().trim();
+  const muscle  = (document.getElementById('modal-swap-muscle')?.value  || 'All');
+  const eIdx    = _swapTargetIdx;
+
+  let filtered = EXERCISE_DB.filter(ex => {
+    if (muscle !== 'All' && ex.muscleGroup !== muscle) return false;
+    if (search && !ex.name.toLowerCase().includes(search) &&
+        !(ex.muscleGroupLabel || '').toLowerCase().includes(search) &&
+        !(ex.tips || '').toLowerCase().includes(search)) return false;
+    return true;
+  });
+
+  const list = document.getElementById('modal-swap-list');
+  if (!list) return;
+  list.innerHTML = '';
+  if (filtered.length === 0) {
+    list.innerHTML = `<div class="p-4 text-center text-[var(--text-muted)] text-xs">No exercises match your search.</div>`;
+    return;
+  }
+  filtered.forEach(ex => list.appendChild(_buildSwapRow(ex, eIdx, false)));
+}
+
 function openSwapModal(eIdx, currentName) {
-  document.getElementById('modal-swap-prompt').innerText = `Select safe substitute for '${currentName}':`;
-  const substitutes = computeLocalSubstitutes(currentName, state.profile);
+  _swapTargetIdx = eIdx;
+
+  // Update header text
+  document.getElementById('modal-swap-title').innerText  = `Swap: ${currentName}`;
+  document.getElementById('modal-swap-prompt').innerText = `Replacing exercise ${eIdx + 1} on ${state.plan?.days?.[state.selectedDayIndex]?.dayName || 'this day'}`;
+
+  // Reset search filters
+  const searchEl  = document.getElementById('modal-swap-search');
+  const muscleEl  = document.getElementById('modal-swap-muscle');
+  if (searchEl) searchEl.value = '';
+  if (muscleEl)  muscleEl.value = 'All';
+
+  // Build suggested list (same muscle group first, joint-safe)
+  const suggestions = computeLocalSubstitutes(currentName, state.profile).slice(0, 5);
+  const suggestedEl = document.getElementById('modal-swap-suggested');
+  suggestedEl.innerHTML = '';
+  if (suggestions.length === 0) {
+    suggestedEl.innerHTML = `<div class="text-xs text-[var(--text-muted)] px-1">No suggestions — browse the full library below.</div>`;
+  } else {
+    suggestions.forEach(ex => suggestedEl.appendChild(_buildSwapRow(ex, eIdx, true)));
+  }
+
+  // Build full library list (excluding current exercise)
+  const allFiltered = EXERCISE_DB.filter(e => e.name !== currentName);
   const list = document.getElementById('modal-swap-list');
   list.innerHTML = '';
-  if (substitutes.length === 0) {
-    list.innerHTML = `<div class="p-3 text-[var(--text-muted)]">No direct substitutes match your joint safety criteria.</div>`;
-  } else {
-    substitutes.forEach(sub => {
-      const btn = document.createElement('button');
-      btn.className = 'w-full p-2.5 rounded-xl bg-[var(--card)] hover:bg-[color-mix(in_srgb,var(--electric)_45%,transparent)] text-left text-white border border-[var(--border)] flex justify-between items-center';
-      btn.innerHTML = `<span>${sub.name} <span class="text-[var(--text-muted)] text-[10px]">[${sub.equipment}]</span></span> <span class="text-[var(--warn-text,#FCD34D)] text-[10px]">★ ${sub.difficulty}</span>`;
-      btn.onclick = () => {
-        _planUndoStack.push(JSON.stringify(state.plan));
-        _planRedoStack = [];
-        const day = state.plan.days[state.selectedDayIndex];
-        if (day && day.exercises && day.exercises[eIdx]) {
-          const newEx = EXERCISE_DB.find(e => e.name === sub.name);
-          if (newEx) {
-            day.exercises[eIdx] = { ...newEx, phase: day.exercises[eIdx].phase, instructions: newEx.instructions[0] || newEx.tips };
-          }
-        }
-        closeModal('modal-swap');
-        saveLocalPlan(state.plan);
-        renderPlanGrid();
-        enableUndoRedo(true, false);
-      };
-      list.appendChild(btn);
-    });
-  }
+  allFiltered.forEach(ex => list.appendChild(_buildSwapRow(ex, eIdx, false)));
+
   document.getElementById('modal-swap').classList.remove('hidden');
+}
+
+function submitSwapExercise(exerciseName, eIdx) {
+  const day = state.plan?.days?.[state.selectedDayIndex];
+  if (!day || !day.exercises || !day.exercises[eIdx]) {
+    showModalAlert('Error', 'Could not find the exercise to replace.', { icon: '!' });
+    return;
+  }
+  const newEx = EXERCISE_DB.find(e => e.name === exerciseName);
+  if (!newEx) {
+    showModalAlert('Error', 'Exercise not found in library.', { icon: '!' });
+    return;
+  }
+  _planUndoStack.push(JSON.stringify(state.plan));
+  _planRedoStack = [];
+  const oldPhase = day.exercises[eIdx].phase;
+  day.exercises[eIdx] = { ...newEx, phase: oldPhase, instructions: newEx.instructions[0] || newEx.tips };
+  closeModal('modal-swap');
+  saveLocalPlan(state.plan);
+  renderPlanGrid();
+  if (state.activeScreen === 'today-workout') setupPlayerSession();
+  enableUndoRedo(true, false);
+  showModalAlert('Exercise Swapped!', `Replaced with <strong>${exerciseName}</strong> in your ${day.dayName} session.`, { icon: '✓', badgeColor: 'bg-emerald-500/20 text-emerald-400' });
 }
 
 function openAddExerciseModal() {
