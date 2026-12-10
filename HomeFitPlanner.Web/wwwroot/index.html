@@ -401,6 +401,201 @@
     [data-theme="raspberry"] .text-gray-500 {
       color: #7A5868 !important;
     }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RASPBERRY LIGHT THEME — full override for all hardcoded dark elements
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    /* ── Sidebar nav hover: dark text, soft rose tint background ── */
+    [data-theme="raspberry"] .nav-btn:not(.active):hover {
+      background: rgba(212,21,90,0.07) !important;
+      color: #1A1014 !important;
+    }
+    [data-theme="raspberry"] .nav-btn:not(.active):hover svg,
+    [data-theme="raspberry"] .nav-btn:not(.active):hover span {
+      color: #1A1014 !important;
+    }
+    /* Nav text in sidebar (non-active) */
+    [data-theme="raspberry"] .nav-btn:not(.active) {
+      color: #3D1E2A !important;
+    }
+    [data-theme="raspberry"] .nav-btn:not(.active) svg,
+    [data-theme="raspberry"] .nav-btn:not(.active) span {
+      color: #3D1E2A !important;
+    }
+
+    /* ── All hardcoded dark card/panel backgrounds → white/light ── */
+    [data-theme="raspberry"] [class*="bg-slate-900"],
+    [data-theme="raspberry"] [class*="bg-slate-800"],
+    [data-theme="raspberry"] [class*="bg-\[#161722\]"],
+    [data-theme="raspberry"] [class*="bg-\[#12131C\]"],
+    [data-theme="raspberry"] [class*="bg-\[#181924\]"],
+    [data-theme="raspberry"] [class*="bg-\[#202230\]"] {
+      background-color: var(--card) !important;
+      border-color: var(--border) !important;
+    }
+
+    /* ── All hardcoded dark text → dark rose ── */
+    [data-theme="raspberry"] .text-\[#d1d5db\],
+    [data-theme="raspberry"] .text-slate-200,
+    [data-theme="raspberry"] .text-slate-300,
+    [data-theme="raspberry"] .text-white {
+      color: #1A1014 !important;
+    }
+
+    /* ── Top bar separators (slate-700 slashes) → visible on light bg ── */
+    [data-theme="raspberry"] .text-slate-700 {
+      color: #C8A8B4 !important;
+    }
+
+    /* ── Streak badge & top-bar avatar ── */
+    [data-theme="raspberry"] #streak-badge {
+      color: #1A1014 !important;
+    }
+    [data-theme="raspberry"] #top-bar-avatar-btn {
+      color: #3D1E2A !important;
+      border-color: #D8C0CC !important;
+    }
+
+    /* ── Top bar page title ── */
+    [data-theme="raspberry"] #top-title {
+      color: #1A1014 !important;
+    }
+
+    /* ── Sidebar: logo, username, "Personalized Workout AI" ── */
+    [data-theme="raspberry"] .nav-btn span,
+    [data-theme="raspberry"] #sidebar-username {
+      color: #1A1014 !important;
+    }
+
+    /* ── All cards using hardcoded dark hex backgrounds ── */
+    [data-theme="raspberry"] [style*="background:#1"],
+    [data-theme="raspberry"] [style*="background:#0"],
+    [data-theme="raspberry"] [style*="background: #1"],
+    [data-theme="raspberry"] [style*="background: #0"] {
+      background: var(--card) !important;
+    }
+
+    /* ── Cards using bg-gradient-to-r from-indigo / from-slate-9 (signup summary) ── */
+    [data-theme="raspberry"] .from-indigo-950\/80,
+    [data-theme="raspberry"] [class*="from-indigo-950"] {
+      --tw-gradient-from: #FFF0F5 !important;
+      --tw-gradient-to: #FAF0F3 !important;
+      background: linear-gradient(to right, #FFF0F5, #FAF0F3) !important;
+      border-color: var(--border) !important;
+    }
+
+    /* ── Confirm Profile button (indigo→teal gradient) → accent ── */
+    [data-theme="raspberry"] .from-indigo-600,
+    [data-theme="raspberry"] [class*="from-indigo-600"] {
+      background: linear-gradient(to right, var(--accent), #E8215F) !important;
+    }
+
+    /* ── Purple (#502BFB) buttons → accent ── */
+    [data-theme="raspberry"] [class*="bg-\[#502BFB\]"],
+    [data-theme="raspberry"] [class*="bg-\[#4320DF\]"],
+    [data-theme="raspberry"] [class*="hover:bg-\[#4320DF\]"] {
+      background-color: var(--accent) !important;
+    }
+
+    /* ── Workout player control buttons (bg-[#161722] etc.) ── */
+    [data-theme="raspberry"] [class*="bg-\[#161722\]"],
+    [data-theme="raspberry"] [class*="bg-\[#202230\]"],
+    [data-theme="raspberry"] [class*="bg-\[#12131C\]"],
+    [data-theme="raspberry"] [class*="bg-\[#181924\]"] {
+      background-color: var(--surface) !important;
+      color: #1A1014 !important;
+      border-color: var(--border) !important;
+    }
+
+    /* ── Progress bar track ── */
+    [data-theme="raspberry"] .bg-\[#181924\] {
+      background-color: #EDD8E0 !important;
+    }
+
+    /* ── bg-[var(--electric)] cards (Weekly Target, etc.) → accent ── */
+    [data-theme="raspberry"] [style*="background:var(--electric)"] {
+      background: var(--accent) !important;
+    }
+
+    /* ── teal-500 hardcoded classes (rest day icon, badges) → accent tones ── */
+    [data-theme="raspberry"] .bg-teal-500\/15,
+    [data-theme="raspberry"] .bg-teal-500\/20,
+    [data-theme="raspberry"] [class*="bg-teal"] {
+      background-color: rgba(212,21,90,0.08) !important;
+    }
+    [data-theme="raspberry"] .text-teal-300,
+    [data-theme="raspberry"] .text-teal-200,
+    [data-theme="raspberry"] [class*="text-teal"] {
+      color: var(--accent) !important;
+    }
+    [data-theme="raspberry"] .border-teal-500\/30,
+    [data-theme="raspberry"] [class*="border-teal"] {
+      border-color: rgba(212,21,90,0.3) !important;
+    }
+
+    /* ── bg-[var(--electric)] nav / pill buttons → accent ── */
+    [data-theme="raspberry"] [class*="bg-\[var\(--electric\)\]"] {
+      background-color: var(--accent) !important;
+    }
+    [data-theme="raspberry"] [class*="hover:bg-indigo-500"]:hover {
+      background-color: var(--accent-hover) !important;
+    }
+
+    /* ── Exercise library search bar bg ── */
+    [data-theme="raspberry"] [class*="bg-\[color-mix\(in_srgb,var\(--card\)_85"] {
+      background-color: var(--card) !important;
+      color: #1A1014 !important;
+    }
+
+    /* ── Signup form input text ── */
+    [data-theme="raspberry"] input,
+    [data-theme="raspberry"] select,
+    [data-theme="raspberry"] textarea {
+      color: #1A1014 !important;
+    }
+
+    /* ── text-white inside forms (labels, checkboxes) ── */
+    [data-theme="raspberry"] label.text-white,
+    [data-theme="raspberry"] label span.text-white,
+    [data-theme="raspberry"] .text-\[#d1d5db\] {
+      color: #1A1014 !important;
+    }
+
+    /* ── Disclaimer box ── */
+    [data-theme="raspberry"] #screen-welcome-profile [class*="bg-"] h4,
+    [data-theme="raspberry"] #screen-welcome-profile label {
+      color: #1A1014 !important;
+    }
+
+    /* ── text-slate-200 goal option labels (Build Muscle, Stay Fit etc.) ── */
+    [data-theme="raspberry"] .text-slate-200 {
+      color: #1A1014 !important;
+    }
+
+    /* ── Modal boxes ── */
+    [data-theme="raspberry"] .modal-box,
+    [data-theme="raspberry"] [id*="modal"] [class*="bg-\[var\(--surface\)\]"],
+    [data-theme="raspberry"] [id*="modal"] [class*="bg-surface"] {
+      background: var(--surface) !important;
+      color: #1A1014 !important;
+    }
+
+    /* ── Scrollbar track ── */
+    [data-theme="raspberry"] ::-webkit-scrollbar-track {
+      background: var(--surface);
+    }
+    [data-theme="raspberry"] ::-webkit-scrollbar-thumb {
+      background: #DDC8D2;
+    }
+    [data-theme="raspberry"] ::-webkit-scrollbar-thumb:hover {
+      background: var(--accent);
+    }
+
+    /* ── Scanline overlay too dark on light bg — hide it ── */
+    [data-theme="raspberry"] body::before {
+      display: none;
+    }
   </style>
 </head>
 <body class="h-full flex overflow-hidden font-sans antialiased" style="background:var(--bg);color:var(--text-base,#e2e8f0);">
