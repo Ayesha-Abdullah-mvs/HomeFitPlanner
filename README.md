@@ -11,7 +11,7 @@
 > **Course:** CSC 200L — Data Structures and Algorithms  
 > **Class:** Business Data Analytics | **Section:** (B) Fall 2025  
 > **Submitted to:** Mr. Muhammad Nazir  
-> **Developer:** Ayesha Abdullah  
+> **Developer:** Ayesha Abdullah (2025-BDA-58)
 > **Team:** Arooj Fatima (2025-BDA-93) · Zainab Azhar (2025-BDA-92) · Mozma Matloob (2025-BDA-65)
 
 ---
@@ -147,7 +147,7 @@ Metric cards (total sessions, total minutes, current streak, best streak) — al
 ### 8 — Saved Plans
 Bookmarked plans table. Exact and range-based duration search executed directly on the BST. Reload or delete plans. Canvas renders live BST node hierarchy.
 
-### 9 — AI Feedback & Insights *(new)*
+### 9 — AI Feedback & Insights
 A dedicated page powered by a from-scratch AI analysis engine built on real session log data:
 
 | AI Component | Algorithm | Output |
