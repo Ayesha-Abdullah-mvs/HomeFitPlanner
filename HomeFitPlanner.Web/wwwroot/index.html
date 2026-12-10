@@ -699,6 +699,82 @@
     [data-theme="raspberry"] button.text-white:not(.nav-btn):not([class*="bg-"]) {
       color: #1A1014 !important;
     }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RASPBERRY — additional small-text & sub-label visibility fixes
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    /* text-[9px] / text-[10px] / text-[11px] inline styles & utility classes */
+    [data-theme="raspberry"] [class*="text-[10px]"],
+    [data-theme="raspberry"] [class*="text-[9px]"],
+    [data-theme="raspberry"] [class*="text-[11px]"] {
+      color: #7A5868 !important;
+    }
+    /* But accent-coloured small text should stay accent */
+    [data-theme="raspberry"] [class*="text-[10px]"][class*="text-[var(--accent)]"],
+    [data-theme="raspberry"] [class*="text-[10px]"].text-\[var\(--accent\)\],
+    [data-theme="raspberry"] [class*="text-[10px]"].text-accent {
+      color: var(--accent) !important;
+    }
+    /* Progress table header row */
+    [data-theme="raspberry"] #screen-progress thead tr th,
+    [data-theme="raspberry"] #screen-progress thead tr {
+      color: #7A5868 !important;
+    }
+    /* History table data cells */
+    [data-theme="raspberry"] #prog-history-tbody td {
+      color: #3D1E2A !important;
+    }
+    /* Progress table plan name cell (was text-white) */
+    [data-theme="raspberry"] #prog-history-tbody td.font-medium {
+      color: #1A1014 !important;
+    }
+    /* "Bar Chart" label and other inline text-slate-500 on progress page */
+    [data-theme="raspberry"] #screen-progress .text-slate-500,
+    [data-theme="raspberry"] #screen-progress .text-slate-600 {
+      color: #7A5868 !important;
+    }
+    /* Exercise library card steps text */
+    [data-theme="raspberry"] .exercise-card p,
+    [data-theme="raspberry"] .exercise-card span,
+    [data-theme="raspberry"] [id*="screen-exercise"] p,
+    [data-theme="raspberry"] [id*="screen-exercise"] span {
+      color: #3D1E2A !important;
+    }
+    /* Guided workout step instructions (numbered list items) */
+    [data-theme="raspberry"] #screen-today-workout [class*="text-[var(--electric)]"],
+    [data-theme="raspberry"] #screen-today-workout .text-\[var\(--electric\)\] {
+      color: var(--electric) !important;
+    }
+    [data-theme="raspberry"] #screen-today-workout p,
+    [data-theme="raspberry"] #screen-today-workout li,
+    [data-theme="raspberry"] #screen-today-workout span:not([class*="text-[var(--accent)]"]):not([class*="bg-"]) {
+      color: #3D1E2A !important;
+    }
+    /* Weekly plan exercise list form cue text */
+    [data-theme="raspberry"] #screen-weekly-plan [class*="text-[#d1d5db]"],
+    [data-theme="raspberry"] #screen-weekly-plan .text-\[#d1d5db\] {
+      color: #3D1E2A !important;
+    }
+    /* "Form Cue:" label warn text */
+    [data-theme="raspberry"] [class*="text-[var(--warn-text"] {
+      color: #9A5500 !important;
+    }
+    /* Rating pill colours in table */
+    [data-theme="raspberry"] .text-emerald-400 { color: #047857 !important; }
+    [data-theme="raspberry"] .text-rose-400    { color: #BE123C !important; }
+    [data-theme="raspberry"] .text-sky-400     { color: #0369A1 !important; }
+    /* Stat card sub-label IDs */
+    [data-theme="raspberry"] #prog-adherence,
+    [data-theme="raspberry"] #prog-avg-session,
+    [data-theme="raspberry"] #prog-streak-sub,
+    [data-theme="raspberry"] #prog-best-sub {
+      color: #7A5868 !important;
+    }
+    /* "Sessions Completed" and "Body Weight Progression" chart card titles */
+    [data-theme="raspberry"] #screen-progress .text-xs.font-bold.text-white {
+      color: #1A1014 !important;
+    }
   </style>
 </head>
 <body class="h-full flex overflow-hidden font-sans antialiased" style="background:var(--bg);color:var(--text-base,#e2e8f0);">
@@ -1655,23 +1731,23 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
           <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-1">
             <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Total Workouts</p>
-            <p id="prog-total-workouts" class="text-2xl font-black text-[var(--accent)]">12 Done</p>
-            <p id="prog-adherence" class="text-[10px] text-slate-500">100% adherence</p>
+            <p id="prog-total-workouts" class="text-2xl font-black text-[var(--accent)]">0 Done</p>
+            <p id="prog-adherence" class="text-[10px] text-slate-500">No sessions yet</p>
           </div>
           <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-1">
             <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Minutes Trained</p>
-            <p id="prog-total-minutes" class="text-2xl font-black text-violet-400">360 Mins</p>
-            <p id="prog-avg-session" class="text-[10px] text-slate-500">Avg 30m / session</p>
+            <p id="prog-total-minutes" class="text-2xl font-black text-violet-400">0 Mins</p>
+            <p id="prog-avg-session" class="text-[10px] text-slate-500">—</p>
           </div>
           <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-1">
             <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Current Streak</p>
-            <p id="prog-current-streak" class="text-2xl font-black text-orange-400">🔥 3 Days</p>
-            <p class="text-[10px] text-slate-500">Keep it rolling!</p>
+            <p id="prog-current-streak" class="text-2xl font-black text-orange-400">🔥 0 Days</p>
+            <p id="prog-streak-sub" class="text-[10px] text-slate-500">Complete a workout to start!</p>
           </div>
           <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-1">
             <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">All-Time Best</p>
-            <p id="prog-best-streak" class="text-2xl font-black text-emerald-400">⭐ 5 Days</p>
-            <p class="text-[10px] text-slate-500">Personal Record</p>
+            <p id="prog-best-streak" class="text-2xl font-black text-emerald-400">⭐ 0 Days</p>
+            <p id="prog-best-sub" class="text-[10px] text-slate-500">Personal Record</p>
           </div>
         </div>
 
@@ -3086,7 +3162,15 @@ function renderPlanGrid() {
 
 function updateDashboardWorkoutCard() {
   if (!state.plan || !state.plan.days) return;
-  const activeDay = state.plan.days.find(d => d.exercises && d.exercises.length > 0) || state.plan.days[0];
+
+  // Map real calendar day to the plan day by matching day name
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const todayName = dayNames[new Date().getDay()]; // e.g. "Thursday"
+  // Try to match today's calendar name to a plan day; fall back to first workout day
+  let activeDay = state.plan.days.find(d => d.dayName === todayName && d.exercises && d.exercises.length > 0);
+  if (!activeDay) activeDay = state.plan.days.find(d => d.exercises && d.exercises.length > 0);
+  if (!activeDay) activeDay = state.plan.days[0];
+
   const titleEl = document.getElementById('dash-today-title');
   const descEl = document.getElementById('dash-today-desc');
   const sessLabel = document.getElementById('dash-today-session-label');
@@ -4249,6 +4333,10 @@ function renderProgressPage() {
   if (adh) adh.textContent = logs.length > 0 ? '100% adherence' : 'No sessions yet';
   const avg = document.getElementById('prog-avg-session');
   if (avg) avg.textContent = logs.length > 0 ? `Avg ${Math.round(logs.reduce((s, l) => s + (l.minutesTrained || 30), 0) / logs.length)}m / session` : '—';
+  const streakSub = document.getElementById('prog-streak-sub');
+  if (streakSub) streakSub.textContent = (p.currentStreak || 0) > 0 ? 'Keep it rolling!' : 'Complete a workout to start!';
+  const bestSub = document.getElementById('prog-best-sub');
+  if (bestSub) bestSub.textContent = (p.bestStreak || 0) > 0 ? 'Personal Record' : '—';
 
   // Bar chart — sessions per week built from actual progress logs
   const barContainer = document.getElementById('chart-sessions-bar');
@@ -4270,8 +4358,8 @@ function renderProgressPage() {
         <div class="w-full flex items-end justify-center">
           <div class="w-full max-w-[32px] rounded-t-md bg-accent/80 hover:bg-accent transition-colors" style="height:${Math.round((weekCounts[i] / max) * 80)}px"></div>
         </div>
-        <span class="text-[9px] text-slate-500">${weekCounts[i]}</span>
-        <span class="text-[9px] text-slate-600">${w}</span>
+        <span class="text-[9px] text-[var(--text-muted)]">${weekCounts[i]}</span>
+        <span class="text-[9px] text-[var(--text-muted)]">${w}</span>
       </div>`).join('');
   }
 
@@ -4297,7 +4385,8 @@ function renderProgressPage() {
       ctx.stroke();
       pts.forEach(pt => { ctx.fillStyle = '#a855f7'; ctx.beginPath(); ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2); ctx.fill(); });
     } else {
-      ctx.fillStyle = '#475569';
+      const isDark = document.documentElement.getAttribute('data-theme') !== 'raspberry';
+      ctx.fillStyle = isDark ? '#475569' : '#7A5868';
       ctx.font = '11px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.fillText('Log weight entries to see your trend', W / 2, H / 2);
