@@ -2518,7 +2518,7 @@ function generateLocalPlan(profile) {
       dayName,
       isRestDay: false,
       focusType,
-      focusDescription: `${focusType} Focus — ${dayName} Session`,
+      focusDescription: `${focusType} Focus`,
       exercises,
       totalMinutes: minutes
     };
@@ -2536,6 +2536,13 @@ function getLocalSavedPlans() {
 }
 function saveLocalSavedPlans(p) {
   localStorage.setItem('hfp_saved_plans', JSON.stringify(p));
+}
+
+/** Strip redundant day name from focusDescription (e.g. "Strength Focus — Monday Session" → "Strength Focus") */
+function cleanFocusDesc(desc, dayName) {
+  if (!desc) return '';
+  // Remove " — DayName Session" or " — DayName" suffixes
+  return desc.replace(new RegExp('\\s*[—–-]+\\s*' + dayName + '(\\s+Session)?', 'i'), '').trim();
 }
 
 function getLocalProfile() {
@@ -3249,12 +3256,11 @@ function renderPlanGrid() {
   if (!grid) return;
   grid.innerHTML = '';
 
-  // Compute today's index to show a TODAY badge (independent of the selected/highlighted card)
+  // Compute today's index for the ring highlight
   const todayIdx = getTodayDayIndex(plan);
 
   plan.days.forEach((day, idx) => {
     const isSelected = idx === state.selectedDayIndex;
-    const isToday = idx === todayIdx;
     let colorClass = 'border-[#252838] bg-[#101118]';
     let barColor = 'bg-slate-600';
     if (day.focusType === 'Strength') { colorClass = 'border-blue-900/40 bg-blue-950/20'; barColor = 'bg-blue-500'; }
@@ -3267,13 +3273,13 @@ function renderPlanGrid() {
 
     const hasExercises = (day.exercises && day.exercises.length > 0);
     const isRest = !hasExercises;
-    const todayBadge = isToday ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-[var(--accent)] text-black leading-none">TODAY</span>` : '';
+    const focusLabel = isRest ? 'Rest & Light Walk' : cleanFocusDesc(day.focusDescription, day.dayName);
 
     card.innerHTML = `
       <div>
         <div class="h-1.5 w-full rounded-full ${barColor} mb-2"></div>
-        <div class="font-bold text-xs text-white flex items-center gap-1">${day.dayName}${todayBadge}</div>
-        <div class="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-1">${isRest ? 'Rest & Light Walk' : day.focusDescription}</div>
+        <div class="font-bold text-xs text-white">${day.dayName}</div>
+        <div class="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-1">${focusLabel}</div>
       </div>
       <div class="text-[10px] font-semibold text-[var(--text-muted)] mt-2">
         ${isRest ? '0m' : `${day.totalMinutes}m (${day.exercises.length} moves)`}
@@ -3314,7 +3320,7 @@ function updateDashboardWorkoutCard() {
   const sessLabel = document.getElementById('dash-today-session-label');
   const isRestDay = !activeDay.exercises || activeDay.exercises.length === 0;
   if (titleEl && activeDay) {
-    titleEl.innerHTML = `<span class="font-serif font-black text-white">${activeDay.dayName}:</span> <span class="font-serif italic font-bold text-[var(--accent)]">${isRestDay ? 'Rest & Recovery' : (activeDay.focusDescription || 'Mixed Focus')}</span>`;
+    titleEl.innerHTML = `<span class="font-serif font-black text-white">${activeDay.dayName}:</span> <span class="font-serif italic font-bold text-[var(--accent)]">${isRestDay ? 'Rest & Recovery' : cleanFocusDesc(activeDay.focusDescription, activeDay.dayName)}</span>`;
   }
   if (sessLabel && activeDay) {
     sessLabel.innerText = isRestDay ? `${activeDay.dayName.toUpperCase()} — REST DAY` : `${activeDay.dayName.toUpperCase()} SESSION`;
@@ -3355,7 +3361,7 @@ function renderSelectedDayExercises() {
   const isRest = !hasExercises;
 
   const titleEl = document.getElementById('selected-day-title');
-  if (titleEl) titleEl.innerText = `${day.dayName}: ${isRest ? 'Rest & Recovery Day' : day.focusDescription}`;
+  if (titleEl) titleEl.innerText = `${day.dayName}: ${isRest ? 'Rest & Recovery Day' : cleanFocusDesc(day.focusDescription, day.dayName)}`;
   const metaEl = document.getElementById('selected-day-meta');
   if (metaEl) metaEl.innerText = isRest ? 'Scheduled rest day • Promotes recovery & joint protection.' : `Estimated session time: ~${day.totalMinutes} mins • ${day.exercises.length} exercises`;
 
@@ -3807,7 +3813,7 @@ function setupPlayerSession(targetDayIndex = null) {
   if (hasExercises) {
     if (activeState) activeState.classList.remove('hidden');
     if (restState) restState.classList.add('hidden');
-    if (titleEl) titleEl.innerText = `${day.dayName}: ${day.focusDescription || 'Full Body Routine'}`;
+    if (titleEl) titleEl.innerText = `${day.dayName}: ${cleanFocusDesc(day.focusDescription, day.dayName) || 'Full Body Routine'}`;
     if (badgeEl) { badgeEl.innerText = `ACTIVE WORKOUT SESSION • ${(day.focusType || 'TRAINING').toUpperCase()}`; badgeEl.className = 'text-xs uppercase font-extrabold tracking-wider text-emerald-400'; }
     if (dotEl) dotEl.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse';
     if (metaEl) metaEl.innerText = `${day.exercises.length} exercises • ~${day.totalMinutes || 30} mins • Guided Step-by-Step Session`;
