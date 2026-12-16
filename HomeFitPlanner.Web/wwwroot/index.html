@@ -2720,6 +2720,19 @@ window.addEventListener('DOMContentLoaded', () => {
   if (u) {
     state.currentUser = u;
     updateUserBadgeUI(u);
+    // Inject rich dummy data for Ayesha if she's already logged in (auto-login path)
+    injectDummyDataIfAyesha(u);
+    loadProgress();
+    // Re-read profile in case injection updated it (Ayesha's rich profile)
+    const updatedProf = localStorage.getItem(`hfp_profile_${u.id}`);
+    if (updatedProf) {
+      try {
+        const p = JSON.parse(updatedProf);
+        state.profile = p;
+        saveLocalProfile(p);
+        renderProfileToUI();
+      } catch(_) {}
+    }
     switchScreen('dashboard');
   } else {
     switchScreen('dashboard');
@@ -2853,11 +2866,26 @@ function authLoginSubmit(e) {
   }
   state.plan = userPlan;
   saveLocalPlan(userPlan);
+  // Set selected day to today before rendering
+  state.selectedDayIndex = getTodayDayIndex(userPlan);
   renderPlanGrid();
+
+  // Inject rich dummy data for the demo/analytics account BEFORE loading progress
+  injectDummyDataIfAyesha(user);
+
+  // Load progress (now has the injected data if Ayesha)
   loadProgress();
 
-  // Inject rich dummy data for the demo/analytics account
-  injectDummyDataIfAyesha(user);
+  // Re-read profile in case injection updated it (Ayesha's rich profile)
+  const updatedProf = localStorage.getItem(`hfp_profile_${user.id}`);
+  if (updatedProf) {
+    try {
+      const p = JSON.parse(updatedProf);
+      state.profile = p;
+      saveLocalProfile(p);
+      renderProfileToUI();
+    } catch(_) {}
+  }
 
   // Close the auth overlay and go to dashboard
   closeAuthOverlay();
@@ -3001,7 +3029,16 @@ function switchScreen(screenId) {
   document.getElementById('top-title').innerText = (titles[screenId] || 'HomeFit Planner').toUpperCase();
 
   if (screenId === 'auth') {}
-  if (screenId === 'today-workout') setupPlayerSession();
+  if (screenId === 'weekly-plan') {
+    // Always sync selected day to today when navigating to the plan page
+    if (state.plan) state.selectedDayIndex = getTodayDayIndex(state.plan);
+    renderPlanGrid();
+  }
+  if (screenId === 'today-workout') {
+    // Always start the guided session on today's day
+    if (state.plan) state.selectedDayIndex = getTodayDayIndex(state.plan);
+    setupPlayerSession();
+  }
   if (screenId === 'saved-plans') loadSavedPlans();
   if (screenId === 'progress') renderProgressPage();
   if (screenId === 'substitutes-levelup') initSubstitutes();
@@ -3176,7 +3213,23 @@ function loadPlan() {
     saveLocalPlan(plan);
   }
   state.plan = plan;
+  // Set selected day to today's real calendar day
+  state.selectedDayIndex = getTodayDayIndex(plan);
   renderPlanGrid();
+}
+
+/** Returns the plan day index that matches today's calendar weekday.
+ *  Falls back to the first workout day if today is a rest day. */
+function getTodayDayIndex(plan) {
+  if (!plan || !plan.days) return 0;
+  const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const todayName = dayNames[new Date().getDay()];
+  // Exact match first (including rest days — show today, not the next workout day)
+  const exact = plan.days.findIndex(d => d.dayName === todayName);
+  if (exact !== -1) return exact;
+  // Fallback: first workout day (plan doesn't have a day named after today, e.g. custom plan)
+  const firstWorkout = plan.days.findIndex(d => d.exercises && d.exercises.length > 0);
+  return firstWorkout !== -1 ? firstWorkout : 0;
 }
 
 function loadProgress() {
@@ -3196,8 +3249,12 @@ function renderPlanGrid() {
   if (!grid) return;
   grid.innerHTML = '';
 
+  // Compute today's index to show a TODAY badge (independent of the selected/highlighted card)
+  const todayIdx = getTodayDayIndex(plan);
+
   plan.days.forEach((day, idx) => {
     const isSelected = idx === state.selectedDayIndex;
+    const isToday = idx === todayIdx;
     let colorClass = 'border-[#252838] bg-[#101118]';
     let barColor = 'bg-slate-600';
     if (day.focusType === 'Strength') { colorClass = 'border-blue-900/40 bg-blue-950/20'; barColor = 'bg-blue-500'; }
@@ -3210,11 +3267,12 @@ function renderPlanGrid() {
 
     const hasExercises = (day.exercises && day.exercises.length > 0);
     const isRest = !hasExercises;
+    const todayBadge = isToday ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] font-black bg-[var(--accent)] text-black leading-none">TODAY</span>` : '';
 
     card.innerHTML = `
       <div>
         <div class="h-1.5 w-full rounded-full ${barColor} mb-2"></div>
-        <div class="font-bold text-xs text-white">${day.dayName}</div>
+        <div class="font-bold text-xs text-white flex items-center gap-1">${day.dayName}${todayBadge}</div>
         <div class="text-[11px] text-[var(--text-muted)] line-clamp-2 mt-1">${isRest ? 'Rest & Light Walk' : day.focusDescription}</div>
       </div>
       <div class="text-[10px] font-semibold text-[var(--text-muted)] mt-2">
@@ -3244,23 +3302,27 @@ function updateDashboardWorkoutCard() {
 
   // Map real calendar day to the plan day by matching day name
   const dayNames = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-  const todayName = dayNames[new Date().getDay()]; // e.g. "Thursday"
-  // Try to match today's calendar name to a plan day; fall back to first workout day
-  let activeDay = state.plan.days.find(d => d.dayName === todayName && d.exercises && d.exercises.length > 0);
+  const todayName = dayNames[new Date().getDay()]; // e.g. "Wednesday"
+  // Find the plan day whose name matches today's real calendar day (rest or workout)
+  let activeDay = state.plan.days.find(d => d.dayName === todayName);
+  // Only fall back if the plan has no day with that name at all (custom plans)
   if (!activeDay) activeDay = state.plan.days.find(d => d.exercises && d.exercises.length > 0);
   if (!activeDay) activeDay = state.plan.days[0];
 
   const titleEl = document.getElementById('dash-today-title');
   const descEl = document.getElementById('dash-today-desc');
   const sessLabel = document.getElementById('dash-today-session-label');
+  const isRestDay = !activeDay.exercises || activeDay.exercises.length === 0;
   if (titleEl && activeDay) {
-    titleEl.innerHTML = `<span class="font-serif font-black text-white">${activeDay.dayName}:</span> <span class="font-serif italic font-bold text-[var(--accent)]">${activeDay.focusDescription || 'Mixed Focus'}</span>`;
+    titleEl.innerHTML = `<span class="font-serif font-black text-white">${activeDay.dayName}:</span> <span class="font-serif italic font-bold text-[var(--accent)]">${isRestDay ? 'Rest & Recovery' : (activeDay.focusDescription || 'Mixed Focus')}</span>`;
   }
   if (sessLabel && activeDay) {
-    sessLabel.innerText = `${activeDay.dayName.toUpperCase()} SESSION`;
+    sessLabel.innerText = isRestDay ? `${activeDay.dayName.toUpperCase()} — REST DAY` : `${activeDay.dayName.toUpperCase()} SESSION`;
   }
   if (descEl && activeDay) {
-    descEl.innerText = `${activeDay.exercises ? activeDay.exercises.length : 6} exercises scheduled • Approx. ${activeDay.totalMinutes || 30} minutes • Guided step-by-step workout with clear form instructions.`;
+    descEl.innerText = isRestDay
+      ? 'Scheduled rest day. Light walking or gentle stretching recommended. Recovery is part of the program.'
+      : `${activeDay.exercises ? activeDay.exercises.length : 6} exercises scheduled • Approx. ${activeDay.totalMinutes || 30} minutes • Guided step-by-step workout with clear form instructions.`;
   }
   
   // Progress bar: count sessions actually completed this week from progress logs
@@ -3647,11 +3709,8 @@ function saveCurrentPlan() {
 
 function startSmartWorkout() {
   if (state.plan && state.plan.days) {
-    const curr = state.plan.days[state.selectedDayIndex];
-    if (!curr || !curr.exercises || curr.exercises.length === 0) {
-      const activeIdx = state.plan.days.findIndex(d => d.exercises && d.exercises.length > 0);
-      if (activeIdx !== -1) state.selectedDayIndex = activeIdx;
-    }
+    // Always navigate to today's day first; if today is a rest day, stay on it (player handles rest UI)
+    state.selectedDayIndex = getTodayDayIndex(state.plan);
   }
   switchScreen('today-workout');
 }
@@ -3713,13 +3772,16 @@ function renderPlayerDayPills() {
   const container = document.getElementById('player-day-pills');
   if (!container || !state.plan || !state.plan.days) return;
   container.innerHTML = '';
+  const todayIdx = getTodayDayIndex(state.plan);
   state.plan.days.forEach((d, idx) => {
     const isSelected = idx === state.selectedDayIndex;
+    const isToday = idx === todayIdx;
     const hasMoves = (d.exercises && d.exercises.length > 0);
     const shortName = d.dayName.substring(0, 3);
     const pill = document.createElement('button');
     pill.className = `px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${isSelected ? 'bg-[var(--electric)] text-white shadow-md shadow-[color-mix(in_srgb,var(--electric)_35%,transparent)] ring-2 ring-[color-mix(in_srgb,var(--electric)_55%,transparent)]' : 'bg-[color-mix(in_srgb,var(--card)_85%,transparent)] hover:bg-[var(--surface)] text-[#d1d5db] border border-[color-mix(in_srgb,var(--border)_70%,transparent)]'}`;
-    pill.innerHTML = `<span>${shortName}</span><span class="text-[10px] ${hasMoves ? (isSelected ? 'text-teal-200' : 'text-[var(--accent)]') : 'text-[var(--text-muted)]'}">${hasMoves ? `${d.exercises.length} moves` : 'Rest'}</span>`;
+    const todayDot = isToday ? `<span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] inline-block" title="Today"></span>` : '';
+    pill.innerHTML = `${todayDot}<span>${shortName}</span><span class="text-[10px] ${hasMoves ? (isSelected ? 'text-teal-200' : 'text-[var(--accent)]') : 'text-[var(--text-muted)]'}">${hasMoves ? `${d.exercises.length} moves` : 'Rest'}</span>`;
     pill.onclick = () => { setupPlayerSession(idx); renderPlanGrid(); };
     container.appendChild(pill);
   });
@@ -4394,8 +4456,14 @@ function renderSubsGraphView(current, subs) {
 // ANALYTICS & PROGRESS PAGE
 // =========================================================================
 function renderProgressPage() {
+  // Always reload from storage to get the most current data (handles auto-login path)
   loadProgress();
-  const prog = getLocalProgress ? getLocalProgress() : null;
+  if (state.currentUser && state.currentUser.id) {
+    const freshProf = localStorage.getItem(`hfp_profile_${state.currentUser.id}`);
+    if (freshProf) {
+      try { state.profile = JSON.parse(freshProf); } catch(_) {}
+    }
+  }
   const p = state.profile || {};
   const logs = state.progressLogs || [];
 
@@ -4804,8 +4872,11 @@ function injectDummyDataIfAyesha(user) {
   const profKey  = `hfp_profile_${user.id}`;
   const wgtKey   = `hfp_weight_logs`;
 
-  // Only inject once
-  if (localStorage.getItem(logsKey + '_seeded')) return;
+  // Only inject once — but also re-inject if progress data is missing/empty
+  const alreadySeeded = localStorage.getItem(logsKey + '_seeded');
+  const existingLogs = localStorage.getItem(logsKey);
+  const hasRealData = existingLogs && JSON.parse(existingLogs).length > 5;
+  if (alreadySeeded && hasRealData) return;
 
   // --- Rich profile -------------------------------------------------------
   const richProfile = {
@@ -4962,7 +5033,12 @@ function topFocusTypes(logs) {
 
 /** Build all AI analysis and render the cards */
 function renderAIFeedbackPage() {
+  // Always reload fresh data (handles auto-login path where logs may not be in state yet)
   loadProgress();
+  if (state.currentUser && state.currentUser.id) {
+    const freshProf = localStorage.getItem(`hfp_profile_${state.currentUser.id}`);
+    if (freshProf) { try { state.profile = JSON.parse(freshProf); } catch(_) {} }
+  }
   const logs   = state.progressLogs || [];
   const prof   = state.profile || {};
   const grid   = document.getElementById('ai-cards-grid');
