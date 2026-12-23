@@ -1,242 +1,372 @@
-# HomeFit Planner
-### A Personalised Home Workout Planning System with AI Feedback
+<div align="center">
 
-[![.NET](https://img.shields.io/badge/.NET-8.0%20%7C%2010.0-blue)](HomeFitPlanner.sln)
-[![Course](https://img.shields.io/badge/Subject-CSC%20200L%20DSA-indigo)](HomeFitPlanner.sln)
-[![UI](https://img.shields.io/badge/UI-Windows%20Forms%20%2B%20Web-teal)](HomeFitPlanner.UI/MainForm.cs)
-[![Status](https://img.shields.io/badge/Status-Complete-brightgreen)](HomeFitPlanner.sln)
-[![AI](https://img.shields.io/badge/Feature-AI%20Feedback%20%2B%20Chatbot-purple)](HomeFitPlanner.Web/wwwroot/index.html)
+```
+╔══════════════════════════════════════════════════════════════════╗
+║                                                                  ║
+║        🏋️  H O M E F I T   P L A N N E R  🏋️                   ║
+║                                                                  ║
+║     Personalised Home Workout Planning · Built from Scratch      ║
+║                                                                  ║
+╚══════════════════════════════════════════════════════════════════╝
+```
 
-> **Institute of Data Science | University of Engineering and Technology (UET) Lahore**  
-> **Course:** CSC 200L — Data Structures and Algorithms  
-> **Class:** Business Data Analytics | **Section:** (B) Fall 2025  
-> **Submitted to:** Mr. Muhammad Nazir  
-> **Developer:** Ayesha Abdullah (2025-BDA-58)
-> **Team:** Arooj Fatima (2025-BDA-93) · Zainab Azhar (2025-BDA-92) · Mozma Matloob (2025-BDA-65)
+[![Tests](https://img.shields.io/badge/Tests-18%2F18%20Passed-brightgreen?style=for-the-badge&logo=checkmarx)](HomeFitPlanner.Tests/Program.cs)
+[![.NET](https://img.shields.io/badge/.NET-8.0_%7C_10.0-512BD4?style=for-the-badge&logo=dotnet)](HomeFitPlanner.sln)
+[![UI](https://img.shields.io/badge/Desktop-Windows%20Forms%20%2B%20GDI%2B-0078D4?style=for-the-badge&logo=windows)](HomeFitPlanner.UI/MainForm.cs)
+[![Web](https://img.shields.io/badge/Web-HTML%20%2B%20Tailwind%20%2B%20JS-38BDF8?style=for-the-badge&logo=html5)](HomeFitPlanner.Web/wwwroot/index.html)
+[![AI](https://img.shields.io/badge/AI-Regression%20%2B%20NLP%20Chatbot-9333EA?style=for-the-badge&logo=openai)](HomeFitPlanner.Web/wwwroot/index.html)
+[![Status](https://img.shields.io/badge/Status-Complete-22C55E?style=for-the-badge)](HomeFitPlanner.sln)
+
+<br/>
+
+> **Institute of Data Science · University of Engineering and Technology (UET) Lahore**
+> **Course:** CSC 200L — Data Structures & Algorithms · **Section B · Fall 2025**
+> **Submitted to:** Mr. Muhammad Nazir
+
+| Role | Name | ID |
+|:----:|:----:|:--:|
+| **Lead Developer** | Ayesha Abdullah | 2025-BDA-58 |
+| Collaborator | Arooj Fatima | 2025-BDA-93 |
+| Collaborator | Zainab Azhar | 2025-BDA-92 |
+| Collaborator | Mozma Matloob | 2025-BDA-65 |
+
+</div>
 
 ---
 
-## Overview
+## ✦ What Is This?
 
-**HomeFit Planner** is a fully completed C# desktop and web application that generates, guides, and adapts personalised 7-day home workout plans — no gym equipment or internet connection required. Every data structure and algorithm powering the application is **implemented entirely from scratch** without using any built-in C# collection classes. Each structure solves a real architectural problem in the app rather than existing as a standalone exercise.
+**HomeFit Planner** generates, guides, and adapts personalised 7-day home workout plans — no gym, no equipment beyond a chair, no internet connection required.
 
-The project ships as two interfaces:
-- **Windows Forms desktop app** — full-featured, with GDI+ visualisations, guided session player, and interactive analytics.
-- **Web app** (`HomeFitPlanner.Web/wwwroot/index.html`) — browser-based version with the same feature set, responsive design, two switchable colour themes, and an AI Feedback page.
+The twist: **every data structure and algorithm is written entirely from scratch.** There is not a single `List<T>`, `Dictionary<K,V>`, `Stack<T>`, or `Queue<T>` from `System.Collections.Generic` anywhere in the core logic. Every structure exists because it solves a specific, real architectural problem in the app — not as a standalone exercise.
+
+It ships as **two interfaces** that run the same engine:
+
+| Interface | Description |
+|:----------|:------------|
+| 🖥️ **Windows Forms Desktop** | Full-featured app with GDI+ graph/tree/chart renderers, session player, analytics, and Performance Lab |
+| 🌐 **Web App** (`wwwroot/index.html`) | Self-contained browser app — same feature set, two switchable colour themes, AI Feedback page, and FitBot chatbot |
 
 ---
 
-## Solution Structure
+## ✦ Project Structure
 
 ```
 HomeFitPlanner/
 │
 ├── HomeFitPlanner.sln
 │
-├── HomeFitPlanner.Core/               # Class library — all DSA + models + services
+├── HomeFitPlanner.Core/               ← Class library: all DSA, models, services
 │   ├── DataStructures/
-│   │   ├── Arrays/                    # CustomArray, JaggedArray, StringSanitizer
-│   │   ├── LinkedLists/               # Singly, Doubly, Circular linked lists
-│   │   ├── Stacks/                    # CustomStack, UndoRedoManager
-│   │   ├── Queues/                    # CustomQueue, CircularQueue, CustomDeque, PriorityQueue
-│   │   ├── Heaps/                     # MinHeap, MaxHeap
-│   │   ├── Trees/                     # BinarySearchTree, AvlTree, RedBlackTree, Trie, SkipList
-│   │   ├── HashTables/                # ChainingHashTable, OpenAddressingHashTable
-│   │   └── Graphs/                    # Graph (adjacency list), DijkstraResult
+│   │   ├── Arrays/                    CustomArray<T>, JaggedArray<T>, StringSanitizer
+│   │   ├── LinkedLists/               Singly, Doubly, Circular
+│   │   ├── Stacks/                    CustomStack<T>, UndoRedoManager<T>
+│   │   ├── Queues/                    CustomQueue, CircularQueue, CustomDeque, PriorityQueue
+│   │   ├── Heaps/                     MinHeap<T>, MaxHeap<T>
+│   │   ├── Trees/                     BST, AVL, RedBlack, SkipList, Trie
+│   │   ├── HashTables/                ChainingHashTable, OpenAddressingHashTable
+│   │   └── Graphs/                    Adjacency-list Graph, DijkstraResult
+│   │
 │   ├── Algorithms/
-│   │   ├── SortingAlgorithms.cs       # Bubble, Insertion, Selection, Merge, Quick, Heap, Counting, Radix
-│   │   ├── SearchingAlgorithms.cs     # Linear, Binary, QuickSelect, MedianOfMedians
-│   │   ├── MathAlgorithms.cs          # Grade-school & Karatsuba multiplication, recursive overload
-│   │   └── GraphAlgorithms.cs         # BFS, DFS, Dijkstra, Bellman-Ford, Floyd-Warshall,
-│   │                                  # Topological Sort, Kosaraju SCC, Kruskal MST, Prim MST
-│   ├── Models/                        # Exercise, WorkoutPlan, UserProfile, DayPlan, etc.
-│   └── Services/                      # PlanGeneratorService, PlanAdaptationService,
-│                                      # ExpressionEvaluator, BenchmarkService, DataManager, AuthService
+│   │   ├── SortingAlgorithms.cs       Bubble · Insertion · Selection · Merge · Quick · Heap
+│   │   │                              Counting · Radix
+│   │   ├── SearchingAlgorithms.cs     Linear · Binary · QuickSelect · Median of Medians
+│   │   ├── MathAlgorithms.cs          Grade-school vs Karatsuba large-integer multiplication
+│   │   └── GraphAlgorithms.cs         BFS · DFS · Dijkstra · Bellman-Ford · Floyd-Warshall
+│   │                                  Topological Sort · Kosaraju SCC · Kruskal MST · Prim MST
+│   │
+│   ├── Models/                        Exercise, WorkoutPlan, UserProfile, DayPlan, SessionLog…
+│   └── Services/                      PlanGeneratorService, PlanAdaptationService,
+│                                      ExpressionEvaluator, BenchmarkService, DataManager, AuthService
 │
-├── HomeFitPlanner.UI/                 # Windows Forms application
-│   ├── MainForm.cs                    # Sidebar shell + single-click navigation
-│   ├── Controls/
-│   │   ├── UITheme.cs                 # 2-theme colour system (Neon Volt + Burgundy Rose) + fonts
-│   │   ├── GraphRenderer.cs           # GDI+ exercise relationship graph canvas
-│   │   ├── TreeRenderer.cs            # GDI+ BST / AVL tree visualisation
-│   │   └── ChartRenderer.cs           # GDI+ bar & line charts
-│   └── Screens/                       # 9 screens (profile → dashboard → library → analytics)
+├── HomeFitPlanner.UI/                 ← Windows Forms application
+│   ├── Controls/                      UITheme, GraphRenderer, TreeRenderer, ChartRenderer
+│   └── Screens/                       9 screens (profile → dashboard → library → analytics)
 │
 ├── HomeFitPlanner.Web/
-│   └── wwwroot/index.html             # Self-contained web version (HTML + Tailwind + vanilla JS)
+│   └── wwwroot/index.html             ← Self-contained web version (no server needed)
 │
 └── HomeFitPlanner.Tests/
-    └── Program.cs                     # 18 automated verification suites (console runner)
+    └── Program.cs                     ← 18 automated test suites (console runner)
 ```
 
 ---
 
-## Data Structures & Algorithms — Full Implementation Matrix
+## ✦ DSA Implementation Matrix
 
-| Course Topic | Hand-Written Implementation | Use in HomeFit Planner | Complexity |
-|:---|:---|:---|:---|
-| **Dynamic Arrays** | `CustomArray<T>` | Exercise catalogue and filter results with geometric doubling | Index $O(1)$, Append $O(1)$ amortised |
-| **Jagged Arrays** | `JaggedArray<T>` | 7-day weekly schedule grid where each day holds a variable exercise count | Access $O(1)$ |
-| **String Cleaning** | `StringSanitizer` | Trimming, whitespace compaction, case-insensitive substring matching | $O(N)$ |
-| **Singly Linked List** | `SinglyLinkedList<T>` | Forward-only exercise chains and queue backing store | Insert/delete head $O(1)$ |
-| **Doubly Linked List** | `DoublyLinkedList<T>` | Guided workout player — Next / Previous navigation, $O(1)$ node removal | Insert/delete $O(1)$ |
-| **Circular Linked List** | `CircularLinkedList<T>` | Repeating weekly schedule cycle (`Tail.Next = Head`) | Wrap-around $O(1)$ |
-| **LIFO Stack** | `CustomStack<T>`, `UndoRedoManager<T>` | Undo and Redo for plan swaps, additions, and deletions | Push/Pop $O(1)$ |
-| **Expression Evaluator** | `ExpressionEvaluator` | Two-stack arithmetic parser for volume expressions like `(12 × 3) + (10 × 4)` | $O(N)$ |
-| **Queue** | `CustomQueue<T>` | Ordered workout sequencing | Enqueue/Dequeue $O(1)$ |
-| **Circular Queue** | `CircularQueue<T>` | Modulo ring-buffer for interval set rotations | $O(1)$ bounded |
-| **Deque** | `CustomDeque<T>` | Insert warm-ups at front, cool-downs at back | Front/back ops $O(1)$ |
-| **Priority Queue** | `PriorityQueue<T>` | Schedule under-recovered muscle groups by priority | Insert $O(\log N)$, Extract $O(\log N)$ |
-| **Min / Max Heap** | `MinHeap<T>`, `MaxHeap<T>` | Heap Sort backing; root extraction of extreme element | Insert/extract $O(\log N)$ |
-| **Binary Search Tree** | `BinarySearchTree<K,V>` | Saved plans indexed by duration; range queries $[min, max]$ | Search/insert $O(\log N)$ avg |
-| **AVL Tree** | `AvlTree<K,V>` | Self-balancing saved plan store; LL, RR, LR, RL rotations | Guaranteed $O(\log N)$ |
-| **Red-Black Tree** | `RedBlackTree<K,V>` | Alternative balanced tree — contrasted against AVL in Performance Lab | $O(\log N)$ |
-| **Skip List** | `SkipList<K,V>` | Probabilistic ordered structure for difficulty-keyed exercise lookup | $O(\log N)$ avg |
-| **Trie** | `Trie` | Prefix-based live username availability check and exercise autocomplete | Insert/lookup $O(L)$ |
-| **Chaining Hash Table** | `ChainingHashTable<K,V>` | $O(1)$ exercise lookup by name via DJB2 hash; linked bucket collision resolution | Avg $O(1)$ |
-| **Open Addressing Hash Table** | `OpenAddressingHashTable<K,V>` | Same lookup with linear/quadratic probing and tombstone deletions | Avg $O(1)$ |
-| **Adjacency List Graph** | `Graph<T>` | Exercise relationship network: nodes = exercises, edges = movement similarity | BFS/DFS $O(V + E)$ |
-| **BFS** | `GraphAlgorithms.BFS` | Nearest valid substitutes for an exercise the user cannot perform | $O(V + E)$ |
-| **DFS** | `GraphAlgorithms.DFS` | Connected exercise cluster exploration | $O(V + E)$ |
-| **Dijkstra** | `GraphAlgorithms.Dijkstra` | Optimal difficulty-progression path from entry move to target move (Level-Up) | $O((V+E)\log V)$ |
-| **Bellman-Ford** | `GraphAlgorithms.BellmanFord` | Alternative shortest path with negative-weight edge support | $O(VE)$ |
-| **Floyd-Warshall** | `GraphAlgorithms.FloydWarshall` | All-pairs shortest paths between exercises | $O(V^3)$ |
-| **Kruskal / Prim MST** | `GraphAlgorithms` | Minimum spanning tree of exercise similarity network | $O(E \log E)$ |
-| **Topological Sort** | `GraphAlgorithms.TopologicalSort` | Ordering exercise prerequisite chains (Kahn's algorithm) | $O(V + E)$ |
-| **Kosaraju SCC** | `GraphAlgorithms.FindSCC` | Strongly connected exercise clusters | $O(V + E)$ |
-| **Linear / Binary Search** | `SearchingAlgorithms` | Live search across unsorted and sorted exercise lists | Linear $O(N)$, Binary $O(\log N)$ |
-| **QuickSelect / Median of Medians** | `SearchingAlgorithms` | $k$-th smallest/largest exercise by difficulty without full sort | Avg $O(N)$, BFPRT worst $O(N)$ |
-| **Sorting (10 algorithms)** | `SortingAlgorithms` | Exercise library sorted by name, difficulty, duration; benchmarked in Performance Lab | $O(N^2)$ elementary, $O(N \log N)$ advanced |
-| **Counting / Radix Sort** | `SortingAlgorithms` | Integer-keyed sort on difficulty ratings and durations | $O(N + k)$ |
-| **Karatsuba Multiplication** | `MathAlgorithms.Karatsuba` | Divide-and-conquer large-integer multiplication vs grade-school baseline | $O(N^{1.585})$ vs $O(N^2)$ |
-| **Recursive Overload** | `PlanAdaptationService` | Progressive overload scaling: $W(n) = W(n{-}1) \times (1 + r) + b$ | $O(n)$ |
-| **Linear Regression (AI)** | `linearRegression()` in web JS | Trend classifier for the AI Feedback page — slope + R² from weekly session data | $O(N)$ |
+Every structure below is hand-written. Each row maps the course topic → implementation → where it lives in the app → its complexity guarantee.
+
+### Arrays & Strings
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `CustomArray<T>` — dynamic 1D array with geometric doubling | `Arrays/CustomArray.cs` | Exercise catalogue; filter results | Index `O(1)` · Append `O(1)` amortised |
+| `JaggedArray<T>` — variable-row 2D array | `Arrays/JaggedArray.cs` | 7-day schedule grid where each day holds a different exercise count | Access `O(1)` |
+| `StringSanitizer` — trim, compact, case-fold | `Arrays/StringSanitizer.cs` | Search box normalisation; username matching | `O(N)` |
+
+### Linked Lists
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `SinglyLinkedList<T>` | `LinkedLists/SinglyLinkedList.cs` | Forward-only exercise chains; queue backing | Insert/delete head `O(1)` |
+| `DoublyLinkedList<T>` | `LinkedLists/DoublyLinkedList.cs` | Guided workout player — Next / Previous, `O(1)` in-place removal when an exercise hurts | Insert/delete `O(1)` |
+| `CircularLinkedList<T>` | `LinkedLists/CircularLinkedList.cs` | Repeating weekly cycle (`Tail.Next = Head`) | Wrap-around `O(1)` |
+
+### Stacks & Expression Parsing
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `CustomStack<T>` | `Stacks/CustomStack.cs` | Foundation for all stack operations | Push/Pop `O(1)` |
+| `UndoRedoManager<T>` | `Stacks/UndoRedoManager.cs` | Undo and Redo for plan swaps, adds, deletes — most recent edit reverses first | Push/Pop `O(1)` |
+| `ExpressionEvaluator` | `Services/ExpressionEvaluator.cs` | Two-stack arithmetic parser for volume expressions like `(12×3) + (10×4)` | `O(N)` |
+
+### Queues
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `CustomQueue<T>` | `Queues/CustomQueue.cs` | Ordered workout sequencing | Enqueue/Dequeue `O(1)` |
+| `CircularQueue<T>` | `Queues/CircularQueue.cs` | Modulo ring-buffer for interval-set rotations | `O(1)` bounded |
+| `CustomDeque<T>` | `Queues/CustomDeque.cs` | Insert warm-ups at front, cool-downs at back | Front/back ops `O(1)` |
+| `PriorityQueue<T>` | `Queues/PriorityQueue.cs` | Schedule under-recovered muscle groups by priority | Insert/extract `O(log N)` |
+
+### Heaps
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `MinHeap<T>` | `Heaps/MinHeap.cs` | Heap Sort backing; minimum element extraction | Insert/extract `O(log N)` |
+| `MaxHeap<T>` | `Heaps/MaxHeap.cs` | Priority Queue backing; maximum priority root | Insert/extract `O(log N)` |
+
+### Trees
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `BinarySearchTree<K,V>` | `Trees/BinarySearchTree.cs` | Saved plans indexed by duration; range queries `[min, max]` | Search `O(log N)` avg |
+| `AvlTree<K,V>` | `Trees/AvlTree.cs` | Self-balancing saved plan store; LL, RR, LR, RL rotations — height ≤ 1.44 log₂N | Guaranteed `O(log N)` |
+| `RedBlackTree<K,V>` | `Trees/RedBlackTree.cs` | Alternative balanced tree; empirical comparison vs AVL in Performance Lab | `O(log N)` |
+| `SkipList<K,V>` | `Trees/SkipList.cs` | Probabilistic ordered structure for difficulty-keyed exercise lookup | `O(log N)` avg |
+| `Trie` | `Trees/Trie.cs` | Prefix-based live username availability check and exercise autocomplete | Insert/lookup `O(L)` |
+
+### Hash Tables
+
+| Structure | File | Use in App | Complexity |
+|:----------|:-----|:-----------|:----------:|
+| `ChainingHashTable<K,V>` | `HashTables/ChainingHashTable.cs` | `O(1)` exercise lookup by name via DJB2 hash; linked bucket collision resolution | Avg `O(1)` |
+| `OpenAddressingHashTable<K,V>` | `HashTables/OpenAddressingHashTable.cs` | Same lookup with linear/quadratic probing and tombstone deletions; collision comparison in Performance Lab | Avg `O(1)` |
+
+### Graphs & Graph Algorithms
+
+| Structure / Algorithm | File | Use in App | Complexity |
+|:----------------------|:-----|:-----------|:----------:|
+| `Graph<T>` — adjacency list | `Graphs/Graph.cs` | Exercise relationship network: nodes = exercises, edges = movement similarity | — |
+| **BFS** | `Algorithms/GraphAlgorithms.cs` | Nearest valid substitutes for an exercise the user cannot perform | `O(V + E)` |
+| **DFS** | `Algorithms/GraphAlgorithms.cs` | Connected exercise cluster exploration | `O(V + E)` |
+| **Dijkstra** | `Algorithms/GraphAlgorithms.cs` | Optimal difficulty-progression path from entry move to target (Level-Up) | `O((V+E) log V)` |
+| **Bellman-Ford** | `Algorithms/GraphAlgorithms.cs` | Alternative shortest path with negative-weight edge support | `O(VE)` |
+| **Floyd-Warshall** | `Algorithms/GraphAlgorithms.cs` | All-pairs shortest paths between exercises | `O(V³)` |
+| **Kruskal / Prim MST** | `Algorithms/GraphAlgorithms.cs` | Minimum spanning tree of exercise similarity network | `O(E log E)` |
+| **Topological Sort** (Kahn's) | `Algorithms/GraphAlgorithms.cs` | Ordering exercise prerequisite chains | `O(V + E)` |
+| **Kosaraju SCC** | `Algorithms/GraphAlgorithms.cs` | Strongly connected exercise clusters | `O(V + E)` |
+
+### Sorting & Searching
+
+| Algorithm | Mapped Sort in Library | Complexity |
+|:----------|:----------------------|:----------:|
+| **QuickSort** | Exercise name A → Z | `O(N log N)` avg |
+| **MergeSort** | Difficulty ↑ | `O(N log N)` |
+| **HeapSort** | Difficulty ↓ | `O(N log N)` |
+| **InsertionSort** | Duration ↑ | `O(N²)` |
+| **SelectionSort** | Duration ↓ | `O(N²)` |
+| **BubbleSort**, **CountingSort**, **RadixSort** | Performance Lab benchmarks | Various |
+| **Linear Search** | Unsorted name lookup | `O(N)` |
+| **Binary Search** | Sorted difficulty lookup | `O(log N)` |
+| **QuickSelect** / **Median of Medians** | k-th exercise by difficulty without full sort | Avg `O(N)` / Worst `O(N)` |
+
+### Math & Recursion
+
+| Algorithm | File | Purpose | Complexity |
+|:----------|:-----|:--------|:----------:|
+| **Karatsuba Multiplication** | `Algorithms/MathAlgorithms.cs` | Divide-and-conquer large-integer multiplication vs grade-school baseline | `O(N^1.585)` vs `O(N²)` |
+| **Recursive Overload Scaling** | `Services/PlanAdaptationService.cs` | Progressive overload: `W(n) = W(n-1) × (1 + r) + b` | `O(n)` |
+| **Linear Regression (AI)** | Web JS (`index.html`) | Trend classifier — slope + R² from weekly session data | `O(N)` |
 
 ---
 
-## Application Screens
+## ✦ The Nine Screens
 
-### 1 — Welcome & Profile Setup
-Five-step wizard: name and age, body metrics (height, weight, instant BMI + category), current activity baseline, fitness goal (Build Muscle / Lose Weight / Stay Fit / Boost Cardio), and equipment + joint limitation checkboxes. Mifflin-St Jeor TDEE formula calculated inline.
+### `Screen 1` — Welcome & Profile Setup
+A five-step onboarding wizard: name and age → body metrics with live BMI + Mifflin-St Jeor TDEE → activity baseline → fitness goal → equipment and joint limitation checkboxes. Users aged 50+ automatically lose high-impact moves and gain longer rest intervals. Ends with a summary card and instant plan generation.
 
-### 2 — Dashboard
-Hero card showing **today's actual calendar day** workout (resolved from `new Date().getDay()` mapped to plan days), session progress bar, streak counter, goal and BMI badge, rotating coaching tips, and quick-launch shortcuts.
+### `Screen 2` — Dashboard
+Hero card showing **today's actual calendar day** workout, session progress bar, streak counter, goal badge, BMI indicator, rotating coaching tips, and quick-launch shortcuts. Rest days show an optional light walk reminder.
 
-### 3 — Weekly Plan
-Seven-day colour-coded grid (Strength = Blue, Cardio = Orange, Mixed = Purple, Rest = Gray). Each day is expandable showing exercises with sets/reps, phase badge, and form cue. Supports:
-- **Swap** — opens a full library modal with scored smart suggestions (same muscle group ranked first) plus search and filter. Replaces the selected exercise in-place preserving its phase.
-- **Add Exercise** — browse and add from full library.
-- **Remove** with per-session undo.
-- **Undo / Redo** via hand-written LIFO stacks.
-- **Save Plan**, **Adapt Next Week** (progressive overload), **Regenerate**.
+### `Screen 3` — Weekly Plan
+Seven-day colour-coded grid:
+`🔵 Strength` · `🟠 Cardio` · `🟣 Mixed` · `⬜ Rest`
 
-### 4 — Guided Workout Session
-Step-through player with phase badge, live rep/time countdown, rest-period timer, Next/Previous (doubly linked list), Skip, Remove hurting exercise, and Undo Remove. Completion screen evaluates session volume via the expression parser and captures a satisfaction rating.
+Each day is expandable showing exercises with sets/reps/phase. Full customisation:
+- **Swap** — scored smart suggestions (same muscle group ranked first) + search and filter
+- **Add / Remove** — modify session volume on the fly
+- **Undo / Redo** — powered by hand-written LIFO stacks
+- **Save Plan** · **Adapt Next Week** (progressive overload) · **Regenerate**
 
-### 5 — Exercise Library & Form Guides
-52 built-in home exercises. Live name search, multi-criteria filtering (muscle group, equipment, type, difficulty range), and five sort modes mapped to real algorithms: QuickSort (Name A–Z), MergeSort (Difficulty ↑), HeapSort (Difficulty ↓), InsertionSort (Duration ↑), SelectionSort (Duration ↓). Full detail view with form instructions, variation links, and safety flags. Add / Edit / Delete custom exercises.
+### `Screen 4` — Guided Workout Session
+Step-through player: phase badge (Warm-up / Main / Cool-down), live rep/time countdown, rest-period timer, Next / Previous (doubly linked list), Skip, Remove hurting exercise, Undo Remove. Completion screen evaluates session volume via the expression parser (e.g. `(10×3) + (12×3) = 66`) and captures a satisfaction rating.
 
-### 6 — Smart Substitutes & Level-Up Roadmap
-**Substitutes tab** — `computeLocalSubstitutes()` scores every exercise by similarity (muscle group 40 pts, type 20, difficulty 15/8, equipment 10, impact 5), filters joint limitations, and returns a ranked list.  
-**Level-Up tab** — Dijkstra computes the safest difficulty-step path between two exercises.  
-Interactive canvas renders the exercise graph with highlighted active paths.
+### `Screen 5` — Exercise Library & Form Guides
+52 built-in home exercises. Live name search, multi-criteria filtering (muscle group, equipment, type, difficulty range), and five sort modes mapped directly to real algorithms. Full detail view: form instructions, variation links, safety flags. Add / Edit / Delete custom exercises.
 
-### 7 — Analytics & Progress
-Metric cards (total sessions, total minutes, current streak, best streak) — all populated from real session logs, no dummy values. Weekly sessions bar chart and body-weight line chart (canvas). Full session history table with dates, ratings, and evaluated workload expressions. All charts adapt to the active colour theme.
+### `Screen 6` — Smart Substitutes & Level-Up Roadmap
+**Substitutes** — `computeLocalSubstitutes()` scores every exercise by similarity (muscle 40 pts · type 20 · difficulty 15/8 · equipment 10 · impact 5), filters joint limitations, returns a ranked list via BFS.
 
-### 8 — Saved Plans
-Bookmarked plans table. Exact and range-based duration search executed directly on the BST. Reload or delete plans. Canvas renders live BST node hierarchy.
+**Level-Up** — Dijkstra computes the safest difficulty-step path between two exercises (e.g. Wall Push-up → Incline Push-up → Knee Push-up → Standard Push-up).
 
-### 9 — AI Feedback & Insights
-A dedicated page powered by a from-scratch AI analysis engine built on real session log data:
+Interactive GDI+ canvas renders the exercise graph with highlighted active paths.
 
-| AI Component | Algorithm | Output |
-|:---|:---|:---|
-| **Progress Trend Classifier** | Simple linear regression (`slope`, `intercept`, `R²`) over weekly session counts | Improving / Plateauing / Declining label + confidence % |
-| **Fatigue Index** | Weighted sum of recent volume and "Too Hard" ratings over last 7 days | Score 0–100, state (Well Rested / Fatigued / Overtrained), recovery advice |
-| **Volume Trend** | Linear regression over weekly total workload units | Growth rate per week, highest-volume week, R² |
-| **Consistency Score** | Percentage of last 4 weeks that hit the user's target session count | % score + weeks-on-target breakdown |
-| **Session Quality** | Distribution of ratings (Too Easy / Just Right / Too Hard) | Calibration label + intensity recommendation |
-| **Next-Week Forecast** | Regression-based prediction using `slope × nextWeekIndex + intercept` | Predicted session count vs target |
+### `Screen 7` — Analytics & Progress
+Metric cards (total sessions, total minutes, current streak, best streak) — all from real session logs. Weekly sessions bar chart and body-weight line chart (custom GDI+). Full session history table with dates, ratings, and evaluated workload expressions. All charts adapt to the active colour theme.
 
-#### FitBot — AI Workout Chatbot
-An in-page chatbot with a natural language intent parser (tokenisation + keyword matching + slot filling — no external API):
+### `Screen 8` — Saved Plans
+Bookmarked plans table. Exact and range-based duration search executed directly on the BST. Reload or delete plans. Live GDI+ canvas renders the actual BST/AVL node hierarchy, branch links, keys, heights, and balance factors.
+
+### `Screen 9` — Performance Lab *(desktop only)*
+Five benchmark suites with live microsecond timing and custom GDI+ bar charts:
+
+| Suite | Comparison |
+|:------|:-----------|
+| **Sorting** | Bubble · Insertion · Selection · Merge · Quick · Heap |
+| **Searching** | Linear search vs Binary search |
+| **Trees** | Plain BST vs AVL (degenerate height vs balanced) |
+| **Hash Tables** | Separate chaining vs open addressing |
+| **Multiplication** | Grade-school `O(N²)` vs Karatsuba `O(N^1.585)` |
+
+---
+
+## ✦ AI Feedback & FitBot (Web Version)
+
+A dedicated AI page built entirely from real session log data — no external API, no dummy values.
+
+### Analysis Engine
+
+| Component | Algorithm | Output |
+|:----------|:----------|:-------|
+| **Progress Trend** | Linear regression (slope, intercept, R²) over weekly session counts | Improving / Plateauing / Declining + confidence % |
+| **Fatigue Index** | Weighted sum of recent volume and "Too Hard" ratings over 7 days | Score 0–100 · Well Rested / Fatigued / Overtrained + recovery advice |
+| **Volume Trend** | Linear regression over weekly workload units | Growth rate per week · highest-volume week · R² |
+| **Consistency Score** | % of last 4 weeks hitting target session count | Score + weeks-on-target breakdown |
+| **Session Quality** | Distribution of Too Easy / Just Right / Too Hard ratings | Calibration label + intensity recommendation |
+| **Next-Week Forecast** | `slope × nextWeekIndex + intercept` | Predicted count vs target |
+
+### FitBot — NLP Workout Chatbot
+
+Built with tokenisation + keyword matching + slot filling. No external API.
 
 ```
-"What is my trend?"        → Progress Trend analysis with slope and R²
-"Am I overtraining?"       → Fatigue Index + recovery recommendation
+"What is my trend?"          → Progress Trend analysis with slope and R²
+"Am I overtraining?"         → Fatigue Index + recovery recommendation
 "How many sessions last week?" → Counts from progress logs
-"Predict next week"        → Regression-based forecast
-"Show my top focus types"  → Frequency analysis of session plan names
-"What is my BMI?"          → Profile + latest weight log
-"Am I consistent?"         → Consistency score vs target
-"Show ratings breakdown"   → TooEasy / JustRight / TooHard distribution
+"Predict next week"          → Regression-based forecast
+"Show my top focus types"    → Frequency analysis of session plan names
+"What is my BMI?"            → Profile + latest weight log
+"Am I consistent?"           → Consistency score vs target
+"Show ratings breakdown"     → TooEasy / JustRight / TooHard distribution
 ```
 
-#### Demo Account
-A pre-seeded analytics account with **10 weeks of realistic workout history** is available:
+### Demo Account (Pre-seeded Analytics)
 
 | Field | Value |
-|:---|:---|
+|:------|:------|
 | Email | `ayeshaabdullah.analytics@gmail.com` |
 | Password | `ayesha123` |
-| Data | 34 sessions across 10 weeks, 4 days/week, weight logs showing gradual loss |
+| Data | 34 sessions across 10 weeks · 4 days/week · weight logs showing gradual loss |
 
-Log in with this account to see all AI cards and chatbot responses populated with real data.
-
----
-
-## Colour Themes (Web Version)
-
-The web app ships with **two switchable themes** applied via CSS custom properties:
-
-| Theme | Mode | Accent | Background |
-|:---|:---|:---|:---|
-| **Neon Volt** | Dark | `#CCFF00` chartreuse + `#5B2EFF` electric purple | Near-black `#07070B` |
-| **Raspberry Rose** | Light | `#D4155A` raspberry pink + `#0D9B98` teal | Milky white `#FAF7F8` |
-
-Both themes propagate consistently across all nine screens, all modals, charts, form inputs, and the chatbot panel. The theme choice persists in `localStorage`.
+Log in with this account to see every AI card and chatbot response fully populated.
 
 ---
 
-## How to Run
+## ✦ Colour Themes (Web Version)
 
-### Desktop Application (Windows)
+| Theme | Mode | Primary Accent | Background |
+|:------|:----:|:--------------|:----------:|
+| ⚡ **Neon Volt** | Dark | `#CCFF00` chartreuse · `#5B2EFF` electric purple | `#07070B` near-black |
+| 🌸 **Raspberry Rose** | Light | `#D4155A` raspberry pink · `#0D9B98` teal | `#FAF7F8` milky white |
+
+Both themes propagate across all nine screens, all modals, charts, form inputs, and the chatbot panel. Choice persists in `localStorage`.
+
+---
+
+## ✦ How to Run
+
+### Desktop App (Windows)
 ```bash
 dotnet run --project HomeFitPlanner.UI
 ```
 
 ### Web Version
-Open `HomeFitPlanner.Web/wwwroot/index.html` directly in any modern browser — no server or internet connection required. All data is stored in `localStorage`.
+```
+Open HomeFitPlanner.Web/wwwroot/index.html in any modern browser.
+No server or internet connection required. All data stored in localStorage.
+```
 
-### Automated Test Suite (any OS)
+### Automated Test Suite
 ```bash
 dotnet run --project HomeFitPlanner.Tests --framework net10.0
 ```
 
+Expected output:
+```
+════════════════════════════════════════════════════════════════════════
+   HomeFit Planner · DSA Verification Test Suite
+════════════════════════════════════════════════════════════════════════
+ 1. Custom Dynamic Array                                          [PASS]
+ 2. Jagged Array (Weekly Schedule Rows)                          [PASS]
+ 3. String Sanitizer                                             [PASS]
+ 4. Singly Linked List                                           [PASS]
+ 5. Doubly Linked List (Session Navigation & Reverse)            [PASS]
+ 6. Circular Linked List (Repeating Weekly Schedule)             [PASS]
+ 7. Custom LIFO Stack & Undo/Redo Manager                        [PASS]
+ 8. Stack Expression Evaluator (Workload Formulas)               [PASS]
+ 9. Queues: Linear, Circular, Deque, Priority                    [PASS]
+10. Binary Search Tree & Range Queries                           [PASS]
+11. Self-Balancing AVL Tree (Rotations & Height)                 [PASS]
+12. Hash Tables: Chaining vs Open Addressing                     [PASS]
+13. Sorting Algorithms (Bubble → Quick → Heap)                   [PASS]
+14. Searching Algorithms (Linear & Binary)                       [PASS]
+15. Large Integer Multiplication (Grade-School vs Karatsuba)     [PASS]
+16. Graph Algorithms: BFS Substitutes, DFS, Dijkstra Level-Up    [PASS]
+17. Section 9 Worked Example: Knee Limitation Plan Generation    [PASS]
+18. Section 6.6 Plan Adaptation Rules (Table 3)                  [PASS]
+════════════════════════════════════════════════════════════════════════
+   ALL 18 / 18 PASSED  ·  0 Failures
+════════════════════════════════════════════════════════════════════════
+```
+
 ---
 
-## Compliance Summary
+## ✦ Compliance Checklist
 
 | Requirement | Status |
-|:---|:---|
+|:------------|:------:|
 | Language: C# (.NET 8.0 / 10.0) | ✅ |
 | Zero built-in collections in core logic | ✅ |
 | All DSA topics from course Table 8 implemented | ✅ |
 | 9 complete interactive application screens | ✅ |
 | AI Feedback page with linear regression + fatigue model | ✅ |
-| NLP chatbot (FitBot) with intent parser | ✅ |
+| FitBot NLP chatbot with intent parser | ✅ |
 | Custom GDI+ graph, tree, and chart visualisations | ✅ |
 | Safety & limitation rules (joint, age, equipment) | ✅ |
 | Progressive overload + weekly adaptation | ✅ |
 | Workload expression evaluator | ✅ |
 | Performance Lab with empirical Big-O benchmarking | ✅ |
-| Web version — 2 themes (dark Neon Volt + light Raspberry Rose) | ✅ |
+| Web version — 2 themes (Neon Volt + Raspberry Rose) | ✅ |
 | Real calendar day detection on dashboard | ✅ |
-| Fully functional Swap modal with scored suggestions | ✅ |
+| Swap modal with scored smart suggestions | ✅ |
 | Pre-seeded demo account with 10-week analytics data | ✅ |
 | Git version control with descriptive commits | ✅ |
 
 ---
 
-*Developed by Institute of Data Science Students — UET Lahore, Session 2025–2029*
+<div align="center">
+
+*Developed by Institute of Data Science Students — UET Lahore, Class of 2025–2029*
+
+</div>
