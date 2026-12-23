@@ -55,7 +55,7 @@ public class Screen6_SubstitutesLevelUp : UserControl
         };
 
         // Tab 1: Substitutes Finder
-        var tabSub = new TabPage("🔄 Find Safe Swaps") { BackColor = Color.White };
+        var tabSub = new TabPage("Find Safe Swaps") { BackColor = Color.White };
         var lblSubPick = new Label { Text = "Select exercise you cannot do or wish to swap:", Location = new Point(16, 15), AutoSize = true, Font = UITheme.BodyFont };
         _cmbSubExercise = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 38), Size = new Size(390, 24), Font = UITheme.BodyFont };
         _cmbSubExercise.SelectedIndexChanged += (s, e) => FindSubstitutes();
@@ -76,7 +76,7 @@ public class Screen6_SubstitutesLevelUp : UserControl
         _tabControl.TabPages.Add(tabSub);
 
         // Tab 2: Level-Up Progression
-        var tabLevel = new TabPage("🚀 Level-Up Roadmap") { BackColor = Color.White };
+        var tabLevel = new TabPage("Level-Up Roadmap") { BackColor = Color.White };
         var lblStart = new Label { Text = "Starting Exercise (e.g. Wall Push-up):", Location = new Point(16, 15), AutoSize = true, Font = UITheme.BodyFont };
         _cmbLevelStart = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Location = new Point(16, 38), Size = new Size(390, 24), Font = UITheme.BodyFont };
 
@@ -180,7 +180,7 @@ public class Screen6_SubstitutesLevelUp : UserControl
                 var cand = _dataManager.FindExerciseByName(substitutes[i]);
                 string equip = cand != null ? $"[{cand.Equipment}]" : "";
                 string cue = cand != null && !string.IsNullOrEmpty(cand.Tips) ? $" • Form: {cand.Tips}" : "";
-                _lstSubstitutes.Items.Add($"✓ {substitutes[i]} {equip} (Diff: {cand?.Difficulty ?? 1}){cue}");
+                _lstSubstitutes.Items.Add($"+ {substitutes[i]} {equip} (Diff: {cand?.Difficulty ?? 1}){cue}");
             }
         }
 

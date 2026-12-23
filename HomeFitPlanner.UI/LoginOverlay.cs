@@ -92,7 +92,7 @@ public class LoginOverlay : Form
         // Branding
         Controls.Add(new Label
         {
-            Text = "💪 HomeFit Planner",
+            Text = "HomeFit Planner",
             Font = new Font("Segoe UI", 18, FontStyle.Bold),
             ForeColor = Color.FromArgb(204, 255, 0),
             AutoSize = true,

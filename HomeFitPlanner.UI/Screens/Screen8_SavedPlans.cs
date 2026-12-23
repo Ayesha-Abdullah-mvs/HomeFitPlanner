@@ -92,10 +92,10 @@ public class Screen8_SavedPlans : UserControl
         Controls.Add(_lvSavedPlans);
 
         // Actions Below List
-        var btnLoad = UITheme.CreatePrimaryButton("📂 Load as Current Plan", 24, 532, 200, 42);
+        var btnLoad = UITheme.CreatePrimaryButton("Load as Current Plan", 24, 532, 200, 42);
         btnLoad.Click += (s, e) => LoadSelectedPlan();
 
-        var btnDelete = UITheme.CreateSecondaryButton("🗑 Delete Plan", 235, 532, 120, 42);
+        var btnDelete = UITheme.CreateSecondaryButton("Delete Plan", 235, 532, 120, 42);
         btnDelete.Click += (s, e) => DeleteSelectedPlan();
 
         Controls.Add(btnLoad);

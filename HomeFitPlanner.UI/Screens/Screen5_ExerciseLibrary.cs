@@ -47,7 +47,7 @@ public class Screen5_ExerciseLibrary : UserControl
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 45) };
         var lblTitle = new Label { Text = "Exercise Library (Search, Filter & Sort)", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 4), AutoSize = true };
 
-        var btnAddCustom = UITheme.CreatePrimaryButton("➕ Add Custom Exercise", 760, 4, 180, 36);
+        var btnAddCustom = UITheme.CreatePrimaryButton("+ Add Custom Exercise", 760, 4, 180, 36);
         btnAddCustom.Click += (s, e) => AddNewExerciseDialog();
 
         headerPanel.Controls.Add(lblTitle);
@@ -153,10 +153,10 @@ public class Screen5_ExerciseLibrary : UserControl
             Size = new Size(330, 36)
         };
 
-        var btnDelete = UITheme.CreateSecondaryButton("🗑 Delete Exercise", 14, 385, 150, 36);
+        var btnDelete = UITheme.CreateSecondaryButton("Delete Exercise", 14, 385, 150, 36);
         btnDelete.Click += (s, e) => DeleteSelectedExercise();
 
-        var btnViewGraph = UITheme.CreatePrimaryButton("Find Safe Swaps 🔄", 180, 385, 160, 36);
+        var btnViewGraph = UITheme.CreatePrimaryButton("Find Safe Swaps", 180, 385, 160, 36);
         btnViewGraph.Click += (s, e) =>
         {
             _navigateAction("Substitutes and Level-Up");

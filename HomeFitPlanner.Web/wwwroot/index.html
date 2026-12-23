@@ -17,6 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700;1,900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide icon library — SVG icons that inherit currentColor / theme -->
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -1576,7 +1578,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div class="flex items-center gap-3">
             <div class="w-10 h-10 rounded-xl bg-accent/15 border border-[var(--accent)]/30 flex items-center justify-center shrink-0">
-              <span class="text-lg">🔄</span>
+              <span class="text-lg"><svg class="inline-block w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></span>
             </div>
             <div>
               <h2 class="text-xl font-black text-white">Smart Movement Swaps & Progression Roadmaps</h2>
@@ -1584,8 +1586,8 @@
             </div>
           </div>
           <div class="flex gap-2 shrink-0">
-            <button onclick="showSubsTab('bfs')" id="btn-subs-bfs" class="px-4 py-2 rounded-lg bg-accent text-black text-xs font-bold">🔄 Safe Swaps</button>
-            <button onclick="showSubsTab('dijkstra')" id="btn-subs-dijkstra" class="px-4 py-2 rounded-lg bg-white/10 text-[#d1d5db] text-xs font-bold hover:bg-white/15">🚀 Level-Up Roadmap</button>
+            <button onclick="showSubsTab('bfs')" id="btn-subs-bfs" class="px-4 py-2 rounded-lg bg-accent text-black text-xs font-bold"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Safe Swaps</button>
+            <button onclick="showSubsTab('dijkstra')" id="btn-subs-dijkstra" class="px-4 py-2 rounded-lg bg-white/10 text-[#d1d5db] text-xs font-bold hover:bg-white/15"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg> Level-Up Roadmap</button>
           </div>
         </div>
 
@@ -1613,7 +1615,7 @@
             <!-- Safe Substitutes Card -->
             <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white">🛡️ Joint-Safe Alternative Finder</h3>
+                <h3 class="text-sm font-bold text-white"><svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg> Joint-Safe Alternative Finder</h3>
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-mono border border-emerald-500/30">Profile Protected</span>
               </div>
               <div>
@@ -1622,7 +1624,7 @@
               </div>
               <div class="bg-[color-mix(in_srgb,var(--card)_70%,transparent)] border border-[color-mix(in_srgb,var(--border)_60%,transparent)] rounded-xl p-3 space-y-1">
                 <div class="flex items-center gap-2">
-                  <span class="text-[10px] font-bold text-[var(--accent)]">💡 Movement Analysis:</span>
+                  <span class="text-[10px] font-bold text-[var(--accent)]">Movement Analysis:</span>
                   <span id="subs-muscle-group" class="text-[10px] text-[#d1d5db]">Legs</span>
                 </div>
                 <p id="subs-analysis-text" class="text-[11px] text-[var(--text-muted)] leading-relaxed">Select an exercise above to see why you might swap it and how compatible substitutes protect your joints while preserving strength gains.</p>
@@ -1642,7 +1644,7 @@
           <div id="subs-panel-dijkstra" class="hidden space-y-4">
             <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-5 space-y-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-sm font-bold text-white">⚡ Level-Up Progression Roadmap</h3>
+                <h3 class="text-sm font-bold text-white"><svg class="inline-block w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg> Level-Up Progression Roadmap</h3>
                 <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-400 font-mono border border-violet-500/30">Step-by-Step Path</span>
               </div>
               <div>
@@ -1653,7 +1655,7 @@
                 <label class="text-xs text-[var(--text-muted)] mb-1 block">Target Movement (The skill you want to achieve):</label>
                 <select id="levelup-target-select" class="w-full bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2.5 text-white text-sm focus:outline-none focus:border-[var(--accent)]/50"></select>
               </div>
-              <button onclick="calculateLevelUpPath()" class="w-full py-2.5 rounded-xl bg-accent text-black text-xs font-black hover:bg-[#bbee00] transition-colors">Generate Step-by-Step Roadmap 🚀</button>
+              <button onclick="calculateLevelUpPath()" class="w-full py-2.5 rounded-xl bg-accent text-black text-xs font-black hover:bg-[#bbee00] transition-colors">Generate Step-by-Step Roadmap</button>
               <div>
                 <p class="text-xs font-bold text-white mb-2">Progression Milestones:</p>
                 <div id="levelup-path-list" class="space-y-2"></div>
@@ -1672,10 +1674,10 @@
 
             <!-- View tabs -->
             <div class="flex gap-1 bg-[color-mix(in_srgb,var(--card)_70%,transparent)] p-1 rounded-xl">
-              <button onclick="showGraphView('anatomy')" id="graph-tab-anatomy" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold bg-accent text-black transition-all">🩻 Body Anatomy</button>
-              <button onclick="showGraphView('swapflow')" id="graph-tab-swapflow" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-white transition-all">🎯 Swap Flow</button>
-              <button onclick="showGraphView('comparison')" id="graph-tab-comparison" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-white transition-all">📊 Comparison</button>
-              <button onclick="showGraphView('network')" id="graph-tab-network" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-white transition-all">🌐 Connection Map</button>
+              <button onclick="showGraphView('anatomy')" id="graph-tab-anatomy" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold bg-accent text-black transition-all"><svg class="inline-block w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg> Body Anatomy</button>
+              <button onclick="showGraphView('swapflow')" id="graph-tab-swapflow" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-white transition-all"><svg class="inline-block w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg> Swap Flow</button>
+              <button onclick="showGraphView('comparison')" id="graph-tab-comparison" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-white transition-all"><svg class="inline-block w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg> Comparison</button>
+              <button onclick="showGraphView('network')" id="graph-tab-network" class="flex-1 py-1.5 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-white transition-all"><svg class="inline-block w-3 h-3 mr-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9"/></svg> Connection Map</button>
             </div>
 
             <!-- Anatomy view -->
@@ -1685,7 +1687,7 @@
                 <div id="anatomy-flow-cards" class="flex flex-wrap gap-2 justify-center min-h-[80px] items-center">
                   <p class="text-xs text-slate-500">Select an exercise to see the visual flow</p>
                 </div>
-                <p class="text-[10px] text-slate-500 text-center mt-2">💡 Click any card to inspect form or swap</p>
+                <p class="text-[10px] text-slate-500 text-center mt-2">Click any card to inspect form or swap</p>
               </div>
               <div id="anatomy-muscle-diagram" class="flex flex-wrap gap-2 justify-center"></div>
             </div>
@@ -1707,7 +1709,7 @@
 
             <!-- Explainer -->
             <div class="bg-[color-mix(in_srgb,var(--card)_55%,transparent)] rounded-xl p-3 flex gap-3 items-start">
-              <span class="text-lg shrink-0">🧠</span>
+              <span class="shrink-0"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></span>
               <div>
                 <p class="text-[10px] font-bold text-white mb-0.5">How This Works: <span class="text-[var(--accent)]">Target Muscle Preservation Guarantee</span></p>
                 <p class="text-[10px] text-[var(--text-muted)] leading-relaxed">The blue card represents your current exercise. The green cards are safe alternatives that train the exact same muscle group without joint shear or requiring unavailable equipment.</p>
@@ -1746,12 +1748,12 @@
           </div>
           <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-1">
             <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">Current Streak</p>
-            <p id="prog-current-streak" class="text-2xl font-black text-orange-400">🔥 0 Days</p>
+            <p id="prog-current-streak" class="text-2xl font-black text-orange-400">0 Days</p>
             <p id="prog-streak-sub" class="text-[10px] text-slate-500">Complete a workout to start!</p>
           </div>
           <div class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-1">
             <p class="text-[10px] font-bold text-[var(--text-muted)] uppercase tracking-wider">All-Time Best</p>
-            <p id="prog-best-streak" class="text-2xl font-black text-emerald-400">⭐ 0 Days</p>
+            <p id="prog-best-streak" class="text-2xl font-black text-emerald-400">0 Days</p>
             <p id="prog-best-sub" class="text-[10px] text-slate-500">Personal Record</p>
           </div>
         </div>
@@ -1855,7 +1857,7 @@
             <label class="text-[10px] text-[var(--text-muted)] block mb-1">Exact Duration (mins)</label>
             <div class="flex gap-2">
               <input id="sp-exact-input" type="number" min="10" max="90" value="30" class="w-20 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none focus:border-[var(--accent)]/50">
-              <button onclick="searchExactDuration()" class="px-3 py-1.5 rounded-lg bg-accent text-black text-xs font-bold hover:bg-[#bbee00]">🔍 Search</button>
+              <button onclick="searchExactDuration()" class="px-3 py-1.5 rounded-lg bg-accent text-black text-xs font-bold hover:bg-[#bbee00]"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg> Search</button>
             </div>
           </div>
           <!-- Range search -->
@@ -1865,7 +1867,7 @@
               <input id="sp-range-min" type="number" min="10" max="90" value="20" class="w-16 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none focus:border-[var(--accent)]/50">
               <span class="text-slate-500 text-xs">to</span>
               <input id="sp-range-max" type="number" min="10" max="90" value="45" class="w-16 bg-[var(--card)] border border-[var(--border)] rounded-lg px-2 py-1.5 text-white text-xs focus:outline-none focus:border-[var(--accent)]/50">
-              <button onclick="searchDurationRange()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-500">🔍 Filter Range</button>
+              <button onclick="searchDurationRange()" class="px-3 py-1.5 rounded-lg bg-violet-600 text-white text-xs font-bold hover:bg-violet-500"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2a1 1 0 01-.293.707L13 13.414V19a1 1 0 01-.553.894l-4 2A1 1 0 017 21v-7.586L3.293 6.707A1 1 0 013 6V4z"/></svg> Filter Range</button>
             </div>
           </div>
           <button onclick="resetSavedPlans()" class="px-3 py-1.5 rounded-lg bg-slate-700 text-[#d1d5db] text-xs font-bold hover:bg-slate-600 self-end">Reset All</button>
@@ -1929,7 +1931,7 @@
                   </select>
                 </div>
               </div>
-              <button onclick="insertSavedPlan()" class="w-full py-2.5 rounded-xl bg-accent text-black text-xs font-black hover:bg-[#bbee00] transition-colors">💾 Save Routine</button>
+              <button onclick="insertSavedPlan()" class="w-full py-2.5 rounded-xl bg-accent text-black text-xs font-black hover:bg-[#bbee00] transition-colors"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg> Save Routine</button>
             </div>
           </div>
 
@@ -1947,13 +1949,13 @@
                 </div>
               </div>
               <canvas id="sp-tree-canvas" class="w-full rounded-xl bg-[color-mix(in_srgb,var(--card)_55%,transparent)] cursor-pointer" height="260"></canvas>
-              <p class="text-[10px] text-slate-500 text-center mt-2">💡 Tip: Click any routine bubble to preview or load it • Switch views to compare layouts</p>
+              <p class="text-[10px] text-slate-500 text-center mt-2">Tip: Click any routine bubble to preview or load it • Switch views to compare layouts</p>
             </div>
 
             <!-- Routine inspector -->
             <div id="sp-node-inspector" class="bg-slate-900/80 border border-[var(--border)] rounded-2xl p-4 space-y-3">
               <div class="flex items-center justify-between">
-                <p class="text-xs font-bold text-white">📌 Selected Routine Details</p>
+                <p class="text-xs font-bold text-white"><svg class="inline-block w-3.5 h-3.5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg> Selected Routine Details</p>
                 <span id="sp-inspector-key" class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30 font-mono">Duration: 30m</span>
               </div>
               <div class="grid grid-cols-2 gap-3">
@@ -1969,8 +1971,8 @@
                 </div>
               </div>
               <div class="flex gap-2">
-                <button onclick="loadSelectedPlan()" class="flex-1 py-2 rounded-xl bg-accent text-black text-xs font-black hover:bg-[#bbee00] transition-colors">📂 Load Routine into Active Schedule</button>
-                <button onclick="deleteSelectedPlan()" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30 transition-colors">🗑️ Remove</button>
+                <button onclick="loadSelectedPlan()" class="flex-1 py-2 rounded-xl bg-accent text-black text-xs font-black hover:bg-[#bbee00] transition-colors"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg> Load Routine into Active Schedule</button>
+                <button onclick="deleteSelectedPlan()" class="px-4 py-2 rounded-xl bg-rose-500/20 text-rose-400 border border-rose-500/30 text-xs font-bold hover:bg-rose-500/30 transition-colors"><svg class="inline-block w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg> Remove</button>
               </div>
             </div>
           </div>
@@ -2545,6 +2547,16 @@ function cleanFocusDesc(desc, dayName) {
   return desc.replace(new RegExp('\\s*[—–-]+\\s*' + dayName + '(\\s+Session)?', 'i'), '').trim();
 }
 
+/** Return an inline SVG string for a Lucide icon, sized and coloured via CSS currentColor */
+function icon(name, cls = '') {
+  return `<i data-lucide="${name}" class="inline-block align-middle ${cls}" style="width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;"></i>`;
+}
+
+/** Re-run Lucide after dynamic HTML is injected */
+function reInitIcons() {
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
 function getLocalProfile() {
   const s = localStorage.getItem('hfp_profile');
   if (s) return JSON.parse(s);
@@ -2698,6 +2710,8 @@ function seedAyeshaAccount() {
 // DOMContentLoaded INIT
 // =========================================================================
 window.addEventListener('DOMContentLoaded', () => {
+  // Initialise Lucide icons (replaces all <i data-lucide="..."> elements)
+  if (typeof lucide !== 'undefined') lucide.createIcons();
   // One-time cleanup: remove old seeded demo accounts from localStorage
   const stored = localStorage.getItem('hfp_users');
   if (stored) {
@@ -4314,7 +4328,7 @@ function findSubstitutes() {
 }
 
 function quickSwapExercise(name) {
-  showModalAlert("Quick Swap Applied!", `'${name}' has been queued as a substitute. Open the Weekly Plan to apply it to a specific day.`, { icon: "🔄", badgeColor: "bg-emerald-500/20 text-emerald-400" });
+  showModalAlert("Quick Swap Applied!", `'${name}' has been queued as a substitute. Open the Weekly Plan to apply it to a specific day.`, { icon: "↔", badgeColor: "bg-emerald-500/20 text-emerald-400" });
 }
 
 function calculateLevelUpPath() {
@@ -4356,7 +4370,7 @@ function calculateLevelUpPath() {
         <p class="text-xs font-bold text-white">${ex.name}</p>
         <p class="text-[10px] text-[var(--text-muted)]">Difficulty ${ex.difficulty || 1}/5 • ${ex.equipment || 'Bodyweight'}</p>
       </div>
-      ${i < path.length - 1 ? '<span class="text-slate-600 text-xs">→</span>' : '<span class="text-[10px] text-[var(--accent)] font-bold">🎯 Goal</span>'}
+      ${i < path.length - 1 ? '<span class="text-slate-600 text-xs">→</span>' : '<span class="text-[10px] text-[var(--accent)] font-bold">Goal</span>'}
     </div>`).join('');
 }
 
@@ -4480,8 +4494,8 @@ function renderProgressPage() {
   const bestS = document.getElementById('prog-best-streak');
   if (totalW) totalW.textContent = `${p.totalWorkoutsCompleted || logs.length || 0} Done`;
   if (totalM) totalM.textContent = `${logs.reduce((s, l) => s + (l.minutesTrained || 30), 0)} Mins`;
-  if (curS) curS.textContent = `🔥 ${p.currentStreak || 0} Days`;
-  if (bestS) bestS.textContent = `⭐ ${p.bestStreak || 0} Days`;
+  if (curS) curS.textContent = `${p.currentStreak || 0} Days`;
+  if (bestS) bestS.textContent = `${p.bestStreak || 0} Days`;
   const adh = document.getElementById('prog-adherence');
   if (adh) adh.textContent = logs.length > 0 ? '100% adherence' : 'No sessions yet';
   const avg = document.getElementById('prog-avg-session');
@@ -4577,7 +4591,7 @@ function renderProgressPage() {
           <td class="py-2 pr-3 text-xs text-white font-medium">${planLabel}</td>
           <td class="py-2 pr-3 text-xs text-[#d1d5db]">${minsLabel}m</td>
           <td class="py-2 pr-3">
-            <span class="text-[10px] px-2 py-0.5 rounded-full ${l.rating === 'Too Easy 🟢' || l.rating === 'TooEasy' ? 'bg-emerald-500/20 text-emerald-400' : l.rating === 'Too Hard 🔴' || l.rating === 'TooHard' ? 'bg-rose-500/20 text-rose-400' : 'bg-sky-500/20 text-sky-400'}">${l.rating || '—'}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full ${l.rating === 'TooEasy' ? 'bg-emerald-500/20 text-emerald-400' : l.rating === 'TooHard' ? 'bg-rose-500/20 text-rose-400' : 'bg-sky-500/20 text-sky-400'}">${l.rating || '—'}</span>
           </td>
           <td class="py-2 text-xs text-[var(--accent)]/90 font-medium">${effortLabel}</td>
         </tr>`;
@@ -4856,7 +4870,7 @@ function insertSavedPlan() {
 
 function loadSelectedPlan() {
   if (!_spSelectedPlan) return;
-  showModalAlert("Plan Loaded!", `'${_spSelectedPlan.name}' is now your active workout schedule. Navigate to the Weekly Plan to view it.`, { icon: "📂", badgeColor: "bg-sky-500/20 text-sky-400" });
+  showModalAlert("Plan Loaded!", `'${_spSelectedPlan.name}' is now your active workout schedule. Navigate to the Weekly Plan to view it.`, { icon: "↑", badgeColor: "bg-sky-500/20 text-sky-400" });
 }
 
 function deleteSelectedPlan() {
@@ -4999,9 +5013,9 @@ function classifyTrend(weeklyGroups) {
   const ys = weeklyGroups.map(w => w.sessions);
   const { slope, r2 } = linearRegression(xs, ys);
   const confidence = Math.round(r2 * 100);
-  if      (slope >  0.2) return { label: 'Improving 📈', color: '#10b981', confidence, slope };
-  else if (slope < -0.2) return { label: 'Declining 📉', color: '#ef4444', confidence, slope };
-  else                   return { label: 'Plateauing ➡️',  color: '#f59e0b', confidence, slope };
+  if      (slope >  0.2) return { label: 'Improving ↑', color: '#10b981', confidence, slope };
+  else if (slope < -0.2) return { label: 'Declining ↓', color: '#ef4444', confidence, slope };
+  else                   return { label: 'Plateauing →',  color: '#f59e0b', confidence, slope };
 }
 
 /** Compute a fatigue index from last 7 days */
@@ -5012,9 +5026,9 @@ function computeFatigue(logs) {
   const totalVol  = recent.reduce((s, l) => s + (l.calculatedWorkload || l.totalUnits || 0), 0);
   const hardCount = recent.filter(l => l.rating === 'TooHard').length;
   const fi = Math.min(100, Math.round(totalVol / 80 + hardCount * 15));
-  if      (fi >= 70) return { index: fi, state: 'Overtrained 🔴', color: '#ef4444', advice: 'High fatigue detected — schedule a full rest day before the next session.' };
-  else if (fi >= 40) return { index: fi, state: 'Fatigued 🟡',    color: '#f59e0b', advice: 'Moderate fatigue — keep intensity light and prioritise sleep.' };
-  else               return { index: fi, state: 'Well Rested 🟢', color: '#10b981', advice: 'Recovery looks good — you can push hard in your next session.' };
+  if      (fi >= 70) return { index: fi, state: 'Overtrained', color: '#ef4444', advice: 'High fatigue detected — schedule a full rest day before the next session.' };
+  else if (fi >= 40) return { index: fi, state: 'Fatigued',    color: '#f59e0b', advice: 'Moderate fatigue — keep intensity light and prioritise sleep.' };
+  else               return { index: fi, state: 'Well Rested', color: '#10b981', advice: 'Recovery looks good — you can push hard in your next session.' };
 }
 
 /** Predict next-week session count using the regression slope */
@@ -5053,7 +5067,7 @@ function renderAIFeedbackPage() {
   if (logs.length < 3) {
     grid.innerHTML = `
       <div class="col-span-full rounded-2xl border border-[var(--border)] p-8 text-center space-y-3" style="background:var(--card);">
-        <div class="text-4xl">🤖</div>
+        <div class="text-4xl" style="color:var(--text-muted);"><svg class="inline-block w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg></div>
         <p class="font-bold text-white text-sm">Not enough data yet</p>
         <p class="text-xs text-[var(--text-muted)]">Complete at least 3 workout sessions before AI analysis becomes available. Your progress is being tracked!</p>
       </div>`;
@@ -5090,7 +5104,7 @@ function renderAIFeedbackPage() {
   const cards = [
     // ── Card 1: Progress Trend ──
     {
-      title: '📈 Progress Trend',
+      title: 'Progress Trend',
       badge: trend.label,
       badgeColor: trend.color,
       rows: [
@@ -5107,7 +5121,7 @@ function renderAIFeedbackPage() {
     },
     // ── Card 2: Fatigue Index ──
     {
-      title: '⚡ Fatigue Index',
+      title: 'Fatigue Index',
       badge: fatigue.state,
       badgeColor: fatigue.color,
       rows: [
@@ -5120,7 +5134,7 @@ function renderAIFeedbackPage() {
     },
     // ── Card 3: Volume Trend ──
     {
-      title: '🏋️ Workload Volume Trend',
+      title: 'Workload Volume Trend',
       badge: volReg.slope > 0 ? 'Increasing ↑' : volReg.slope < 0 ? 'Decreasing ↓' : 'Stable',
       badgeColor: volReg.slope > 0 ? '#10b981' : volReg.slope < 0 ? '#ef4444' : '#f59e0b',
       rows: [
@@ -5152,13 +5166,13 @@ function renderAIFeedbackPage() {
     },
     // ── Card 5: Session Quality ──
     {
-      title: '🎯 Session Quality',
+      title: 'Session Quality',
       badge: ratingCounts.JustRight > ratingCounts.TooHard ? 'Well Calibrated' : 'Needs Adjustment',
       badgeColor: ratingCounts.JustRight > ratingCounts.TooHard ? '#10b981' : '#f59e0b',
       rows: [
-        { label: '😊 Just Right',  value: `${ratingCounts.JustRight} sessions (${Math.round(ratingCounts.JustRight/totalRated*100)}%)` },
-        { label: '😤 Too Hard',    value: `${ratingCounts.TooHard} sessions (${Math.round(ratingCounts.TooHard/totalRated*100)}%)` },
-        { label: '😴 Too Easy',    value: `${ratingCounts.TooEasy} sessions (${Math.round(ratingCounts.TooEasy/totalRated*100)}%)` },
+        { label: 'Just Right',  value: `${ratingCounts.JustRight} sessions (${Math.round(ratingCounts.JustRight/totalRated*100)}%)` },
+        { label: 'Too Hard',    value: `${ratingCounts.TooHard} sessions (${Math.round(ratingCounts.TooHard/totalRated*100)}%)` },
+        { label: 'Too Easy',    value: `${ratingCounts.TooEasy} sessions (${Math.round(ratingCounts.TooEasy/totalRated*100)}%)` },
         { label: 'Difficulty calibration', value: ratingCounts.TooHard > ratingCounts.TooEasy ? 'Slightly too hard — consider lighter days' : 'Good balance' }
       ],
       insight: ratingCounts.TooHard / totalRated > 0.35
@@ -5169,7 +5183,7 @@ function renderAIFeedbackPage() {
     },
     // ── Card 6: Prediction ──
     {
-      title: '🔮 Next-Week Forecast',
+      title: 'Next-Week Forecast',
       badge: nextWk !== null ? `Predicted: ${nextWk} sessions` : 'Insufficient data',
       badgeColor: '#6366f1',
       rows: [
@@ -5213,7 +5227,7 @@ const _chatHistory = [];
 function addChatWelcome() {
   const msgs = document.getElementById('chatbot-messages');
   if (!msgs || msgs.children.length > 0) return;
-  _addBotMessage("Hi! I'm FitBot 🤖 — I can answer questions about your workout data. Try asking:<br>• <em>What is my progress trend?</em><br>• <em>How many sessions did I do last week?</em><br>• <em>Am I overtraining?</em><br>• <em>What's my best streak?</em><br>• <em>Show my top focus types</em><br>• <em>Predict next week</em>");
+  _addBotMessage("Hi! I'm FitBot — I can answer questions about your workout data. Try asking:<br>• <em>What is my progress trend?</em><br>• <em>How many sessions did I do last week?</em><br>• <em>Am I overtraining?</em><br>• <em>What's my best streak?</em><br>• <em>Show my top focus types</em><br>• <em>Predict next week</em>");
 }
 
 function _addBotMessage(html) {
@@ -5303,7 +5317,7 @@ function _resolveChatIntent(q) {
     const nextWk  = predictNextWeek(weekly);
     const target  = prof.workoutDaysPerWeek || 3;
     return nextWk !== null
-      ? `Based on your ${weekly.length}-week linear regression, I predict <strong>${nextWk} session${nextWk!==1?'s':''}</strong> next week. Your target is ${target}/week — ${nextWk >= target ? '✅ looks on track!' : '⚠️ you may fall short. Plan ahead.'}`
+      ? `Based on your ${weekly.length}-week linear regression, I predict <strong>${nextWk} session${nextWk!==1?'s':''}</strong> next week. Your target is ${target}/week — ${nextWk >= target ? 'looks on track!' : 'you may fall short. Plan ahead.'}`
       : 'Need more history for a reliable prediction.';
   }
 
@@ -5342,7 +5356,7 @@ function _resolveChatIntent(q) {
     const r = { TooEasy:0, JustRight:0, TooHard:0 };
     logs.forEach(l => { if (l.rating && r[l.rating]!==undefined) r[l.rating]++; });
     const total = logs.length;
-    return `Session ratings from ${total} sessions:<br>😊 Just Right: <strong>${r.JustRight} (${Math.round(r.JustRight/total*100)}%)</strong><br>😤 Too Hard: <strong>${r.TooHard} (${Math.round(r.TooHard/total*100)}%)</strong><br>😴 Too Easy: <strong>${r.TooEasy} (${Math.round(r.TooEasy/total*100)}%)</strong>`;
+    return `Session ratings from ${total} sessions:<br>Just Right: <strong>${r.JustRight} (${Math.round(r.JustRight/total*100)}%)</strong><br>Too Hard: <strong>${r.TooHard} (${Math.round(r.TooHard/total*100)}%)</strong><br>Too Easy: <strong>${r.TooEasy} (${Math.round(r.TooEasy/total*100)}%)</strong>`;
   }
 
   // Consistency

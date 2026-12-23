@@ -90,7 +90,7 @@ public class Screen2_Dashboard : UserControl
         // 2. Metrics & Streak Card
         var pnlMetrics = UITheme.CreateCard(640, 90, 334, 220);
         var lblStreakTitle = new Label { Text = "CURRENT STREAK", Font = UITheme.SmallFont, ForeColor = UITheme.Warning, Location = new Point(16, 16), AutoSize = true };
-        _lblStreak = new Label { Text = "🔥 3 Planned Sessions Done", Font = UITheme.TitleFont, ForeColor = UITheme.TextMain, Location = new Point(16, 38), AutoSize = true };
+        _lblStreak = new Label { Text = "3 Planned Sessions Done", Font = UITheme.TitleFont, ForeColor = UITheme.TextMain, Location = new Point(16, 38), AutoSize = true };
 
         var lblWeekProgressTitle = new Label { Text = "Weekly Completion:", Font = UITheme.BodyFont, ForeColor = UITheme.TextMuted, Location = new Point(16, 80), AutoSize = true };
         _pbWeeklyProgress = new ProgressBar { Location = new Point(16, 104), Size = new Size(300, 16), Maximum = 100, Value = 66 };
@@ -108,7 +108,7 @@ public class Screen2_Dashboard : UserControl
         // 3. Daily Fitness Tip Card
         var pnlTip = UITheme.CreateCard(24, 325, 950, 95);
         pnlTip.BackColor = Color.FromArgb(240, 249, 255); // Sky light
-        var lblTipHeading = new Label { Text = "💡 Daily Coach Insight", Font = UITheme.SubtitleFont, ForeColor = Color.FromArgb(2, 132, 199), Location = new Point(20, 14), AutoSize = true };
+        var lblTipHeading = new Label { Text = "Daily Coach Insight", Font = UITheme.SubtitleFont, ForeColor = Color.FromArgb(2, 132, 199), Location = new Point(20, 14), AutoSize = true };
         _lblDailyTip = new Label
         {
             Text = _dailyTips[0],
@@ -131,19 +131,19 @@ public class Screen2_Dashboard : UserControl
         var pnlActions = UITheme.CreateCard(24, 435, 950, 160);
         var lblQuick = new Label { Text = "Quick Navigation", Font = UITheme.SubtitleFont, ForeColor = UITheme.TextMain, Location = new Point(20, 12), AutoSize = true };
 
-        var btnLib = UITheme.CreateSecondaryButton("📚 Exercise Library", 20, 45, 210, 45);
+        var btnLib = UITheme.CreateSecondaryButton("Exercise Library", 20, 45, 210, 45);
         btnLib.Click += (s, e) => _navigateAction("Exercise Library");
 
-        var btnSub = UITheme.CreateSecondaryButton("🔄 Substitutes & Level-Up", 250, 45, 210, 45);
+        var btnSub = UITheme.CreateSecondaryButton("Substitutes & Level-Up", 250, 45, 210, 45);
         btnSub.Click += (s, e) => _navigateAction("Substitutes and Level-Up");
 
-        var btnProg = UITheme.CreateSecondaryButton("📈 Progress Tracking", 480, 45, 210, 45);
+        var btnProg = UITheme.CreateSecondaryButton("Progress Tracking", 480, 45, 210, 45);
         btnProg.Click += (s, e) => _navigateAction("Progress");
 
-        var btnEditProf = UITheme.CreateSecondaryButton("⚙️ Edit Profile / Settings", 20, 100, 210, 45);
+        var btnEditProf = UITheme.CreateSecondaryButton("Edit Profile / Settings", 20, 100, 210, 45);
         btnEditProf.Click += (s, e) => _navigateAction("Welcome & Profile");
 
-        var btnSaved = UITheme.CreateSecondaryButton("📂 Saved Plans", 250, 100, 210, 45);
+        var btnSaved = UITheme.CreateSecondaryButton("Saved Plans", 250, 100, 210, 45);
         btnSaved.Click += (s, e) => _navigateAction("Saved Plans");
 
         pnlActions.Controls.AddRange(new Control[] { lblQuick, btnLib, btnSub, btnProg, btnEditProf, btnSaved });
@@ -154,7 +154,7 @@ public class Screen2_Dashboard : UserControl
     {
         var p = _dataManager.CurrentProfile;
         _lblWelcomeGreeting.Text = $"Welcome back, {p.Name}!";
-        _lblStreak.Text = $"🔥 {p.CurrentStreak} Planned Sessions Completed (Best: {p.BestStreak})";
+        _lblStreak.Text = $"{p.CurrentStreak} Planned Sessions Completed (Best: {p.BestStreak})";
 
         double bmi = p.CalculateBmi();
         _lblBmiMetric.Text = $"BMI: {bmi:F1} ({p.GetBmiCategory()})";

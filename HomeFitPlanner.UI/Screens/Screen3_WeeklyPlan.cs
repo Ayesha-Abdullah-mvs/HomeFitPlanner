@@ -46,7 +46,7 @@ public class Screen3_WeeklyPlan : UserControl
         var topBar = new Panel { Location = new Point(24, 16), Size = new Size(950, 50) };
         var lblTitle = new Label { Text = "7-Day Weekly Workout Plan", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 8), AutoSize = true };
 
-        var btnGen = UITheme.CreatePrimaryButton("⚡ Regenerate", 420, 8, 120, 36);
+        var btnGen = UITheme.CreatePrimaryButton("Regenerate", 420, 8, 120, 36);
         btnGen.Click += (s, e) => RegeneratePlan();
 
         _btnUndo = UITheme.CreateSecondaryButton("⤺ Undo", 550, 8, 85, 36);
@@ -55,10 +55,10 @@ public class Screen3_WeeklyPlan : UserControl
         _btnRedo = UITheme.CreateSecondaryButton("⤻ Redo", 645, 8, 85, 36);
         _btnRedo.Click += (s, e) => RedoAction();
 
-        var btnSave = UITheme.CreateSecondaryButton("💾 Save Plan", 740, 8, 100, 36);
+        var btnSave = UITheme.CreateSecondaryButton("Save Plan", 740, 8, 100, 36);
         btnSave.Click += (s, e) => SaveCurrentPlan();
 
-        var btnAdapt = UITheme.CreatePrimaryButton("🔄 Adapt Plan", 850, 8, 100, 36);
+        var btnAdapt = UITheme.CreatePrimaryButton("Adapt Plan", 850, 8, 100, 36);
         btnAdapt.Click += (s, e) => AdaptPlan();
 
         topBar.Controls.AddRange(new Control[] { lblTitle, btnGen, _btnUndo, _btnRedo, btnSave, btnAdapt });
@@ -109,7 +109,7 @@ public class Screen3_WeeklyPlan : UserControl
         };
         var lblInstTitle = new Label
         {
-            Text = "📋 Form Instructions & Cues",
+            Text = "Form Instructions & Cues",
             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
             ForeColor = UITheme.Primary,
             Location = new Point(10, 8),
@@ -126,13 +126,13 @@ public class Screen3_WeeklyPlan : UserControl
         pnlInstructionBox.Controls.Add(lblInstTitle);
         pnlInstructionBox.Controls.Add(_lblInstructionDetail);
 
-        var btnSwap = UITheme.CreatePrimaryButton("🔄 Swap", 795, 48, 135, 36);
+        var btnSwap = UITheme.CreatePrimaryButton("Swap", 795, 48, 135, 36);
         btnSwap.Click += (s, e) => SwapSelectedExercise();
 
-        var btnRemove = UITheme.CreateSecondaryButton("❌ Remove", 795, 90, 135, 36);
+        var btnRemove = UITheme.CreateSecondaryButton("Remove", 795, 90, 135, 36);
         btnRemove.Click += (s, e) => RemoveSelectedExercise();
 
-        var btnAdd = UITheme.CreateSecondaryButton("➕ Add", 795, 132, 135, 36);
+        var btnAdd = UITheme.CreateSecondaryButton("+ Add", 795, 132, 135, 36);
         btnAdd.Click += (s, e) => AddExerciseToDay();
 
         var btnStartDay = UITheme.CreatePrimaryButton("▶ Guide Session", 795, 185, 135, 45);
@@ -363,7 +363,7 @@ public class Screen3_WeeklyPlan : UserControl
             }
             if (!string.IsNullOrEmpty(baseEx.Tips))
             {
-                text += $"\n💡 Tip: {baseEx.Tips}";
+                text += $"\nTip: {baseEx.Tips}";
             }
             _lblInstructionDetail.Text = text;
         }

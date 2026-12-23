@@ -39,7 +39,7 @@ public class Screen7_Progress : UserControl
         var headerPanel = new Panel { Location = new Point(24, 16), Size = new Size(950, 45) };
         var lblTitle = new Label { Text = "Progress Tracking & Health Analytics", Font = UITheme.HeaderFont, ForeColor = UITheme.TextMain, Location = new Point(0, 4), AutoSize = true };
 
-        var btnLogWeight = UITheme.CreatePrimaryButton("⚖️ Log Weekly Weight", 760, 4, 180, 36);
+        var btnLogWeight = UITheme.CreatePrimaryButton("Log Weekly Weight", 760, 4, 180, 36);
         btnLogWeight.Click += (s, e) => LogWeightDialog();
 
         headerPanel.Controls.Add(lblTitle);
@@ -62,12 +62,12 @@ public class Screen7_Progress : UserControl
 
         var pnlM3 = UITheme.CreateCard(500, 68, cardW, cardH);
         var lblT3 = new Label { Text = "CURRENT STREAK", Font = UITheme.SmallFont, ForeColor = UITheme.TextMuted, Location = new Point(14, 12), AutoSize = true };
-        _lblCurrentStreak = new Label { Text = "🔥 3 In A Row", Font = UITheme.TitleFont, ForeColor = UITheme.Warning, Location = new Point(14, 38), AutoSize = true };
+        _lblCurrentStreak = new Label { Text = "3 In A Row", Font = UITheme.TitleFont, ForeColor = UITheme.Warning, Location = new Point(14, 38), AutoSize = true };
         pnlM3.Controls.AddRange(new Control[] { lblT3, _lblCurrentStreak });
 
         var pnlM4 = UITheme.CreateCard(738, 68, cardW, cardH);
         var lblT4 = new Label { Text = "ALL-TIME BEST", Font = UITheme.SmallFont, ForeColor = UITheme.TextMuted, Location = new Point(14, 12), AutoSize = true };
-        _lblBestStreak = new Label { Text = "⭐ 5 Sessions", Font = UITheme.TitleFont, ForeColor = UITheme.Success, Location = new Point(14, 38), AutoSize = true };
+        _lblBestStreak = new Label { Text = "5 Sessions", Font = UITheme.TitleFont, ForeColor = UITheme.Success, Location = new Point(14, 38), AutoSize = true };
         pnlM4.Controls.AddRange(new Control[] { lblT4, _lblBestStreak });
 
         Controls.AddRange(new Control[] { pnlM1, pnlM2, pnlM3, pnlM4 });
@@ -113,8 +113,8 @@ public class Screen7_Progress : UserControl
         var p = _dataManager.CurrentProfile;
         _lblTotalWorkouts.Text = $"{p.TotalWorkoutsCompleted} Completed";
         _lblTotalMinutes.Text = $"{p.TotalMinutesExercised} Mins";
-        _lblCurrentStreak.Text = $"🔥 {p.CurrentStreak} In A Row";
-        _lblBestStreak.Text = $"⭐ {p.BestStreak} Sessions";
+        _lblCurrentStreak.Text = $"{p.CurrentStreak} In A Row";
+        _lblBestStreak.Text = $"{p.BestStreak} Sessions";
 
         // Sessions per week bar chart
         var sessionPoints = new CustomArray<ChartDataPoint>();

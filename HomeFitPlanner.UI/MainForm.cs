@@ -88,7 +88,7 @@ public partial class MainForm : Form
         var pnlBranding = new Panel { Dock = DockStyle.Top, Height = 84, BackColor = Color.FromArgb(10, 15, 30) };
         var lblLogo = new Label
         {
-            Text = "💪 HomeFit Planner",
+            Text = "HomeFit Planner",
             Font = new Font("Segoe UI", 13.5f, FontStyle.Bold),
             ForeColor = Color.White,
             Location = new Point(14, 18),
@@ -130,7 +130,7 @@ public partial class MainForm : Form
 
         _lblSidebarAvatar = new Label
         {
-            Text = "👤",
+            Text = "?",
             Font = new Font("Segoe UI", 11, FontStyle.Bold),
             ForeColor = Color.White,
             BackColor = Color.FromArgb(79, 70, 229),
@@ -159,7 +159,7 @@ public partial class MainForm : Form
 
         var lblGear = new Label
         {
-            Text = "⚙️",
+            Text = "»",
             Font = new Font("Segoe UI", 9),
             ForeColor = Color.FromArgb(100, 116, 139),
             Location = new Point(188, 16),
@@ -209,14 +209,14 @@ public partial class MainForm : Form
 
         string[] buttonLabels = new[]
         {
-            "🏠 Dashboard",
-            "📅 Weekly Plan",
-            "🏋️ Today's Workout",
-            "📚 Exercise Library & Form",
-            "🔄 Smart Substitutes",
-            "📈 Progress Analytics",
-            "📂 Saved Plans",
-            "👤 Edit Profile & Setup"
+            "Dashboard",
+            "Weekly Plan",
+            "Today's Workout",
+            "Exercise Library & Form",
+            "Smart Substitutes",
+            "Progress Analytics",
+            "Saved Plans",
+            "Edit Profile & Setup"
         };
 
         _navButtons = new Button[buttonLabels.Length];
@@ -282,7 +282,7 @@ public partial class MainForm : Form
         // Right Header Badges & Actions
         var lblStreakTop = new Label
         {
-            Text = "🔥 3 Day Streak",
+            Text = "▲ 3 Day Streak",
             Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
             ForeColor = Color.FromArgb(253, 230, 138),
             BackColor = Color.FromArgb(40, 30, 15),

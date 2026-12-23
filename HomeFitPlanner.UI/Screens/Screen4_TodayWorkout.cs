@@ -148,7 +148,7 @@ public class Screen4_TodayWorkout : UserControl
         _btnSkip = UITheme.CreateSecondaryButton("⏭ Skip", 315, btnY, 110, 44);
         _btnSkip.Click += (s, e) => SkipCurrent();
 
-        _btnRemove = UITheme.CreateSecondaryButton("⚠️ Hurts / Remove", 435, btnY, 160, 44);
+        _btnRemove = UITheme.CreateSecondaryButton("Hurts / Remove", 435, btnY, 160, 44);
         _btnRemove.ForeColor = UITheme.Danger;
         _btnRemove.Click += (s, e) => RemoveHurtingExercise();
 
@@ -240,7 +240,7 @@ public class Screen4_TodayWorkout : UserControl
             }
             if (!string.IsNullOrEmpty(baseEx.Tips))
             {
-                instructionsText += $"\n💡 Form Cue: {baseEx.Tips}";
+                instructionsText += $"\nForm Cue: {baseEx.Tips}";
             }
         }
         else
@@ -458,7 +458,7 @@ public class Screen4_TodayWorkout : UserControl
 
         var lblCongrats = new Label
         {
-            Text = "🎉 Session Completed!",
+            Text = "Session Completed!",
             Font = UITheme.HeaderFont,
             ForeColor = UITheme.Primary,
             Location = new Point(24, 20),
@@ -484,9 +484,9 @@ public class Screen4_TodayWorkout : UserControl
             AutoSize = true
         };
 
-        var btnEasy = UITheme.CreateSecondaryButton("Too Easy 🟢", 24, 160, 130, 45);
-        var btnRight = UITheme.CreatePrimaryButton("Just Right 🎯", 168, 160, 130, 45);
-        var btnHard = UITheme.CreateSecondaryButton("Too Hard 🔴", 312, 160, 130, 45);
+        var btnEasy = UITheme.CreateSecondaryButton("Too Easy", 24, 160, 130, 45);
+        var btnRight = UITheme.CreatePrimaryButton("Just Right", 168, 160, 130, 45);
+        var btnHard = UITheme.CreateSecondaryButton("Too Hard", 312, 160, 130, 45);
 
         btnEasy.Click += (s, e) => SaveSessionAndClose(ratingForm, SessionRating.TooEasy, expression, calculatedVolume);
         btnRight.Click += (s, e) => SaveSessionAndClose(ratingForm, SessionRating.JustRight, expression, calculatedVolume);
