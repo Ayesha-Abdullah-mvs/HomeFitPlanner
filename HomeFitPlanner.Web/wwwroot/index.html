@@ -777,6 +777,170 @@
     [data-theme="raspberry"] #screen-progress .text-xs.font-bold.text-white {
       color: #1A1014 !important;
     }
+
+    /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+       RASPBERRY — screenshot contrast fixes round 2
+    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
+
+    /* ── Guided workout: instructions box (bg-[#12131C]) ── */
+    [data-theme="raspberry"] #screen-today-workout [class*="bg-\[#12131C\]"],
+    [data-theme="raspberry"] #screen-today-workout [class*="bg-\[#12131"] {
+      background-color: #FFF5F8 !important;
+      border-color: #E0C8D4 !important;
+    }
+    /* numbered step text inside instructions box */
+    [data-theme="raspberry"] #player-instructions-list,
+    [data-theme="raspberry"] #player-instructions-list div,
+    [data-theme="raspberry"] #player-instructions-list strong {
+      color: #1A1014 !important;
+    }
+    [data-theme="raspberry"] #player-instructions-list strong {
+      color: var(--electric) !important;
+    }
+    /* "Step-by-Step Instructions & Form Cues:" heading */
+    [data-theme="raspberry"] #screen-today-workout .text-\[#d1d5db\].flex {
+      color: #3D1E2A !important;
+    }
+    /* Pro Tip line */
+    [data-theme="raspberry"] #player-tips-box {
+      color: var(--accent) !important;
+      border-top-color: var(--border) !important;
+    }
+
+    /* ── Guided workout: Hurts / Remove button — danger colors on light bg ── */
+    [data-theme="raspberry"] [onclick="playerRemoveHurting()"],
+    [data-theme="raspberry"] button[class*="bg-\[var\(--danger-bg"] {
+      background-color: rgba(212,21,90,0.08) !important;
+      border-color: rgba(212,21,90,0.3) !important;
+      color: #A80D45 !important;
+    }
+
+    /* ── Weekly plan: day cards — hardcoded dark hex backgrounds ── */
+    [data-theme="raspberry"] [class*="bg-\[#101118\]"],
+    [data-theme="raspberry"] [class*="bg-\[#161724\]"],
+    [data-theme="raspberry"] [class*="bg-blue-950"],
+    [data-theme="raspberry"] [class*="bg-amber-950"],
+    [data-theme="raspberry"] [class*="bg-\[#502BFB\]\/10"] {
+      background-color: var(--card) !important;
+      border-color: var(--border) !important;
+    }
+    /* text inside day cards */
+    [data-theme="raspberry"] #weekly-days-grid .text-white,
+    [data-theme="raspberry"] #weekly-days-grid [class*="text-white"] {
+      color: #1A1014 !important;
+    }
+    [data-theme="raspberry"] #weekly-days-grid [class*="text-\[var\(--text-muted\)\]"] {
+      color: #7A5868 !important;
+    }
+
+    /* ── Weekly plan: exercise row delete/remove button ── */
+    [data-theme="raspberry"] [class*="bg-rose-500\/20"],
+    [data-theme="raspberry"] [class*="bg-rose-600\/20"],
+    [data-theme="raspberry"] [class*="bg-rose-500\/10"] {
+      background-color: rgba(212,21,90,0.07) !important;
+    }
+    [data-theme="raspberry"] [class*="text-rose-400"],
+    [data-theme="raspberry"] [class*="text-rose-300"] {
+      color: #A80D45 !important;
+    }
+    [data-theme="raspberry"] [class*="border-rose-500"],
+    [data-theme="raspberry"] [class*="border-rose-600"] {
+      border-color: rgba(212,21,90,0.3) !important;
+    }
+
+    /* ── Dashboard: "View 7-Day Grid" button (hardcoded near-black bg) ── */
+    [data-theme="raspberry"] button[style*="background:rgba(21,22,34"],
+    [data-theme="raspberry"] button[style*="background: rgba(21,22,34"] {
+      background: var(--surface) !important;
+      color: #1A1014 !important;
+      border-color: var(--border) !important;
+    }
+
+    /* ── Dashboard: description text under workout title ── */
+    [data-theme="raspberry"] #dash-today-desc {
+      color: #3D1E2A !important;
+    }
+
+    /* ── Dashboard: "0 of 4 completed" and all text-white/80 on electric card ── */
+    [data-theme="raspberry"] .text-white\/80,
+    [data-theme="raspberry"] .text-white\/90 {
+      color: #1A1014 !important;
+    }
+
+    /* ── Dashboard: quick-nav card titles & subtitles ── */
+    [data-theme="raspberry"] #screen-dashboard .text-\[var\(--text-muted\)\] {
+      color: #7A5868 !important;
+    }
+
+    /* ── Dashboard: daily coach insight text ── */
+    [data-theme="raspberry"] #dash-tip-text {
+      color: #3D1E2A !important;
+    }
+    /* "Next Tip" button on coach insight (white bg with black text — fine already, but ensure) */
+    [data-theme="raspberry"] #screen-dashboard .bg-white.text-black {
+      background: #FFFFFF !important;
+      color: #1A1014 !important;
+    }
+
+    /* ── Profile modal: hardcoded from-slate-900 / bg-slate-950 backgrounds ── */
+    [data-theme="raspberry"] #modal-project-details > div,
+    [data-theme="raspberry"] [class*="bg-gradient-to-b"][class*="from-slate-900"] {
+      background: var(--surface) !important;
+      border-color: var(--border) !important;
+    }
+    /* feature rows inside profile modal */
+    [data-theme="raspberry"] #modal-project-details [class*="bg-slate-950"],
+    [data-theme="raspberry"] #modal-project-details [class*="bg-\[color-mix"] {
+      background: #FFF5F8 !important;
+      border-color: var(--border) !important;
+    }
+    /* "Personalized Weekly Plans • Joint-Safe Exercise Swaps" text */
+    [data-theme="raspberry"] #modal-project-details .text-\[#d1d5db\] {
+      color: #3D1E2A !important;
+    }
+    /* "Built for comfortable..." sub-line */
+    [data-theme="raspberry"] #modal-project-details .text-\[var\(--text-muted\)\] {
+      color: #7A5868 !important;
+    }
+    /* feature row left labels (Weekly Schedule, Exercise Library, Joint Protection) */
+    [data-theme="raspberry"] #modal-project-details span.text-\[#d1d5db\] {
+      color: #3D1E2A !important;
+    }
+    /* "INCLUDED IN YOUR PLANNER" heading */
+    [data-theme="raspberry"] #modal-project-details .text-\[var\(--text-muted\)\].text-center {
+      color: #7A5868 !important;
+    }
+    /* "Sign Out" button */
+    [data-theme="raspberry"] #modal-project-details button[class*="bg-rose-600\/20"] {
+      background-color: rgba(212,21,90,0.1) !important;
+      border-color: rgba(212,21,90,0.3) !important;
+      color: #A80D45 !important;
+    }
+    /* "Edit Profile" button electric bg → accent */
+    [data-theme="raspberry"] #modal-project-details button[class*="bg-\[var\(--electric\)\]"] {
+      background-color: var(--accent) !important;
+      color: #FFFFFF !important;
+    }
+    /* Modal title / headings */
+    [data-theme="raspberry"] #modal-project-details h3,
+    [data-theme="raspberry"] #modal-project-details .font-bold.text-sm.text-slate-100 {
+      color: #1A1014 !important;
+    }
+
+    /* ── Substitutes: graph tab strip bg (white-on-white) ── */
+    [data-theme="raspberry"] [class*="bg-\[color-mix\(in_srgb,var\(--card\)_70"] {
+      background-color: #F0E0E8 !important;
+    }
+    /* inactive graph tabs text */
+    [data-theme="raspberry"] #graph-tab-swapflow,
+    [data-theme="raspberry"] #graph-tab-comparison,
+    [data-theme="raspberry"] #graph-tab-network {
+      color: #7A5868 !important;
+    }
+    /* active graph tab: bg-accent text-black stays readable */
+    [data-theme="raspberry"] #graph-tab-anatomy {
+      color: #FFFFFF !important;
+    }
   </style>
 </head>
 <body class="h-full flex overflow-hidden font-sans antialiased" style="background:var(--bg);color:var(--text-base,#e2e8f0);">
