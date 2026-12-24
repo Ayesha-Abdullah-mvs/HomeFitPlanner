@@ -191,13 +191,15 @@ Every structure below is hand-written. Each row maps the course topic → implem
 
 ---
 
-## ✦ The Nine Screens
+## ✦ The Screens
+
+There are **8 screens** in the desktop app. The web version shares all 8 and adds one more — **AI Feedback** — for a total of 9 navigable pages.
 
 ### `Screen 1` — Welcome & Profile Setup
 A five-step onboarding wizard: name and age → body metrics with live BMI + Mifflin-St Jeor TDEE → activity baseline → fitness goal → equipment and joint limitation checkboxes. Users aged 50+ automatically lose high-impact moves and gain longer rest intervals. Ends with a summary card and instant plan generation.
 
 ### `Screen 2` — Dashboard
-Hero card showing **today's actual calendar day** workout, session progress bar, streak counter, goal badge, BMI indicator, rotating coaching tips, and quick-launch shortcuts. Rest days show an optional light walk reminder.
+Hero card showing **today's actual calendar day** workout, session progress bar, streak counter, goal badge, BMI indicator, rotating coaching tips, and quick-launch shortcuts to all major sections. Rest days show an optional light walk reminder.
 
 ### `Screen 3` — Weekly Plan
 Seven-day colour-coded grid:
@@ -220,24 +222,16 @@ Step-through player: phase badge (Warm-up / Main / Cool-down), live rep/time cou
 
 **Level-Up** — Dijkstra computes the safest difficulty-step path between two exercises (e.g. Wall Push-up → Incline Push-up → Knee Push-up → Standard Push-up).
 
-Interactive GDI+ canvas renders the exercise graph with highlighted active paths.
+Interactive GDI+ canvas (desktop) / canvas element (web) renders the exercise graph with highlighted active paths.
 
 ### `Screen 7` — Analytics & Progress
-Metric cards (total sessions, total minutes, current streak, best streak) — all from real session logs. Weekly sessions bar chart and body-weight line chart (custom GDI+). Full session history table with dates, ratings, and evaluated workload expressions. All charts adapt to the active colour theme.
+Four live metric cards: total workouts completed, minutes trained, current streak, best streak — all pulled from real session logs, no dummy values. Two custom-rendered charts: weekly sessions bar chart and body-weight trend line chart. Full session history table with dates, ratings, workload expressions, and a Log Weekly Weight dialog that recalculates BMI on save.
 
 ### `Screen 8` — Saved Plans
-Bookmarked plans table. Exact and range-based duration search executed directly on the BST. Reload or delete plans. Live GDI+ canvas renders the actual BST/AVL node hierarchy, branch links, keys, heights, and balance factors.
+Bookmarked plans table with plan name, goal, days, and session length. Exact duration lookup and range query `[min, max]` both run directly on the hand-written BST. Reload any saved plan as the active weekly schedule or delete it. Live GDI+ canvas renders the actual BST/AVL node hierarchy, branch links, keys, heights, and balance factors — toggled via radio button.
 
-### `Screen 9` — Performance Lab *(desktop only)*
-Five benchmark suites with live microsecond timing and custom GDI+ bar charts:
-
-| Suite | Comparison |
-|:------|:-----------|
-| **Sorting** | Bubble · Insertion · Selection · Merge · Quick · Heap |
-| **Searching** | Linear search vs Binary search |
-| **Trees** | Plain BST vs AVL (degenerate height vs balanced) |
-| **Hash Tables** | Separate chaining vs open addressing |
-| **Multiplication** | Grade-school `O(N²)` vs Karatsuba `O(N^1.585)` |
+### `Screen 9` — AI Feedback & FitBot *(web version)*
+A dedicated page on the web app powered entirely by real session log data — no external API, no dummy values. See the [AI Feedback & FitBot](#-ai-feedback--fitbot-web-version) section below for the full breakdown.
 
 ---
 
@@ -349,14 +343,13 @@ Expected output:
 | Language: C# (.NET 8.0 / 10.0) | ✅ |
 | Zero built-in collections in core logic | ✅ |
 | All DSA topics from course Table 8 implemented | ✅ |
-| 9 complete interactive application screens | ✅ |
+| 8 desktop screens + AI Feedback screen on web (9 total) | ✅ |
 | AI Feedback page with linear regression + fatigue model | ✅ |
 | FitBot NLP chatbot with intent parser | ✅ |
 | Custom GDI+ graph, tree, and chart visualisations | ✅ |
 | Safety & limitation rules (joint, age, equipment) | ✅ |
 | Progressive overload + weekly adaptation | ✅ |
 | Workload expression evaluator | ✅ |
-| Performance Lab with empirical Big-O benchmarking | ✅ |
 | Web version — 2 themes (Neon Volt + Raspberry Rose) | ✅ |
 | Real calendar day detection on dashboard | ✅ |
 | Swap modal with scored smart suggestions | ✅ |
