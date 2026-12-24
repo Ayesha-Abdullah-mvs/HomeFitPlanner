@@ -44,7 +44,7 @@ It ships as **two interfaces** that run the same engine:
 
 | Interface | Description |
 |:----------|:------------|
-| 🖥️ **Windows Forms Desktop** | Full-featured app with GDI+ graph/tree/chart renderers, session player, analytics, and Performance Lab |
+| 🖥️ **Windows Forms Desktop** | Full-featured app with GDI+ graph/tree/chart renderers, session player, and analytics |
 | 🌐 **Web App** (`wwwroot/index.html`) | Self-contained browser app — same feature set, two switchable colour themes, AI Feedback page, and FitBot chatbot |
 
 ---
@@ -81,7 +81,7 @@ HomeFitPlanner/
 │
 ├── HomeFitPlanner.UI/                 ← Windows Forms application
 │   ├── Controls/                      UITheme, GraphRenderer, TreeRenderer, ChartRenderer
-│   └── Screens/                       9 screens (profile → dashboard → library → analytics)
+│   └── Screens/                       8 screens (dashboard → weekly plan → session → library → substitutes → analytics → saved plans → AI feedback)
 │
 ├── HomeFitPlanner.Web/
 │   └── wwwroot/index.html             ← Self-contained web version (no server needed)
@@ -193,15 +193,25 @@ Every structure below is hand-written. Each row maps the course topic → implem
 
 ## ✦ The Screens
 
-There are **8 screens** in the desktop app. The web version shares all 8 and adds one more — **AI Feedback** — for a total of 9 navigable pages.
+There are **8 navigable screens**, matching the sidebar exactly:
 
-### `Screen 1` — Welcome & Profile Setup
-A five-step onboarding wizard: name and age → body metrics with live BMI + Mifflin-St Jeor TDEE → activity baseline → fitness goal → equipment and joint limitation checkboxes. Users aged 50+ automatically lose high-impact moves and gain longer rest intervals. Ends with a summary card and instant plan generation.
+1. Dashboard
+2. Weekly 7-Day Plan
+3. Guided Workout Session
+4. Exercise Library & Form
+5. Substitutes
+6. Analytics & Progress
+7. Saved Plans
+8. AI Feedback
 
-### `Screen 2` — Dashboard
+Profile Setup is the onboarding wizard that runs before the main app — it is not a sidebar screen.
+
+---
+
+### Dashboard
 Hero card showing **today's actual calendar day** workout, session progress bar, streak counter, goal badge, BMI indicator, rotating coaching tips, and quick-launch shortcuts to all major sections. Rest days show an optional light walk reminder.
 
-### `Screen 3` — Weekly Plan
+### Weekly 7-Day Plan
 Seven-day colour-coded grid:
 `🔵 Strength` · `🟠 Cardio` · `🟣 Mixed` · `⬜ Rest`
 
@@ -211,31 +221,27 @@ Each day is expandable showing exercises with sets/reps/phase. Full customisatio
 - **Undo / Redo** — powered by hand-written LIFO stacks
 - **Save Plan** · **Adapt Next Week** (progressive overload) · **Regenerate**
 
-### `Screen 4` — Guided Workout Session
+### Guided Workout Session
 Step-through player: phase badge (Warm-up / Main / Cool-down), live rep/time countdown, rest-period timer, Next / Previous (doubly linked list), Skip, Remove hurting exercise, Undo Remove. Completion screen evaluates session volume via the expression parser (e.g. `(10×3) + (12×3) = 66`) and captures a satisfaction rating.
 
-### `Screen 5` — Exercise Library & Form Guides
+### Exercise Library & Form
 52 built-in home exercises. Live name search, multi-criteria filtering (muscle group, equipment, type, difficulty range), and five sort modes mapped directly to real algorithms. Full detail view: form instructions, variation links, safety flags. Add / Edit / Delete custom exercises.
 
-### `Screen 6` — Smart Substitutes & Level-Up Roadmap
-**Substitutes** — `computeLocalSubstitutes()` scores every exercise by similarity (muscle 40 pts · type 20 · difficulty 15/8 · equipment 10 · impact 5), filters joint limitations, returns a ranked list via BFS.
+### Substitutes
+`computeLocalSubstitutes()` scores every exercise by similarity (muscle 40 pts · type 20 · difficulty 15/8 · equipment 10 · impact 5), filters joint limitations, and returns a ranked list via BFS. Also includes the **Level-Up** tab: Dijkstra computes the safest difficulty-step path between two exercises (e.g. Wall Push-up → Incline Push-up → Knee Push-up → Standard Push-up). Interactive canvas renders the exercise graph with highlighted active paths.
 
-**Level-Up** — Dijkstra computes the safest difficulty-step path between two exercises (e.g. Wall Push-up → Incline Push-up → Knee Push-up → Standard Push-up).
+### Analytics & Progress
+Four live metric cards (total workouts, minutes trained, current streak, best streak) — all from real session logs, no dummy values. Weekly sessions bar chart and body-weight trend line chart, both rendered with custom GDI+. Full session history table with dates, ratings, and workload expressions. Log Weekly Weight dialog recalculates BMI on save.
 
-Interactive GDI+ canvas (desktop) / canvas element (web) renders the exercise graph with highlighted active paths.
+### Saved Plans
+Bookmarked plans table with name, goal, days, and session length. Exact duration lookup and range query `[min, max]` both run directly on the hand-written BST. Reload any saved plan as the active weekly schedule or delete it. Live GDI+ canvas renders the actual BST/AVL node hierarchy, branch links, keys, heights, and balance factors — toggled via radio button.
 
-### `Screen 7` — Analytics & Progress
-Four live metric cards: total workouts completed, minutes trained, current streak, best streak — all pulled from real session logs, no dummy values. Two custom-rendered charts: weekly sessions bar chart and body-weight trend line chart. Full session history table with dates, ratings, workload expressions, and a Log Weekly Weight dialog that recalculates BMI on save.
-
-### `Screen 8` — Saved Plans
-Bookmarked plans table with plan name, goal, days, and session length. Exact duration lookup and range query `[min, max]` both run directly on the hand-written BST. Reload any saved plan as the active weekly schedule or delete it. Live GDI+ canvas renders the actual BST/AVL node hierarchy, branch links, keys, heights, and balance factors — toggled via radio button.
-
-### `Screen 9` — AI Feedback & FitBot *(web version)*
-A dedicated page on the web app powered entirely by real session log data — no external API, no dummy values. See the [AI Feedback & FitBot](#-ai-feedback--fitbot-web-version) section below for the full breakdown.
+### AI Feedback
+A dedicated page powered entirely by real session log data — no external API, no dummy values. See the [AI Feedback & FitBot](#-ai-feedback--fitbot) section below for the full breakdown.
 
 ---
 
-## ✦ AI Feedback & FitBot (Web Version)
+## ✦ AI Feedback & FitBot
 
 A dedicated AI page built entirely from real session log data — no external API, no dummy values.
 
@@ -284,7 +290,7 @@ Log in with this account to see every AI card and chatbot response fully populat
 | ⚡ **Neon Volt** | Dark | `#CCFF00` chartreuse · `#5B2EFF` electric purple | `#07070B` near-black |
 | 🌸 **Raspberry Rose** | Light | `#D4155A` raspberry pink · `#0D9B98` teal | `#FAF7F8` milky white |
 
-Both themes propagate across all nine screens, all modals, charts, form inputs, and the chatbot panel. Choice persists in `localStorage`.
+Both themes propagate across all 8 screens, all modals, charts, form inputs, and the chatbot panel. Choice persists in `localStorage`.
 
 ---
 
@@ -343,7 +349,7 @@ Expected output:
 | Language: C# (.NET 8.0 / 10.0) | ✅ |
 | Zero built-in collections in core logic | ✅ |
 | All DSA topics from course Table 8 implemented | ✅ |
-| 8 desktop screens + AI Feedback screen on web (9 total) | ✅ |
+| 8 navigable screens (Dashboard → AI Feedback) + Profile Setup onboarding | ✅ |
 | AI Feedback page with linear regression + fatigue model | ✅ |
 | FitBot NLP chatbot with intent parser | ✅ |
 | Custom GDI+ graph, tree, and chart visualisations | ✅ |
