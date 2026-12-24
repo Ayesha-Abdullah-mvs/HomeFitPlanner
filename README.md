@@ -23,12 +23,12 @@
 > **Course:** CSC 200L — Data Structures & Algorithms · **Section B · Fall 2025**
 > **Submitted to:** Mr. Muhammad Nazir
 
-| Role | Name | ID |
-|:----:|:----:|:--:|
-| **Lead Developer** | Ayesha Abdullah | 2025-BDA-58 |
-| Collaborator | Arooj Fatima | 2025-BDA-93 |
-| Collaborator | Zainab Azhar | 2025-BDA-92 |
-| Collaborator | Mozma Matloob | 2025-BDA-65 |
+| Name | ID |
+|:----:|:--:|
+| Ayesha Abdullah | 2025-BDA-58 |
+| Arooj Fatima | 2025-BDA-93 |
+| Zainab Azhar | 2025-BDA-92 |
+| Mozma Matloob | 2025-BDA-65 |
 
 </div>
 
