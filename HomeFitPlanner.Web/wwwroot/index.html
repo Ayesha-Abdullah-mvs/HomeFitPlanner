@@ -398,6 +398,45 @@
     [data-theme="raspberry"] .text-white.font-serif {
       color: #1A1014 !important;
     }
+
+    /* ── EXCEPTION: text inside pink/accent-background buttons & badges must stay WHITE ── */
+    /* Covers: bg-accent class, bg-[var(--accent)] inline, chamfer-btn, auth-submit-btn,
+       nav-btn.active, any button/span/div whose background resolves to the accent pink */
+    [data-theme="raspberry"] .bg-accent,
+    [data-theme="raspberry"] .bg-accent *,
+    [data-theme="raspberry"] [style*="background:var(--accent)"],
+    [data-theme="raspberry"] [style*="background:var(--accent)"] *,
+    [data-theme="raspberry"] [style*="background: var(--accent)"],
+    [data-theme="raspberry"] [style*="background: var(--accent)"] *,
+    [data-theme="raspberry"] .chamfer-btn,
+    [data-theme="raspberry"] .chamfer-btn *,
+    [data-theme="raspberry"] .auth-submit-btn,
+    [data-theme="raspberry"] .auth-submit-btn *,
+    [data-theme="raspberry"] .nav-btn.active,
+    [data-theme="raspberry"] .nav-btn.active *,
+    [data-theme="raspberry"] .auth-tab-btn.active-tab,
+    [data-theme="raspberry"] .auth-tab-btn.active-tab *,
+    [data-theme="raspberry"] [class*="bg-accent"],
+    [data-theme="raspberry"] [class*="bg-accent"] *,
+    [data-theme="raspberry"] [class*="bg-\[var\(--accent\)\]"],
+    [data-theme="raspberry"] [class*="bg-\[var\(--accent\)\]"] * {
+      color: #FFFFFF !important;
+    }
+
+    /* ── text-black inside accent buttons → white in raspberry ── */
+    [data-theme="raspberry"] .bg-accent.text-black,
+    [data-theme="raspberry"] .bg-accent .text-black,
+    [data-theme="raspberry"] [class*="bg-accent"] .text-black,
+    [data-theme="raspberry"] [style*="background:var(--accent)"] .text-black,
+    [data-theme="raspberry"] [style*="background: var(--accent)"] .text-black,
+    [data-theme="raspberry"] .chamfer-btn.text-black,
+    [data-theme="raspberry"] .chamfer-btn .text-black,
+    [data-theme="raspberry"] .nav-btn.active.text-black,
+    [data-theme="raspberry"] .nav-btn.active .text-black,
+    [data-theme="raspberry"] .auth-tab-btn.active-tab.text-black,
+    [data-theme="raspberry"] .auth-tab-btn.active-tab .text-black {
+      color: #FFFFFF !important;
+    }
     /* text-muted in raspberry light theme */
     [data-theme="raspberry"] .text-gray-400,
     [data-theme="raspberry"] .text-gray-500,
