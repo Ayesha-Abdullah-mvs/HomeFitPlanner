@@ -26,6 +26,7 @@ public class LoginOverlay : Form
     private TextBox _txtRegPass = null!;
     private TextBox _txtRegPassConfirm = null!;
     private ComboBox _cmbRegGoal = null!;
+    private ComboBox _cmbRegLevel = null!;
     private Label _lblRegError = null!;
     private Button _btnRegister = null!;
 
@@ -42,9 +43,9 @@ public class LoginOverlay : Form
     private void InitializeComponent()
     {
         Text = "HomeFit Planner — Welcome";
-        Size = new Size(500, 630);
-        MinimumSize = new Size(500, 630);
-        MaximumSize = new Size(500, 630);
+        Size = new Size(500, 670);
+        MinimumSize = new Size(500, 670);
+        MaximumSize = new Size(500, 670);
         StartPosition = FormStartPosition.CenterParent;
         FormBorderStyle = FormBorderStyle.None;
         BackColor = Color.FromArgb(7, 7, 11);
@@ -137,7 +138,7 @@ public class LoginOverlay : Form
             Font = new Font("Segoe UI", 7.5f),
             ForeColor = Color.FromArgb(60, 70, 90),
             AutoSize = true,
-            Location = new Point(40, 592)
+            Location = new Point(40, 632)
         });
     }
 
@@ -189,7 +190,7 @@ public class LoginOverlay : Form
 
     private Panel BuildRegisterPanel()
     {
-        var pnl = new Panel { Size = new Size(420, 420), BackColor = Color.FromArgb(17, 18, 32) };
+        var pnl = new Panel { Size = new Size(420, 460), BackColor = Color.FromArgb(17, 18, 32) };
         pnl.Paint += CardBorder;
         int y = 20;
 
@@ -226,6 +227,21 @@ public class LoginOverlay : Form
         _cmbRegGoal.Items.AddRange(new object[] { "Lose Weight", "Build Muscle", "Stay Fit", "Boost Cardio" });
         _cmbRegGoal.SelectedIndex = 0;
         pnl.Controls.Add(_cmbRegGoal);
+        y += 36;
+
+        Label(pnl, "Fitness Level", ref y);
+        _cmbRegLevel = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Location = new Point(16, y),
+            Size = new Size(388, 28),
+            Font = new Font("Segoe UI", 9.5f),
+            BackColor = Color.FromArgb(26, 30, 48),
+            ForeColor = Color.FromArgb(226, 232, 240)
+        };
+        _cmbRegLevel.Items.AddRange(new object[] { "Beginner", "Intermediate", "Advanced" });
+        _cmbRegLevel.SelectedIndex = 0;
+        pnl.Controls.Add(_cmbRegLevel);
         y += 36;
 
         _lblRegError = new Label
@@ -311,7 +327,15 @@ public class LoginOverlay : Form
             _ => "LoseWeight"
         };
 
-        var (success, message, _) = _auth.SignUp(name, email, username, pass, goalStr, "Beginner");
+        string levelStr = _cmbRegLevel.SelectedIndex switch
+        {
+            0 => "Beginner",
+            1 => "Intermediate",
+            2 => "Advanced",
+            _ => "Beginner"
+        };
+
+        var (success, message, _) = _auth.SignUp(name, email, username, pass, goalStr, levelStr);
         if (!success)
         {
             _lblRegError.Text = message;
@@ -351,6 +375,7 @@ public class LoginOverlay : Form
         _txtRegPass.Text = string.Empty;
         _txtRegPassConfirm.Text = string.Empty;
         _cmbRegGoal.SelectedIndex = 0;
+        _cmbRegLevel.SelectedIndex = 0;
         _lblRegError.Text = string.Empty;
         _btnRegister.Enabled = true;
         _btnRegister.Text = "Create Account";

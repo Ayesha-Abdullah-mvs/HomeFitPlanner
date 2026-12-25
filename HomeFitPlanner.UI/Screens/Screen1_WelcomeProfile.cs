@@ -297,7 +297,14 @@ public class Screen1_WelcomeProfile : UserControl
         _numWeight.Value = (decimal)p.WeightKg;
         _numActivityDays.Value = p.CurrentActivityDays;
         _cmbActivityKind.SelectedItem = p.CurrentActivityKind;
-        _cmbGoal.SelectedIndex = (int)p.Goal;
+        _cmbGoal.SelectedIndex = p.Goal switch
+        {
+            GoalType.LoseWeight => 0,
+            GoalType.BuildMuscle => 1,
+            GoalType.StayFit => 2,
+            GoalType.BoostCardio => 3,
+            _ => 0
+        };
         _numPlanDays.Value = p.WorkoutDaysPerWeek;
         _cmbMinutes.SelectedItem = p.MinutesPerSession.ToString();
         _chkEquipChair.Checked = p.HasChairOrBench;
@@ -320,7 +327,14 @@ public class Screen1_WelcomeProfile : UserControl
         var gender = _cmbGender.SelectedIndex switch { 0 => GenderType.Female, 1 => GenderType.Male, _ => GenderType.PreferNotToSay };
         int actDays = (int)_numActivityDays.Value;
         string kind = _cmbActivityKind.SelectedItem?.ToString() ?? "walking";
-        var goal = (GoalType)_cmbGoal.SelectedIndex;
+        var goal = _cmbGoal.SelectedIndex switch
+        {
+            0 => GoalType.LoseWeight,
+            1 => GoalType.BuildMuscle,
+            2 => GoalType.StayFit,
+            3 => GoalType.BoostCardio,
+            _ => GoalType.LoseWeight
+        };
 
         var tempProfile = new UserProfile
         {
@@ -363,7 +377,14 @@ public class Screen1_WelcomeProfile : UserControl
         p.WeightKg = (double)_numWeight.Value;
         p.CurrentActivityDays = (int)_numActivityDays.Value;
         p.CurrentActivityKind = _cmbActivityKind.SelectedItem?.ToString() ?? "walking";
-        p.Goal = (GoalType)_cmbGoal.SelectedIndex;
+        p.Goal = _cmbGoal.SelectedIndex switch
+        {
+            0 => GoalType.LoseWeight,
+            1 => GoalType.BuildMuscle,
+            2 => GoalType.StayFit,
+            3 => GoalType.BoostCardio,
+            _ => GoalType.LoseWeight
+        };
         p.WorkoutDaysPerWeek = (int)_numPlanDays.Value;
         p.MinutesPerSession = int.Parse(_cmbMinutes.SelectedItem?.ToString() ?? "30");
 
@@ -376,8 +397,6 @@ public class Screen1_WelcomeProfile : UserControl
         p.HasBackLimitation = _chkLimitBack.Checked;
         p.HasShoulderLimitation = _chkLimitShoulders.Checked;
         p.HasWristLimitation = _chkLimitWrists.Checked;
-
-        p.DeriveFitnessLevel();
 
         // Generate the 7-day personalized weekly plan
         var generator = new PlanGeneratorService();
