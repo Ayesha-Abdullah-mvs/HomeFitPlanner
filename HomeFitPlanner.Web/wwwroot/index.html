@@ -5595,10 +5595,11 @@ function _resolveChatIntent(q) {
     /* ── Feature cards — metallic sheen, same system as app cards ── */
     .afc {
       position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: flex-start;
       background: linear-gradient(135deg, var(--sheen-a) 0%, var(--sheen-b) 50%, var(--sheen-c) 100%);
       border: 1px solid var(--metal-border);
       border-radius: 12px;
-      padding: 11px 13px 10px;
+      padding: 13px 13px 12px;
       transition: border-color .2s, transform .2s, box-shadow .2s;
     }
     .afc::before {
@@ -5760,8 +5761,8 @@ function _resolveChatIntent(q) {
         </p>
       </div>
 
-      <!-- Feature cards — 3 col grid -->
-      <div class="relative z-10 grid grid-cols-3 gap-2">
+      <!-- Feature cards — 3 col grid, stretches to fill remaining height -->
+      <div class="relative z-10 grid grid-cols-3 gap-2 flex-1" style="align-content: stretch; grid-auto-rows: 1fr;">
 
         <!-- 1 Personalised Workout Plans -->
         <div class="afc">
@@ -5887,7 +5888,7 @@ function _resolveChatIntent(q) {
 
       </div>
 
-      <div class="relative z-10 mt-3 pb-1"
+      <div class="relative z-10 mt-2 pb-0"
            style="font-family:'JetBrains Mono',monospace; font-size:9px; color:var(--text-muted); letter-spacing:.04em;">
         HOMEFIT PLANNER — PERSONALIZED HOME FITNESS
       </div>
