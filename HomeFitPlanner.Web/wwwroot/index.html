@@ -1362,7 +1362,7 @@
                 <span id="dash-completion-pct" class="text-2xl font-black text-white">0%</span>
               </div>
               <div class="w-full bg-black/30 rounded-full h-2.5 overflow-hidden">
-                <div id="dash-progress-bar" class="h-2.5 rounded-full transition-all duration-500" style="width:0%;background:var(--accent);"></div>
+                <div id="dash-progress-bar" class="h-2.5 rounded-full transition-all duration-500" style="width:0%;background:rgba(255,255,255,0.9);"></div>
               </div>
               <div class="text-[11px] text-white/80 font-semibold mt-1.5"><span id="dash-sessions-done">0</span> of <span id="dash-sessions-total">3</span> completed</div>
             </div>
@@ -4679,26 +4679,40 @@ function renderProgressPage() {
   // Bar chart — sessions per week built from actual progress logs
   const barContainer = document.getElementById('chart-sessions-bar');
   if (barContainer) {
-    // Build counts for last 4 weeks + current week from real logs
-    const now = new Date();
-    const weekCounts = [0, 0, 0, 0, 0]; // index 4 = this week, 3 = last week, etc.
+    const getMon = d => { const c = new Date(d); c.setHours(0,0,0,0); const day = (c.getDay()+6)%7; c.setDate(c.getDate()-day); return c.getTime(); };
+
+    // Count sessions per week-start (Monday timestamp)
+    const weekMap = {};
     logs.forEach(l => {
       const d = new Date(l.date || l.completedAt || 0);
-      const msAgo = now - d;
-      const daysAgo = Math.floor(msAgo / (1000 * 60 * 60 * 24));
-      const weeksAgo = Math.floor(daysAgo / 7);
-      if (weeksAgo < 5) weekCounts[4 - weeksAgo]++;
+      if (isNaN(d)) return;
+      const mon = getMon(d);
+      weekMap[mon] = (weekMap[mon] || 0) + 1;
     });
-    const weeks = ['Wk -4','Wk -3','Wk -2','Last Wk','This Wk'];
-    const max = Math.max(...weekCounts, 1);
-    barContainer.innerHTML = weeks.map((w, i) => `
-      <div class="flex flex-col items-center gap-1 flex-1">
-        <div class="w-full flex items-end justify-center">
-          <div class="w-full max-w-[32px] rounded-t-md bg-accent/80 hover:bg-accent transition-colors" style="height:${Math.round((weekCounts[i] / max) * 80)}px"></div>
-        </div>
-        <span class="text-[9px] text-[var(--text-muted)]">${weekCounts[i]}</span>
-        <span class="text-[9px] text-[var(--text-muted)]">${w}</span>
-      </div>`).join('');
+
+    // Sort weeks ascending, keep last 8 non-zero
+    const sortedWeeks = Object.keys(weekMap).map(Number).sort((a,b) => a-b).slice(-8);
+
+    if (sortedWeeks.length === 0) {
+      barContainer.innerHTML = `<div class="flex-1 flex items-center justify-center text-[11px] text-[var(--text-muted)] italic">Complete sessions to see your weekly chart</div>`;
+    } else {
+      const max = Math.max(...sortedWeeks.map(w => weekMap[w]), 1);
+      const thisMon = getMon(new Date());
+      barContainer.innerHTML = sortedWeeks.map(mon => {
+        const count = weekMap[mon];
+        const weeksAgo = Math.round((thisMon - mon) / (7*24*60*60*1000));
+        const label = weeksAgo === 0 ? 'This Wk' : weeksAgo === 1 ? 'Last Wk' : `Wk ${new Date(mon).toLocaleDateString('en-US',{month:'2-digit',day:'2-digit'})}`;
+        const h = Math.max(8, Math.round((count / max) * 80));
+        return `
+        <div class="flex flex-col items-center gap-1 flex-1">
+          <div class="w-full flex items-end justify-center">
+            <div class="w-full max-w-[32px] rounded-t-md transition-colors" style="height:${h}px;background:var(--accent);opacity:0.85;"></div>
+          </div>
+          <span class="text-[9px] text-[var(--text-muted)]">${count}</span>
+          <span class="text-[9px] text-[var(--text-muted)]">${label}</span>
+        </div>`;
+      }).join('');
+    }
   }
 
   // Weight chart
