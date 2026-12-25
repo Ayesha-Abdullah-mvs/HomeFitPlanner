@@ -116,38 +116,30 @@ public class Screen7_Progress : UserControl
         _lblCurrentStreak.Text = $"{p.CurrentStreak} In A Row";
         _lblBestStreak.Text = $"{p.BestStreak} Sessions";
 
-        // Sessions per week bar chart — computed from real session logs
+        // Sessions per week bar chart — only weeks that have sessions, last 8
         var sessionPoints = new CustomArray<ChartDataPoint>();
 
         if (_dataManager.SessionLogs.Count == 0)
         {
-            // No data yet — show empty placeholder weeks
             for (int w = 1; w <= 5; w++)
                 sessionPoints.Add(new ChartDataPoint($"Week {w}", 0));
         }
         else
         {
-            // Find the Monday of each ISO week that has at least one session,
-            // then count sessions per calendar week (Mon–Sun).
-            // We show up to the last 8 weeks so the chart stays readable.
-
-            // 1. Collect all unique week-start Mondays from the logs
+            // 1. Collect unique Mondays that have at least one session
             var weekStarts = new CustomArray<DateTime>();
             for (int i = 0; i < _dataManager.SessionLogs.Count; i++)
             {
                 var logDate = _dataManager.SessionLogs[i].Date.Date;
-                // Monday of that week
                 int daysSinceMon = ((int)logDate.DayOfWeek + 6) % 7;
                 var monday = logDate.AddDays(-daysSinceMon);
                 bool found = false;
                 for (int j = 0; j < weekStarts.Count; j++)
-                {
                     if (weekStarts[j] == monday) { found = true; break; }
-                }
                 if (!found) weekStarts.Add(monday);
             }
 
-            // 2. Sort week starts ascending (simple insertion sort on DateTimes)
+            // 2. Sort ascending
             var arr = weekStarts.ToArray();
             for (int i = 1; i < arr.Length; i++)
             {
@@ -157,10 +149,10 @@ public class Screen7_Progress : UserControl
                 arr[j + 1] = key;
             }
 
-            // 3. Keep only the last 8 weeks
+            // 3. Keep last 8, label relative to today
             int startIdx = Math.Max(0, arr.Length - 8);
+            var thisMonday = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7));
 
-            // 4. Count sessions in each week and add a data point
             for (int w = startIdx; w < arr.Length; w++)
             {
                 var weekMon = arr[w];
@@ -172,14 +164,21 @@ public class Screen7_Progress : UserControl
                     if (d >= weekMon && d <= weekSun) count++;
                 }
 
-                // Label: "Wk MM/dd" or "This Wk" for the current week
-                var thisMonday = DateTime.Today.AddDays(-(((int)DateTime.Today.DayOfWeek + 6) % 7));
-                string label = weekMon == thisMonday
-                    ? "This Wk"
-                    : $"Wk {weekMon:MM/dd}";
+                // Only plot weeks that actually have sessions
+                if (count == 0) continue;
+
+                int weeksAgo = (int)Math.Round((thisMonday - weekMon).TotalDays / 7.0);
+                string label = weeksAgo == 0 ? "This Wk"
+                             : weeksAgo == 1 ? "Last Wk"
+                             : $"Wk {weekMon:MM/dd}";
 
                 sessionPoints.Add(new ChartDataPoint(label, count));
             }
+
+            // If nothing plotted (all old data), fall back to placeholder
+            if (sessionPoints.Count == 0)
+                for (int w = 1; w <= 5; w++)
+                    sessionPoints.Add(new ChartDataPoint($"Week {w}", 0));
         }
 
         _chartSessions.SetData(sessionPoints, "Workouts Completed Per Week", "Sessions", ChartType.Bar);
