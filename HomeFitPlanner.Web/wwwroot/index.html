@@ -778,6 +778,14 @@
       color: #1A1014 !important;
     }
 
+    /* Exercise library card: exercise name, sets/reps text, instruction text */
+    [data-theme="raspberry"] #screen-exercise-library .font-bold.text-base.text-white {
+      color: #1A1014 !important;
+    }
+    [data-theme="raspberry"] #screen-exercise-library .text-\[#d1d5db\] {
+      color: #3D1E2A !important;
+    }
+
     /* ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
        RASPBERRY — screenshot contrast fixes round 2
     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ */
@@ -4263,12 +4271,12 @@ function renderExerciseCards(list) {
       <div>
         <div class="flex items-center justify-between gap-2 mb-2"><span class="text-xs font-bold text-[var(--accent)]">${ex.muscleGroup}</span><span class="text-[var(--warn-text,#FCD34D)] text-xs font-bold">★ ${ex.difficulty}</span></div>
         <h4 class="font-bold text-base text-white">${ex.name}</h4>
-        <div class="text-xs text-[#d1d5db] font-medium mt-0.5">${ex.workload || '3 x 10'} (~${ex.timeMinutes}m)</div>
+        <div class="text-xs font-medium mt-0.5" style="color:var(--text-muted)">${ex.workload || '3 x 10'} (~${ex.timeMinutes}m)</div>
         <div class="mt-2.5">${instructionsPreview}</div>
       </div>
       <div class="pt-3 border-t border-[var(--border)] flex items-center justify-between text-xs">
         <span class="text-[var(--text-muted)]">${ex.equipment}</span>
-        <button onclick="openExerciseDetailModal('${ex.id}')" class="px-3 py-1 rounded-lg bg-[#502BFB]/25 hover:bg-[#502BFB]/40 text-white font-semibold border border-[#502BFB]/50 transition-colors">Full Guide</button>
+        <button onclick="openExerciseDetailModal('${ex.id}')" class="px-3 py-1 rounded-lg font-semibold transition-colors" style="background:var(--accent);color:var(--accent-text);">Full Guide</button>
       </div>`;
     container.appendChild(card);
   });
