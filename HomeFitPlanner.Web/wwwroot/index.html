@@ -1213,22 +1213,22 @@
             </div>
             <div class="grid grid-cols-2 gap-2.5 text-xs" id="goal-options">
               <label class="p-3 rounded-xl border border-[var(--electric)] bg-[color-mix(in_srgb,var(--electric)_12%,transparent)] cursor-pointer transition-all flex flex-col justify-between">
-                <input type="radio" name="goal" value="LoseWeight" checked onchange="recalculateProfileStats()" class="hidden">
+                <input type="radio" name="goal" value="LoseWeight" checked onchange="updateGoalTileStyles();recalculateProfileStats()" class="hidden">
                 <span class="font-bold text-[var(--accent)] text-sm">Lose Weight</span>
                 <span class="text-[11px] text-[var(--text-muted)] mt-1">Cardio intervals & joint-friendly full-body tone</span>
               </label>
               <label class="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--border)] cursor-pointer transition-all flex flex-col justify-between">
-                <input type="radio" name="goal" value="BuildMuscle" onchange="recalculateProfileStats()" class="hidden">
+                <input type="radio" name="goal" value="BuildMuscle" onchange="updateGoalTileStyles();recalculateProfileStats()" class="hidden">
                 <span class="font-bold text-slate-200 text-sm">Build Muscle</span>
                 <span class="text-[11px] text-[var(--text-muted)] mt-1">Split hypertrophy & progressive load</span>
               </label>
               <label class="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--border)] cursor-pointer transition-all flex flex-col justify-between">
-                <input type="radio" name="goal" value="StayFit" onchange="recalculateProfileStats()" class="hidden">
+                <input type="radio" name="goal" value="StayFit" onchange="updateGoalTileStyles();recalculateProfileStats()" class="hidden">
                 <span class="font-bold text-slate-200 text-sm">Stay Fit</span>
                 <span class="text-[11px] text-[var(--text-muted)] mt-1">Balanced, sustainable full-body conditioning</span>
               </label>
               <label class="p-3 rounded-xl border border-[var(--border)] bg-[var(--card)]/50 hover:border-[var(--border)] cursor-pointer transition-all flex flex-col justify-between">
-                <input type="radio" name="goal" value="BoostCardio" onchange="recalculateProfileStats()" class="hidden">
+                <input type="radio" name="goal" value="BoostCardio" onchange="updateGoalTileStyles();recalculateProfileStats()" class="hidden">
                 <span class="font-bold text-slate-200 text-sm">Boost Cardio</span>
                 <span class="text-[11px] text-[var(--text-muted)] mt-1">Aerobic stamina and tempo intervals</span>
               </label>
@@ -3270,8 +3270,35 @@ function renderProfileToUI() {
     document.getElementById('chk-back').checked = p.hasBackLimitation || false;
     document.getElementById('chk-shoulders').checked = p.hasShoulderLimitation || false;
     document.getElementById('chk-wrists').checked = p.hasWristLimitation || false;
+
+    // Restore saved goal selection — set the correct radio and update tile styling
+    const savedGoal = p.goal || 'LoseWeight';
+    document.querySelectorAll('input[name="goal"]').forEach(radio => {
+      radio.checked = (radio.value === savedGoal);
+    });
+    updateGoalTileStyles();
+
     recalculateProfileStats();
   }
+}
+
+// Updates goal tile card borders/colours to match whichever radio is checked.
+// Called on initial load and whenever a goal radio changes.
+function updateGoalTileStyles() {
+  document.querySelectorAll('input[name="goal"]').forEach(radio => {
+    const tile = radio.closest('label');
+    if (!tile) return;
+    const titleSpan = tile.querySelector('span:first-of-type');
+    if (radio.checked) {
+      tile.style.borderColor = 'var(--electric)';
+      tile.style.background = 'color-mix(in srgb, var(--electric) 12%, transparent)';
+      if (titleSpan) { titleSpan.style.color = 'var(--accent)'; titleSpan.style.fontWeight = '700'; }
+    } else {
+      tile.style.borderColor = 'var(--border)';
+      tile.style.background = '';
+      if (titleSpan) { titleSpan.style.color = ''; titleSpan.style.fontWeight = ''; }
+    }
+  });
 }
 
 function recalculateProfileStats() {
